@@ -343,15 +343,19 @@ def nx_read_saved_regs(regs_address):
     #   exception_common stores the SP assuming an extended (FPU) hardware frame.
     #   When EXC_RETURN shows a standard frame, compute the SP from the frame size.
     #
+    #   up_saveusercontext() (used by _assert() for g_last_regs) stores
+    #   EXC_RETURN as 0xffffffff and the SP as it was, with no hardware frame,
+    #   so leave its SP alone.
+    #
     exc_return = nx_read_u32(regs_address + NX_REG_EXC_RETURN * 4)
-    if (exc_return & 0xffffff00) == 0xffffff00:
+    if (exc_return != 0xffffffff) and ((exc_return & 0xffffff00) == 0xffffff00):
         hardware_frame = regs_address + offsets["r0"]
         if exc_return & EXC_RETURN_STD_CONTEXT:
             values["sp"] = hardware_frame + NX_HW_FRAME_STANDARD
         else:
             values["sp"] = hardware_frame + NX_HW_FRAME_EXTENDED
-    if values["xpsr"] & (1 << 9):
-        values["sp"] += 4
+        if values["xpsr"] & (1 << 9):
+            values["sp"] += 4
     return values
 
 def nx_read_hardware_frame(frame_address, exc_return, current):
