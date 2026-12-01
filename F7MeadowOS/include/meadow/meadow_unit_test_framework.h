@@ -635,6 +635,11 @@ typedef struct unit_tests_configuration_s unit_tests_configuration_t;
 #define MEADOW_TEST_GET_TEST_CONFIGURATION 907
 
 /**
+ * @brief Kernel FPU context test ID (port of the NuttX ostest FPU test).
+ */
+#define MEADOW_TEST_KERNEL_FPU 908
+
+/**
  * @brief ESP32 (all tests) test ID.
  */
 #define MEADOW_TEST_ALL_ESP32 1000

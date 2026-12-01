@@ -257,6 +257,7 @@ static meadow_test_names_t _testNames[] = {
     {MEADOW_TEST_BBD_WRITE_AFTER_RESET, "Battery Backed Domain write and reset test"},
     {MEADOW_TEST_READ_AFTER_RESET, "Battery Backed Domain read after reset test"},
     {MEADOW_TEST_GET_TEST_CONFIGURATION, "Get test configuration from the kernel"},
+    {MEADOW_TEST_KERNEL_FPU, "Kernel FPU context test (-v passes, default 16; 999 = self-check, must fail)"},
 #endif
 
 //

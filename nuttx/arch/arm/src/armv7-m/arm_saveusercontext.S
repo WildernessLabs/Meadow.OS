@@ -93,10 +93,14 @@ up_saveusercontext:
 	mrs		r3, basepri
 	stmia		r0!, {r2-r11}
 
-	/* Save EXC_RETURN to 0xffffffff */
+	/* Save CONTROL, and EXC_RETURN as 0xffffffff.  REG_CONTROL comes before
+	 * REG_EXC_RETURN, and REG_S16 follows them, so both words must be
+	 * stored for s16-s31 to land in their own slots.
+	 */
 
-	mov		r1, #-1
-	stmia		r0!, {r1}
+	mrs		r1, control
+	mov		r2, #-1
+	stmia		r0!, {r1-r2}
 
 #ifdef CONFIG_ARCH_FPU
 	vstmia		r0!, {s16-s31}

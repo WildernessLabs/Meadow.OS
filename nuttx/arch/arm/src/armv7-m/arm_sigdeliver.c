@@ -39,6 +39,8 @@
 
 #include "sched/sched.h"
 #include "arm_internal.h"
+#include "exc_return.h"
+#include "psr.h"
 
 /****************************************************************************
  * Public Functions
@@ -61,6 +63,8 @@ void arm_sigdeliver(void)
   uint32_t *new_regs;
   uint32_t desired_sp;
   uint32_t implied_sp;
+  uint32_t frame_size;
+  uint32_t pad;
 
 #ifdef CONFIG_SMP
   /* In the SMP case, we must terminate the critical section while the signal
@@ -177,13 +181,48 @@ retry:
    * address where the end of the frame equals the desired SP.
    */
 
+  /* The context is the software-saved registers followed by the hardware
+   * frame: the standard frame or, with the FPU, the extended frame
+   * (EXC_RETURN bit 4 clear), plus a 4-byte pad when the stacked xPSR
+   * bit 9 is set.  exception_common saves the resulting SP in REG_R13.
+   */
+
+  frame_size = 4 * (SW_XCPT_REGS + HW_INT_REGS);
+#ifdef CONFIG_ARCH_FPU
+  if ((regs[REG_EXC_RETURN] & EXC_RETURN_STD_CONTEXT) == 0)
+    {
+      frame_size += 4 * HW_FPU_REGS;
+    }
+#endif
+
   desired_sp = regs[REG_R13];
-  implied_sp = (uint32_t)regs + XCPTCONTEXT_SIZE;
+  implied_sp = (uint32_t)regs + frame_size;
+  if ((regs[REG_XPSR] & ARMV7M_XPSR_SPREALIGN) != 0)
+    {
+      implied_sp += 4;
+    }
 
   if (desired_sp != implied_sp)
     {
-      new_regs = (uint32_t *)(desired_sp - XCPTCONTEXT_SIZE);
-      memmove(new_regs, regs, XCPTCONTEXT_SIZE);
+      /* Keep the hardware frame 8-byte aligned and record any pad in
+       * xPSR bit 9, so that the exception return produces desired_sp.
+       * Only frame_size bytes are moved: a larger copy would overwrite
+       * the stack above desired_sp.
+       */
+
+      pad      = desired_sp & 4;
+      new_regs = (uint32_t *)(desired_sp - pad - frame_size);
+      memmove(new_regs, regs, frame_size);
+
+      if (pad != 0)
+        {
+          new_regs[REG_XPSR] |= ARMV7M_XPSR_SPREALIGN;
+        }
+      else
+        {
+          new_regs[REG_XPSR] &= ~ARMV7M_XPSR_SPREALIGN;
+        }
+
       regs = new_regs;
       rtcb->xcp.saved_regs = new_regs;
     }

@@ -65,6 +65,15 @@ enable_nsh() {
     ktweak --enable NSH_BUILTIN_APPS
 
     #
+    # NuttX 13.1 added the hidden option APP_REGISTRY ("default y if BUILTIN").
+    # It guards the builtin table and the builtin_setlist() prototype in
+    # nuttx/lib/builtin.h, so without it boardctl.c fails to compile with an
+    # implicit declaration of builtin_setlist().  kconfig-tweak does not apply
+    # Kconfig defaults, so it has to be set here along with BUILTIN.
+    #
+    ktweak --enable APP_REGISTRY
+
+    #
     # The meadowtest command runs the hcom developer tests from the nsh>
     # prompt.  It also makes developer_tests.c printf the test list and
     # results, which only reach the console when NSH is present.  The
