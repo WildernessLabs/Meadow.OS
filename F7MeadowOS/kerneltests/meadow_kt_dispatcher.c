@@ -114,6 +114,7 @@ static meadow_test_methods_t _kernelTests[] = {
 
 #if defined(CONFIG_MEADOW_OS_TESTS) || defined(CONFIG_ALL_MEADOW_TESTS)
     {MEADOW_TEST_KERNEL_ASSERT, meadow_kt_assert_test},
+    {MEADOW_TEST_KERNEL_FPU, meadow_kt_fpu_test},
 #endif
 
 #if defined(CONFIG_ESP_TESTS) || defined(CONFIG_ALL_MEADOW_TESTS)
