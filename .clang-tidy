@@ -1,0 +1,86 @@
+#
+#   clang-tidy configuration for the Wilderness Labs code in Meadow.OS: F7MeadowOS (less the
+#   vendored libyaml and libcyaml) and apps/system/hcom.  Taken from the Meadow-ESP32
+#   repository so that both code bases are checked the same way.
+#
+#   Read by clang-tidy.sh and by CLion (Settings > Editor > Inspections > C/C++ > Static Analysis
+#   Tools > Clang-Tidy, "Prefer .clang-tidy files over IDE settings", on by default).
+#
+#   The four families below are on, less the checks that do not suit this code.  The modernize
+#   checks are mostly for C++ and report little in C; they are kept so the list matches
+#   Meadow-ESP32.
+#
+#   modernize-use-trailing-return-type     Not the project style.
+#   readability-magic-numbers              Encoders, protocol and register code are built from
+#                                          byte offsets, field sizes and bit positions; the
+#                                          findings are noise.
+#   modernize-avoid-c-arrays               Buffers are passed to C and NuttX APIs.
+#   modernize-macro-to-enum                Its remedy (an enum) is the wrong one here.
+#   modernize-use-std-print                Output goes through printf-style logging macros.
+#   modernize-use-nullptr                  NULL is kept for results of standard C and POSIX
+#                                          functions (fopen, readdir, memchr, ...).
+#   readability-avoid-const-params-in-decls
+#                                          Declarations repeat the const of the definition.
+#   performance-enum-size                  Shared enums are part of the wire format with the
+#                                          ESP32 and the host; their size is not ours to change.
+#   bugprone-easily-swappable-parameters   Fires on most functions with two integer
+#                                          parameters, which the protocol code is full of.
+#   readability-redundant-parentheses      The project writes return (value); and the
+#                                          parentheses are by choice.
+#   bugprone-reserved-identifier           The _camelCase naming is also used for file-scope
+#                                          statics, which the check reports as reserved in the
+#                                          global namespace.
+#   readability-identifier-length          Turned off by choice; short names are not reported.
+#   readability-function-cognitive-complexity
+#                                          Turned off by choice; complexity is not reported.
+#   readability-trailing-comma             Turned off by choice; initialiser lists are not
+#                                          required to end in a comma.
+#   bugprone-signed-bitwise                Most findings are flag or mask macros from NuttX
+#                                          or POSIX (O_NONBLOCK, POLLIN, ...) defined with
+#                                          signed literals, which are not ours to change.
+#   modernize-return-braced-init-list      Turned off by choice; with the project's return (value);
+#                                          style the braced form reads as return ({...});.
+#   modernize-avoid-variadic-functions     Logging is printf-style, by design.
+#
+#   readability-implicit-bool-conversion stays on, but allows if (pointer), which the code
+#   uses throughout.
+#
+Checks: >
+  -*,
+  bugprone-*,
+  modernize-*,
+  performance-*,
+  readability-*,
+  -modernize-use-trailing-return-type,
+  -readability-magic-numbers,
+  -modernize-avoid-c-arrays,
+  -modernize-macro-to-enum,
+  -modernize-use-std-print,
+  -modernize-use-nullptr,
+  -readability-avoid-const-params-in-decls,
+  -performance-enum-size,
+  -bugprone-easily-swappable-parameters,
+  -readability-redundant-parentheses,
+  -bugprone-reserved-identifier,
+  -readability-identifier-length,
+  -readability-function-cognitive-complexity,
+  -readability-trailing-comma,
+  -bugprone-signed-bitwise,
+  -modernize-return-braced-init-list,
+  -modernize-avoid-variadic-functions
+
+WarningsAsErrors: ''
+
+#
+#   Report issues in our headers, not in those of NuttX or the vendored YAML libraries.
+#
+HeaderFilterRegex: '.*/(F7MeadowOS|apps/system/hcom)/.*'
+ExcludeHeaderFilterRegex: '.*/lib(c)?yaml/.*'
+
+#
+#   Fixes applied by clang-tidy itself are formatted to .clang-format.
+#
+FormatStyle: file
+
+CheckOptions:
+  readability-implicit-bool-conversion.AllowPointerConditions: true
