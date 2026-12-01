@@ -78,6 +78,18 @@ SECTIONS
 
     .bss : {
         _sbss = ABSOLUTE(.);
+
+        /* The RAMLOG buffer (CONFIG_RAMLOG_BUFFER_SECTION=".bss.ramlog"),
+         * with symbols around it so that the crash recording can copy it
+         * (F7MeadowOS/meadow_os/meadow_os_crash.c). It is still zeroed at
+         * boot like the rest of .bss.
+         */
+
+        . = ALIGN(4);
+        _sramlog = ABSOLUTE(.);
+        *(.bss.ramlog)
+        _eramlog = ABSOLUTE(.);
+
         *(.bss .bss.*)
         *(.gnu.linkonce.b.*)
         *(COMMON)

@@ -78,6 +78,42 @@
  */
 #define BACKUP_DOMAIN_ENABLE_DELAY_US 4
 
+/**
+ * @brief Magic number at the start of an initialised RAMLOG buffer. This is
+ *        RAMLOG_MAGIC_NUMBER, which is private to nuttx/drivers/syslog/ramlog.c:
+ *        check it on each NuttX rebase.
+ */
+#define CRASH_RAMLOG_MAGIC_NUMBER 0x12345678
+
+/****************************************************************************
+ * Private Types
+ ****************************************************************************/
+
+/**
+ * @brief Header at the start of the RAMLOG buffer. This is a copy of
+ *        struct ramlog_header_s, which is private to
+ *        nuttx/drivers/syslog/ramlog.c: check it on each NuttX rebase.
+ *        rl_head counts every byte ever written; the circular buffer of
+ *        (buffer size - header size) bytes follows the header.
+ */
+struct crash_ramlog_header_s
+{
+    uint32_t rl_magic;
+    volatile uint32_t rl_head;
+    char rl_buffer[];
+};
+
+/****************************************************************************
+ * External Data
+ ****************************************************************************/
+
+/**
+ * @brief Start and end of the RAMLOG buffer (the .bss.ramlog input section
+ *        in kernel-space.ld, from CONFIG_RAMLOG_BUFFER_SECTION).
+ */
+extern uint8_t _sramlog[];
+extern uint8_t _eramlog[];
+
 /****************************************************************************
  * Compile time checks
  ****************************************************************************/
@@ -270,6 +306,52 @@ static void write_record(meadow_os_crash_record_t *record, unsigned long action,
 }
 
 /****************************************************************************
+ * Name: copy_log
+ *
+ * Description:
+ *  Copy the newest part of the RAMLOG, up to the size of the DTCM log area,
+ *  oldest byte first, so that the copy is plain text in order (6.1 step 2).
+ *  Returns the number of bytes copied: 0 if there is no RAMLOG.
+ *
+ ****************************************************************************/
+static uint32_t copy_log(void)
+{
+    const struct crash_ramlog_header_s *header = (const struct crash_ramlog_header_s *) _sramlog;
+    uint32_t section_size = (uint32_t) (_eramlog - _sramlog);
+    uint32_t area_size = (uint32_t) (_edtcm_crashlog - _sdtcm_crashlog);
+
+    if ((section_size <= sizeof(struct crash_ramlog_header_s)) || (header->rl_magic != CRASH_RAMLOG_MAGIC_NUMBER))
+    {
+        return 0;
+    }
+
+    uint32_t buffer_size = section_size - sizeof(struct crash_ramlog_header_s);
+    uint32_t head = header->rl_head;
+    uint32_t count = head;
+    if (count > area_size)
+    {
+        count = area_size;
+    }
+    if (count > buffer_size)
+    {
+        count = buffer_size;
+    }
+
+    // The newest byte is at (head - 1) % buffer_size, so the copy ends at
+    // head % buffer_size and may wrap past the start of the buffer.
+    uint32_t end = head % buffer_size;
+    uint32_t start = (end + buffer_size - count) % buffer_size;
+    uint32_t first = buffer_size - start;
+    if (first > count)
+    {
+        first = count;
+    }
+    memcpy(_sdtcm_crashlog, &header->rl_buffer[start], first);
+    memcpy(_sdtcm_crashlog + first, &header->rl_buffer[0], count - first);
+    return count;
+}
+
+/****************************************************************************
  * Name: meadow_os_crash_panic_notifier
  *
  * Description:
@@ -290,6 +372,10 @@ static int meadow_os_crash_panic_notifier(struct notifier_block *nb, unsigned lo
             _crash_recorded = true;
             write_record(record, action, (struct panic_notifier_s *) data);
             set_fault_flags(FAULT_LOGGING_OS_COMPONENT_ERRORED | FAULT_LOGGING_OS_PHASE1_STARTED);
+
+            record->log_length = copy_log();
+            record->status |= MEADOW_OS_CRASH_STATUS_LOG_DONE;
+            update_crc(record);
         }
     }
 
