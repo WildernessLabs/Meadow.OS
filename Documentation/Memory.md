@@ -32,6 +32,7 @@ Defined in `kernel-space.ld`:
 | `.ARM.extab/.exidx` | `kflash` | Exception unwind tables |
 | `.data` | `ksram` (LMA: `kflash`) | Kernel initialised data |
 | `.bss` | `ksram` | Kernel zero-initialised data |
+| `.dtcm_crash` | `dtcm` (`NOLOAD`) | Crash recording areas (see DTCM below); no load image, not zeroed |
 
 ### Flash Sections (user)
 
@@ -54,28 +55,29 @@ Tightly coupled to the Cortex-M7 core: zero wait states and not cached.
 dtcm (rwx) : ORIGIN = 0x20000000, LENGTH = 128K
 ```
 
-**Currently unused.** The linker places nothing in DTCM and `CONFIG_STM32_DTCMEXCLUDE=y` keeps
-it out of every heap. NuttX excludes it by default when ELF loading is enabled
-(`default LIBC_ARCH_ELF`), because ELF modules cannot execute from DTCM.
+DTCM is in no heap: `CONFIG_STM32_DTCMEXCLUDE=y` keeps it out of every heap. NuttX excludes it by
+default when ELF loading is enabled (`default LIBC_ARCH_ELF`), because ELF modules cannot execute
+from DTCM.
 
-**Option: kernel heap headroom.** If the kernel heap (128 KB in SRAM1) runs out, DTCM can be added
-to it, taking it to 256 KB. espcp allocates every socket operation from the kernel heap, so it is
-the main consumer. Legacy Meadow did this in f0b7762b4f7 after espcp ENOMEM ("Unknown socket error")
-under TLS/MQTT reconnect churn. It has not been needed on Rebase: no kernel-heap ENOMEM has been
-seen, including in the Phase 6 TLS soak and with 15 concurrent sockets.
+**Crash recording.** The kernel uses DTCM to keep crash data across a reset
+(`Documentation/Plans/CoreDump.md`, `F7MeadowOS/include/meadow/meadow_os_crash.h`). DTCM keeps
+its content through a software reset (`board_reset()`, `meadow device reset`) and an SWD reset,
+but not through a power cycle. The `.dtcm_crash` section in `kernel-space.ld` is `NOLOAD`, so it
+has no load image and is not zeroed at boot:
 
-There is no speed cost. Before doing it:
+| Range | Size | Symbols | Use |
+|-------|------|---------|-----|
+| `0x20000000`-`0x20001FFF` | 8 KB | -- | Left for the bootloader: its `.data`/`.bss` (`0x20000000`-`0x200006A0`) and small newlib heap |
+| `0x20002000`-`0x20003FFF` | 8 KB | `_sdtcm_crashlog`, `_edtcm_crashlog` | Last 8 KB of the RAMLOG, copied at the crash |
+| `0x20004000`-`0x2001EFFF` | 108 KB | `_sdtcm_core`, `_edtcm_core` | ELF core |
+| `0x2001F000`-`0x2001FFFF` | 4 KB | `_sdtcm_crashrec`, `_edtcm_crashrec` | Crash record (`meadow_os_crash_record_t`) |
 
-- **DMA:** check every kernel driver that DMAs into `kmm_malloc()` buffers (espcp SPI, QSPI,
-  SDMMC, USB, Ethernet). Legacy states that DTCM cannot be DMA'd and moved espcp's two SPI DMA
-  buffers to static `.bss`. Confirm whether DMA can reach DTCM on the F7 (through the AHBS port;
-  see RM0410) before relying on either answer.
-- **Kernel heap only:** NuttX's `arm_addregion()` would add DTCM to the user heap with user MPU
-  access. Add it to the kernel heap instead, with `kmm_addregion()` from the Meadow board
-  initialisation rather than by changing `stm32_allocateheap.c`. That also keeps it away from
-  ELF modules.
-- **Reserve the black box:** the deferred fault recorder (issue #709) uses the last 256 bytes
-  (`0x2001FF00`); keep them out of the heap.
+The bootloader's OTA paths (`PerformUpdate()`, `PerformRollback()`, `VerifySecondaryImage()`)
+`malloc()` 256 KB, which overwrites all of DTCM, so a crash record does not survive a boot that
+applies or checks an OTA image.
+
+DTCM is therefore no longer free to add to the kernel heap. That was an option while it was unused
+(Legacy Meadow did it in f0b7762b4f7 after espcp ENOMEM errors); Rebase has not needed it.
 
 ### SRAM1 -- Kernel + User Split
 
@@ -90,10 +92,12 @@ Approximate kernel SRAM layout:
 
 | Address | Contents |
 |---------|----------|
-| `0x20020000` | Kernel `.data` region (~0.1 KB typical) |
-| -- | Kernel `.bss` region (~1.8 KB typical) |
+| `0x20020000` | Kernel `.data` region (about 7.5 KB) |
+| -- | Kernel `.bss` region (about 82 KB, of which 32 KB is the RAMLOG buffer `g_sysbuffer`) |
 | -- | Kernel IDLE thread stack (8 KB, sized by `CONFIG_IDLETHREAD_STACKSIZE`) |
-| `0x20022000` | Start of kernel heap (128 KB, `CONFIG_MM_KERNEL_HEAPSIZE`) |
+
+Sizes measured on the 2.999.57.18 build (`arm-none-eabi-size -A nuttx/nuttx.elf`); they change
+with the configuration. The kernel heap is `CONFIG_MM_KERNEL_HEAPSIZE` (128 KB).
 
 User SRAM layout:
 
@@ -108,7 +112,8 @@ User SRAM layout:
 sram2 (rwx) : ORIGIN = 0x2007c000, LENGTH = 16K
 ```
 
-Reserved / miscellaneous kernel use.
+Part of the user heap: `arm_addregion()` (`stm32_allocateheap.c`) adds it with
+`kumm_addregion()` and gives user mode access to it through the MPU.
 
 ## External SDRAM -- `0xC0000000`, 32 MB
 

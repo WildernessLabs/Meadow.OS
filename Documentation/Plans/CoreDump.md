@@ -387,11 +387,12 @@ Known limits:
 Each item is a separate commit, tested on hardware with a forced fault: a HardFault from a NULL
 call, an `assert()` in a user task, and a `PANIC()` in a kernel thread.
 
-1. Add the `.dtcm_crash` linker section, the `.ramlog` section and the panic notifier with the
-   crash record and `BK29R` flags (6.1 step 1). Check that the record survives a fault, a
+1. Add the `.dtcm_crash` linker section and the panic notifier with the crash record and `BK29R`
+   flags (6.1 step 1). Check that the record survives a fault, a
    `meadow device reset`, an SWD reset, an IWDG reset and the NRST pin (section 8). Update
    `Memory.md` (DTCM layout, SRAM2 is in the user heap, kernel `.bss` size).
-2. Add the log copy (6.1 step 2) and set `CONFIG_ARCH_STACKDUMP_MAX_LENGTH`.
+2. Add the `.ramlog` section and the log copy (6.1 step 2), and set
+   `CONFIG_ARCH_STACKDUMP_MAX_LENGTH`.
 3. Rewrite the next-boot handling (6.3) for the record and the log: files in `/meadow0/crash/`,
    delete the Legacy parsing (closes #800).
 4. Enable `CONFIG_COREDUMP` and add the core (6.1 step 3) and its file. First measure the core
@@ -405,8 +406,7 @@ call, an `assert()` in a user task, and a `PANIC()` in a kernel thread.
      release's `Meadow.Debug.zip` chosen by the version in the record;
    - a GDB helper that loads the NuttX thread support for a core file;
    - a crash recording section in `Documentation/Debugging.md` (what is recorded, where it is
-     kept, the files in `/meadow0/crash/`, and the host steps of 6.4), and the DTCM layout in
-     `Documentation/Memory.md`.
+     kept, the files in `/meadow0/crash/`, and the host steps of 6.4).
 6. IWDG with auto-monitor (#709 item 1), after the espcp OOM guards.
 7. Optional: runtime fault bits (6.5).
 

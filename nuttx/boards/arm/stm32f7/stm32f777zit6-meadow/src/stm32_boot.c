@@ -42,6 +42,7 @@
 #include <meadow/meadow_hw_version.h>
 #include "hcom_nx/hcom_nx_common.h"
 #include <meadow/hcom_shared_common.h>
+#include <meadow/meadow_os_crash.h>
 
 #ifdef CONFIG_STM32_QSPI
 #  include "stm32_qspi.h"
@@ -232,6 +233,10 @@ void board_late_initialize(void)
   // Initialize the backup SRAM and the 32 registers
   stm32_pwr_initbkp(true);    // initialize as writable
 #endif
+
+  // Record crashes in DTCM for the next boot (Documentation/Plans/CoreDump.md).
+  // Registered first so that a panic in the rest of start-up is recorded.
+  meadow_os_crash_initialize();
 
 #ifdef CONFIG_PWM
   // Initialize PWM and register the PWM device.
