@@ -345,6 +345,10 @@ be read with the normal file commands.
 Known limits:
 
 - Mono JIT frames have no symbols, as in the text dump.
+- GDB does not unwind through `arm_dispatch_syscall` (`armv7-m/arm_dispatch_syscall.S`), so a
+  backtrace of a thread that is in a system call stops there, or shows a few wrong frames before
+  user code. The core holds the whole used stack; the missing piece is the unwind information
+  of that assembly routine, which also affects live debugging. A follow-up.
 - Add the host steps to `Documentation/Debugging.md` once they have been tried on a real core.
 
 ### 6.5 Options considered
@@ -424,7 +428,7 @@ Reviewed 2026-12-01.
 
 | Question | Decision |
 |----------|----------|
-| How big is the core, and does it fit in 108 KB without compression? | **Measure** (section 7, item 4). A typical application runs about 20 threads; the maximum is 32. Measure with a typical application and the runtime running, and estimate for 32 threads |
+| How big is the core, and does it fit in 108 KB without compression? | **Measured** (2026-12-01, 2.999.57.23): 21 KB with the runtime disabled (14 threads), 61.7 KB with the managed app running (27 threads), about 3 KB per extra thread, so about 78 KB for 32 threads. It fits without compression, so LZF is not used. This needed a NuttX change: `coredump()` copied the whole stack of the running task (64 KB for `hcom_main`, 86 KB core with 14 threads); it now copies only the used part, as for the other threads |
 | Is VBAT backed by a battery or supercap? | **No.** BKPSRAM is lost on a power cycle, as DTCM is. Losing crash data on a power cut is **accepted as a risk**. The optional BKPSRAM summary (6.1 step 1) only helps across an OTA boot |
 | Does DTCM keep its content through `NVIC_SystemReset` (`board_reset()`), IWDG, the NRST pin and debugger resets? | **Measure** on hardware (section 7, item 1). Expected to |
 | Does the crash folder need a size cap and a count limit? | **Expected to be fine**; confirm by measurement. Keep the simple last-N limit in 6.3. Reporting crashes to Meadow Cloud is out of scope |

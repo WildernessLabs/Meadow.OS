@@ -246,8 +246,8 @@ static int write_record_file(const meadow_os_crash_record_t *record, const char 
     fprintf(file, "  R12 %08lx  SP  %08lx  LR  %08lx  PC  %08lx\n", (unsigned long) regs[REG_R12], (unsigned long) regs[REG_R13], (unsigned long) regs[REG_R14], (unsigned long) regs[REG_R15]);
     fprintf(file, "  xPSR %08lx  EXC_RETURN %08lx  CONTROL %08lx  BASEPRI %08lx\n\n", (unsigned long) regs[REG_XPSR], (unsigned long) regs[REG_EXC_RETURN], (unsigned long) regs[REG_CONTROL], (unsigned long) regs[REG_BASEPRI]);
 
-    fprintf(file, "Crash handling: record %s, log %s (%lu bytes), core %s%s, final notifier %s\n", ((record->status & MEADOW_OS_CRASH_STATUS_RECORD_DONE) != 0) ? "written" : "incomplete", ((record->status & MEADOW_OS_CRASH_STATUS_LOG_DONE) != 0) ? "copied" : "not copied", (unsigned long) record->log_length,
-            ((record->status & MEADOW_OS_CRASH_STATUS_CORE_DONE) != 0) ? "written" : "not written", ((record->status & MEADOW_OS_CRASH_STATUS_CORE_TRUNCATED) != 0) ? " (truncated)" : "", ((record->status & MEADOW_OS_CRASH_STATUS_FINAL) != 0) ? "reached" : "not reached");
+    fprintf(file, "Crash handling: record %s, log %s (%lu bytes), core %s (%lu bytes)%s, final notifier %s\n", ((record->status & MEADOW_OS_CRASH_STATUS_RECORD_DONE) != 0) ? "written" : "incomplete", ((record->status & MEADOW_OS_CRASH_STATUS_LOG_DONE) != 0) ? "copied" : "not copied", (unsigned long) record->log_length,
+            ((record->status & MEADOW_OS_CRASH_STATUS_CORE_DONE) != 0) ? "written" : "not written", (unsigned long) record->core_length, ((record->status & MEADOW_OS_CRASH_STATUS_CORE_TRUNCATED) != 0) ? " (truncated)" : "", ((record->status & MEADOW_OS_CRASH_STATUS_FINAL) != 0) ? "reached" : "not reached");
 
     int result = (ferror(file) != 0) ? -1 : 0;
     if (fclose(file) != 0)
@@ -347,6 +347,17 @@ static void meadow_os_fault_handler_process_os_crash_record(meadow_os_crash_reco
     {
         snprintf(path, sizeof(path), CRASH_DIR "/" OS_CRASH_FILE_PREFIX "%lu-log.txt", (unsigned long) sequence);
         if (write_data_file(path, _sdtcm_crashlog, log_length) != 0)
+        {
+            result = -1;
+        }
+    }
+
+    uint32_t core_length = record->core_length;
+    uint32_t core_area = (uint32_t) (_edtcm_core - _sdtcm_core);
+    if (((record->status & MEADOW_OS_CRASH_STATUS_CORE_DONE) != 0) && (core_length > 0) && (core_length <= core_area))
+    {
+        snprintf(path, sizeof(path), CRASH_DIR "/" OS_CRASH_FILE_PREFIX "%lu-core.elf", (unsigned long) sequence);
+        if (write_data_file(path, _sdtcm_core, core_length) != 0)
         {
             result = -1;
         }

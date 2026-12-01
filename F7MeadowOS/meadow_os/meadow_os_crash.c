@@ -52,11 +52,13 @@
 
 #include <nuttx/arch.h>
 #include <nuttx/clock.h>
+#include <nuttx/coredump.h>
 #include <nuttx/crc32.h>
 #include <nuttx/irq.h>
 #include <nuttx/notifier.h>
 #include <nuttx/panic_notifier.h>
 #include <nuttx/sched.h>
+#include <nuttx/streams.h>
 
 #include "arm_internal.h"
 #include "nvic.h"
@@ -137,6 +139,14 @@ static int meadow_os_crash_panic_notifier(struct notifier_block *nb, unsigned lo
 static struct notifier_block _crash_notifier = {
     .notifier_call = meadow_os_crash_panic_notifier,
 };
+
+#ifdef CONFIG_COREDUMP
+/**
+ * @brief Stream that writes the ELF core to its DTCM area. Static so that it
+ *        is not on the stack of the task that faulted.
+ */
+static struct lib_memoutstream_s _core_stream;
+#endif
 
 /**
  * @brief True once the first panic notifier call has written the record.
@@ -352,6 +362,42 @@ static uint32_t copy_log(void)
 }
 
 /****************************************************************************
+ * Name: write_core
+ *
+ * Description:
+ *  Write an ELF core of every thread to the DTCM core area (6.1 step 3):
+ *  a register note per thread and each thread's used stack. Sets the core
+ *  length, CORE_DONE and, if the core did not fit, CORE_TRUNCATED.
+ *
+ *  coredump() walks every task control block; after heap corruption that
+ *  walk can fault, and _assert() then resets the board at once. That is why
+ *  the record and the log copy are written first.
+ *
+ ****************************************************************************/
+static void write_core(meadow_os_crash_record_t *record)
+{
+#ifdef CONFIG_COREDUMP
+    size_t area_size = (size_t) (_edtcm_core - _sdtcm_core);
+
+    lib_memoutstream(&_core_stream, (char *) _sdtcm_core, area_size);
+    coredump(NULL, &_core_stream.common, INVALID_PROCESS_ID);
+
+    // lib_memoutstream keeps the last byte for a terminator and silently
+    // stops copying when the buffer is full, so a full buffer means the core
+    // was cut short.
+    record->core_length = (uint32_t) _core_stream.common.nput;
+    record->status |= MEADOW_OS_CRASH_STATUS_CORE_DONE;
+    if ((size_t) _core_stream.common.nput >= _core_stream.buflen)
+    {
+        record->status |= MEADOW_OS_CRASH_STATUS_CORE_TRUNCATED;
+    }
+    update_crc(record);
+#else
+    UNUSED(record);
+#endif
+}
+
+/****************************************************************************
  * Name: meadow_os_crash_panic_notifier
  *
  * Description:
@@ -376,6 +422,8 @@ static int meadow_os_crash_panic_notifier(struct notifier_block *nb, unsigned lo
             record->log_length = copy_log();
             record->status |= MEADOW_OS_CRASH_STATUS_LOG_DONE;
             update_crc(record);
+
+            write_core(record);
         }
     }
 
