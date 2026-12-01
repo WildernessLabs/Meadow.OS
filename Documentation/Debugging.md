@@ -215,6 +215,76 @@ built.  They can also be loaded by hand with the `read-bootloader-symbols` macro
 add-symbol-file -readnow ../bootloader/Debug/Meadow.BL.elf
 ```
 
+## Crash recording
+
+When the OS panics (a fault, an `assert()`/`PANIC()` in the kernel or in a user task; every
+assertion is fatal with `CONFIG_BOARD_RESET_ON_ASSERT=2`), the crash is recorded so that it can be
+read after the board resets. Design: `Documentation/Plans/CoreDump.md`.
+
+**At the crash.** A panic notifier (`F7MeadowOS/meadow_os/meadow_os_crash.c`) runs before
+`_assert()` prints anything and writes to DTCM, which keeps its content through a reset:
+
+1. a crash record (`meadow_os_crash_record_t`): OS version and build hash, uptime, task and
+   process, assertion file/line/message, the fault status registers and the saved registers;
+2. the last 8 KB of the syslog (the RAMLOG), in order;
+3. an ELF core of every thread: registers and the used part of each stack.
+
+It also sets the OS fault bits in `BK29R`. The normal text dump follows on the live syslog.
+
+**At the next boot.** hcom writes the crash to `/meadow0/crash/` and logs one line, for example
+`OS crash 7: HardFault in hcom_main (pid 11), PC 081898d4, LR 0818956f, uptime 54387 ms.`:
+
+| File | Contents |
+|------|----------|
+| `os-<seq>-record.txt` | The record in words: exception, CFSR/HFSR bit names, fault address, registers, task, version |
+| `os-<seq>-log.txt` | The syslog leading up to the crash |
+| `os-<seq>-core.elf` | ELF core, 20-80 KB (about 3 KB per thread) |
+| `os-watchdog-resets.txt` | A line per independent watchdog reset that left no crash record |
+
+The files of the last 4 crashes are kept. `<seq>` restarts at 1 after a power cycle.
+
+**Reading a crash on the host** with `tools/crash/meadow_crash.py` (see its README):
+
+```bash
+tools/crash/meadow_crash.py fetch          # copy the files from the board
+tools/crash/meadow_crash.py show           # the latest record and the end of its log
+tools/crash/meadow_crash.py gdb            # open the core with the local build
+tools/crash/meadow_crash.py gdb --release  # ... with the ELF files of the release that crashed
+```
+
+Or by hand, with the ELF files of the build that crashed (a release's are in its
+`Meadow.Debug.zip`):
+
+```
+arm-none-eabi-gdb -nx nuttx/nuttx.elf
+(gdb) add-symbol-file nuttx/nuttx_user.elf
+(gdb) core-file os-7-core.elf
+(gdb) info threads
+(gdb) bt
+(gdb) thread apply all bt
+```
+
+GDB reads the threads and their registers from the core itself; the NuttX Python commands in
+`gdb/` are not needed (and do not work on a core, which holds only the stacks).
+
+**Limits:**
+
+- Crash data survives a software reset, `meadow device reset` and a debugger reset, not a power
+  cycle (VBAT is not backed), and not a boot that applies or checks an OTA image (the bootloader
+  uses all of DTCM then; the next boot logs "OS crash flagged ... but the crash record in DTCM was
+  lost").
+- **Reflashing over SWD can lose an unprocessed crash:** OpenOCD uses DTCM as its flash work
+  area. Let the board boot once (or run `meadow_crash.py dtcm`) before flashing.
+- GDB does not unwind through `arm_dispatch_syscall`, so the backtrace of a thread in a system
+  call stops at the kernel side.
+- Assertion file names are only recorded if the build keeps them (`CONFIG_ASSERTIONS_FILENAME`).
+- Mono JIT frames have no symbols.
+- A fault before `board_late_initialize()` registers the notifier is not recorded.
+
+**Testing it.** Build with `--unittests=os` and force a fatal error:
+`meadow developer -p 900 -v 0` (user space NULL write), `-p 900 -v 1` (user space `PANIC()`),
+`-p 902 -v 0` (kernel NULL write) or `-p 902 -v 1` (kernel `PANIC()`).
+
 ## Stack Dumps via UART
 
 To get kernel panic stack dumps on USART1 (COM1) instead of using RAMLOG:

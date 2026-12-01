@@ -416,7 +416,9 @@ call, an `assert()` in a user task, and a `PANIC()` in a kernel thread.
      CLI, prints the decoded crash record, decompresses the core if needed, and opens it in GDB
      with the matching `nuttx.elf` and `nuttx_user.elf`: from the local build, or from the
      release's `Meadow.Debug.zip` chosen by the version in the record;
-   - a GDB helper that loads the NuttX thread support for a core file;
+   - (dropped: a GDB helper for NuttX threads. GDB reads the threads and registers from the core's
+     notes itself, and the NuttX Python commands need kernel memory that is not in the core);
+   - reading the crash straight from DTCM over SWD, for a board that has not booted since;
    - a crash recording section in `Documentation/Debugging.md` (what is recorded, where it is
      kept, the files in `/meadow0/crash/`, and the host steps of 6.4).
 6. IWDG with auto-monitor (#709 item 1), after the espcp OOM guards.
