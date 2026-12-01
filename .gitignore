@@ -359,3 +359,6 @@ nuttx/*-globals.json
 
 # clangd index cache (CLion / clangd)
 .cache/
+
+# clang-tidy.sh compile database
+.clang-tidy-database/
