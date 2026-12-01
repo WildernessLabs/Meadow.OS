@@ -298,24 +298,32 @@ Cost: `coredump.c` and the stream code (and LZF) in `kflash`, which has room (ab
 Extend `meadow_os_fault_handler_check_fault_code()`, which already runs from hcom start-up after
 `/meadow0` is mounted:
 
-1. Read `BK29R`, the crash record (check magic, version and CRC) and the BKPSRAM summary. Note
-   the `BK30R` reset cause.
-2. If the record is valid:
-   - write `/meadow0/crash/oscrash_record.txt`: the decoded record in words (fault type from
-     CFSR/HFSR, faulting address, PC/LR, task and process, file:line, message, version, uptime),
-     plus how far the crash handling got (log copied, core written, truncated);
-   - write `/meadow0/crash/oscrash_log.txt` from the log copy, using the length in the record (the
+1. Read `BK29R` and the crash record (check magic, version and CRC).
+2. If the record is valid, write the files of crash `<seq>` (the record's sequence number):
+   - `/meadow0/crash/os-<seq>-record.txt`: the decoded record in words (exception from IPSR,
+     CFSR/HFSR bit names, faulting address when valid, registers, task and process,
+     file:line, message, version, uptime), plus how far the crash handling got (log copied, core
+     written, truncated);
+   - `/meadow0/crash/os-<seq>-log.txt` from the log copy, using the length in the record (the
      copy is already in order);
-   - write `/meadow0/crash/oscore-<version>-<seq>.elf`, or `.lzf` if compressed, from the core
-     buffer, if `core_done` is set. Mark it truncated in the record file if `core_truncated` is
-     set;
-   - keep the last N crashes and cap the total size, like the ESP32 dumps. Expected to be small
-     enough not to matter; confirm by measurement (section 8);
-   - report one line per crash through `MEADOW_TRACE_INFORMATION`.
-3. If there is no valid record but `BK30R` shows `IWDGRSTF`, write a "watchdog reset, no panic
-   record" line to `oscrash_record.txt`. (No log is available in this case: see 6.5 for the
-   option that keeps one.)
-4. Clear the record magic, the BKPSRAM summary and `BK29R`.
+   - `/meadow0/crash/os-<seq>-core.elf` (or `.lzf` if compressed) from the core buffer, if
+     `core_done` is set. Mark it truncated in the record file if `core_truncated` is set;
+   - keep the files of the last 4 crashes. The sequence number restarts at 1 when DTCM loses
+     power, so files with a higher sequence number are from an earlier series and are deleted;
+   - report one line per crash in the syslog (`LOG_MDIAG`, shown at the default trace level);
+   - set the record magic to "processed" (`MEADOW_OS_CRASH_RECORD_MAGIC_DONE`), which keeps the
+     sequence number for the next crash.
+3. If there is no valid record but `BK29R` says the OS errored, log that the record was lost (for
+   example after an OTA boot). If the reset cause (`BK30R`) is the independent watchdog, log it
+   and add a line to `/meadow0/crash/os-watchdog-resets.txt`. (No log is available in this case:
+   see 6.5 for the option that keeps one.)
+4. Clear `BK29R` and the BKPSRAM (still used by the runtime fault path), and delete the empty
+   `oscrash_report.txt` left by the Legacy code.
+
+Reflashing the board over SWD can lose a crash that has not been processed yet: OpenOCD's
+`stm32f7x.cfg` uses DTCM as its flash programming work area (`0x20000000`, 128 KB, not backed
+up). When this was tested the log copy was overwritten with zeros and the record at
+`0x2001F000` survived, but that depends on how much of the work area the flash loader uses.
 
 Code to delete: the 4 KB BKPSRAM text read and the `up_`/`arm_` line filter. That closes #800.
 
