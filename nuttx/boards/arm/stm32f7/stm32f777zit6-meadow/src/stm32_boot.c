@@ -43,6 +43,7 @@
 #include "hcom_nx/hcom_nx_common.h"
 #include <meadow/hcom_shared_common.h>
 #include <meadow/meadow_os_crash.h>
+#include <meadow/meadow_iwdg.h>
 
 #ifdef CONFIG_STM32_QSPI
 #  include "stm32_qspi.h"
@@ -237,6 +238,11 @@ void board_late_initialize(void)
   // Record crashes in DTCM for the next boot (Documentation/Plans/CoreDump.md).
   // Registered first so that a panic in the rest of start-up is recorded.
   meadow_os_crash_initialize();
+
+  // Independent watchdog backstop (Documentation/Plans/CoreDump.md, item 6,
+  // and issue #709): resets the board if a fault handler or a stuck interrupt
+  // stops the system tick.
+  meadow_iwdg_start();
 
 #ifdef CONFIG_PWM
   // Initialize PWM and register the PWM device.

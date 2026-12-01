@@ -88,6 +88,8 @@
 
 #include "stm32_alarm.h"
 
+#include <meadow/meadow_iwdg.h>
+
 #if defined(CONFIG_POWER_MANAGEMENT_TESTS)
     #pragma message "(--) pwrmgmt_enter_stop_mode.c"
 #endif
@@ -107,6 +109,17 @@
     #define PWRMGMT_ALL_UNUSED_RTC_INTERRUPT_SRCS (RTC_ISR_ALRBF | RTC_ISR_WUTF | RTC_ISR_TSF | RTC_ISR_TSOVF | RTC_ISR_TAMP1F | RTC_ISR_TAMP2F)
 
     #define MEADOW_PWRMGMT_SHOW_RTC_NUTTX_TIME (0)
+
+    // Seconds between wakeups that kick the independent watchdog in Stop mode.
+    // The IWDG keeps counting in Stop mode (option bit IWDG_STOP = 1) and times
+    // out after about 30 s at the nominal LSI frequency, or about 22 s at the
+    // fastest LSI the F7 allows. The RTC runs from the calibrated LSI in Stop
+    // mode, so 10 s leaves a wide margin.
+    #define PWRMGMT_IWDG_KICK_PERIOD_S (10)
+
+    // Upper bound on the polls of RTC_ISR.WUTWF, which the RTC sets within a
+    // few RTC clock cycles of the wakeup timer being disabled.
+    #define PWRMGMT_WUTWF_POLL_LIMIT (0xfffff)
     #define PWRMGMT_ADD_LEDS_FOR_DIAGNOSTIC_INFO (0)
 
     #if (PWRMGMT_ADD_LEDS_FOR_DIAGNOSTIC_INFO > 0)
@@ -210,6 +223,98 @@ static int meadow_rtc_wakeup_isr_handler(int irq, FAR void *context, FAR void *a
 
     return OK;
 }
+
+    #ifdef CONFIG_MEADOW_IWDG_BACKSTOP
+//=============================================================
+// ISR for the RTC wakeup timer, which wakes the F7 from Stop mode every
+// PWRMGMT_IWDG_KICK_PERIOD_S seconds so that the independent watchdog can be
+// kicked. It only clears the interrupt: the clocks are not restarted, because
+// pwrmgmt_enter_stop_mode() kicks the watchdog and goes straight back into
+// Stop mode (it leaves only when _wakeupReason is set).
+static int meadow_rtc_iwdg_kick_isr_handler(int irq, FAR void *context, FAR void *arg)
+{
+    uint32_t regval;
+
+    // Clear the EXTI pending bit of the RTC wakeup line (22). Writing 1 clears.
+    putreg32(EXTI_RTC_WAKEUP, STM32_EXTI_PR);
+
+    // Clear the wakeup timer flag. The other RTC_ISR flags are cleared by
+    // writing 0, so writing back the value read leaves them unchanged.
+    regval = getreg32(STM32_RTC_ISR);
+    regval &= ~RTC_ISR_WUTF;
+    putreg32(regval, STM32_RTC_ISR);
+
+    return OK;
+}
+
+//=============================================================
+// Start the RTC wakeup timer, clocked by ck_spre (1 Hz), so that it wakes the
+// F7 from Stop mode every PWRMGMT_IWDG_KICK_PERIOD_S seconds.
+static void pwrmgmt_start_iwdg_kick_timer(void)
+{
+    uint32_t regval;
+    uint32_t polls;
+
+    pwrmgmt_rtc_wprunlock();
+
+    regval = getreg32(STM32_RTC_CR);
+    regval &= ~(RTC_CR_WUTE | RTC_CR_WUTIE);
+    putreg32(regval, STM32_RTC_CR);
+    for (polls = 0; polls < PWRMGMT_WUTWF_POLL_LIMIT; polls++)
+    {
+        if ((getreg32(STM32_RTC_ISR) & RTC_ISR_WUTWF) != 0)
+        {
+            break;
+        }
+    }
+
+    // With ck_spre the timer counts WUTR + 1 seconds.
+    putreg32(PWRMGMT_IWDG_KICK_PERIOD_S - 1, STM32_RTC_WUTR);
+
+    regval = getreg32(STM32_RTC_ISR);
+    regval &= ~RTC_ISR_WUTF;
+    putreg32(regval, STM32_RTC_ISR);
+
+    regval = getreg32(STM32_RTC_CR);
+    regval &= ~RTC_CR_WUCKSEL_MASK;
+    regval |= (RTC_CR_WUCKSEL_CKSPRE | RTC_CR_WUTIE | RTC_CR_WUTE);
+    putreg32(regval, STM32_RTC_CR);
+
+    pwrmgmt_rtc_wprlock();
+
+    // Route the wakeup timer to EXTI line 22 as a rising edge interrupt.
+    putreg32(EXTI_RTC_WAKEUP, STM32_EXTI_PR);
+    modifyreg32(STM32_EXTI_RTSR, 0, EXTI_RTC_WAKEUP);
+    modifyreg32(STM32_EXTI_FTSR, EXTI_RTC_WAKEUP, 0);
+    modifyreg32(STM32_EXTI_EMR, EXTI_RTC_WAKEUP, 0);
+    modifyreg32(STM32_EXTI_IMR, 0, EXTI_RTC_WAKEUP);
+
+    irq_attach(STM32_IRQ_RTC_WKUP, meadow_rtc_iwdg_kick_isr_handler, NULL);
+    up_enable_irq(STM32_IRQ_RTC_WKUP);
+}
+
+//=============================================================
+// Stop the RTC wakeup timer started by pwrmgmt_start_iwdg_kick_timer().
+static void pwrmgmt_stop_iwdg_kick_timer(void)
+{
+    uint32_t regval;
+
+    up_disable_irq(STM32_IRQ_RTC_WKUP);
+    irq_detach(STM32_IRQ_RTC_WKUP);
+    modifyreg32(STM32_EXTI_IMR, EXTI_RTC_WAKEUP, 0);
+
+    pwrmgmt_rtc_wprunlock();
+    regval = getreg32(STM32_RTC_CR);
+    regval &= ~(RTC_CR_WUTE | RTC_CR_WUTIE);
+    putreg32(regval, STM32_RTC_CR);
+    regval = getreg32(STM32_RTC_ISR);
+    regval &= ~RTC_ISR_WUTF;
+    putreg32(regval, STM32_RTC_ISR);
+    pwrmgmt_rtc_wprlock();
+
+    putreg32(EXTI_RTC_WAKEUP, STM32_EXTI_PR);
+}
+    #endif // CONFIG_MEADOW_IWDG_BACKSTOP
 
 //=============================================================
 // This public function is called from Meadow GPIO interrupt handling code.
@@ -332,6 +437,12 @@ int pwrmgmt_enter_stop_mode(void)
     irq_attach(STM32_IRQ_RTCALRM, meadow_rtc_wakeup_isr_handler, NULL);
     up_enable_irq(STM32_IRQ_RTCALRM);
 
+    #ifdef CONFIG_MEADOW_IWDG_BACKSTOP
+    // The independent watchdog keeps counting in Stop mode and nothing else
+    // kicks it there: wake periodically to kick it.
+    pwrmgmt_start_iwdg_kick_timer();
+    #endif
+
     #if MEADOW_PWRMGMT_SHOW_RTC_NUTTX_TIME > 0
     struct timespec abstime;
     struct tm tmNowOs;
@@ -382,17 +493,40 @@ int pwrmgmt_enter_stop_mode(void)
 
     _isMeadowInStopMode = true;
 
-    // Force memory sync before wfe, thus ensuring that all instructions done
-    // before entering the STOP mode Data Synchronous Barrier (DSB) just after
-    // the write operation. This will force the CPU to respect the sequence of
-    // instructions (no optimization).
-    asm volatile("dsb" ::: "memory"); // All memory access needs to be completed
-    asm volatile("isb" ::: "memory"); // Throw away prefetched instructions, execute in order
+    #ifdef CONFIG_MEADOW_IWDG_BACKSTOP
+    // Go back into Stop mode until the RTC alarm or a Meadow GPIO wakes the F7
+    // for real (they set _wakeupReason). Every other wakeup kicks the watchdog
+    // and goes back into Stop mode: the RTC wakeup timer that exists for that,
+    // and also wakeups with no Meadow source, which were seen about once in 20
+    // short sleeps (no RTC, EXTI or wakeup timer flag set) and used to end the
+    // sleep early.
+    do
+    {
+        meadow_iwdg_kick();
 
-    // Put into stop-mode
-    asm volatile("sev" ::: "memory"); // Set an event
-    asm volatile("wfe" ::: "memory"); // Clear just set Event, we know our state now
-    asm volatile("wfe" ::: "memory"); // This is the wait that forces low-power to begin
+        // Clear the under-drive ready flags (written as 1s) before entering
+        // Stop mode in under-drive again.
+        modifyreg32(STM32_PWR_CSR1, 0, PWR_CSR1_UDSRDY_MASK);
+    #endif
+
+        // Force memory sync before wfe, thus ensuring that all instructions done
+        // before entering the STOP mode Data Synchronous Barrier (DSB) just after
+        // the write operation. This will force the CPU to respect the sequence of
+        // instructions (no optimization).
+        asm volatile("dsb" ::: "memory"); // All memory access needs to be completed
+        asm volatile("isb" ::: "memory"); // Throw away prefetched instructions, execute in order
+
+        // Put into stop-mode
+        asm volatile("sev" ::: "memory"); // Set an event
+        asm volatile("wfe" ::: "memory"); // Clear just set Event, we know our state now
+        asm volatile("wfe" ::: "memory"); // This is the wait that forces low-power to begin
+
+    #ifdef CONFIG_MEADOW_IWDG_BACKSTOP
+    } while (_wakeupReason == wake_reason_unknown);
+
+    pwrmgmt_stop_iwdg_kick_timer();
+    meadow_iwdg_kick();
+    #endif
 
     //----------------------------------------------------------------------
     // The calling thread is stopped here while in Stop Mode

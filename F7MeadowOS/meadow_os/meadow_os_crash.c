@@ -69,6 +69,7 @@
 #include <meadow/hcom_shared_common.h>
 #include <meadow/hcom_bbreg_defn.h>
 #include <meadow/meadow_os_crash.h>
+#include <meadow/meadow_iwdg.h>
 
 /****************************************************************************
  * Pre-processor Definitions
@@ -411,6 +412,13 @@ static int meadow_os_crash_panic_notifier(struct notifier_block *nb, unsigned lo
     UNUSED(nb);
     meadow_os_crash_record_t *record = meadow_os_crash_get_record();
 
+    // Interrupts are off from here to the reset, so the watchdog auto-monitor
+    // no longer kicks the IWDG. Kick it at the start of each step so that each
+    // one has a full timeout period, however long ago the last kick was. If a
+    // step hangs (for example coredump() on a corrupt task list) the IWDG
+    // still resets the board one period later.
+    meadow_iwdg_kick();
+
     if ((action == PANIC_KERNEL) || (action == PANIC_TASK))
     {
         if (!_crash_recorded)
@@ -423,6 +431,7 @@ static int meadow_os_crash_panic_notifier(struct notifier_block *nb, unsigned lo
             record->status |= MEADOW_OS_CRASH_STATUS_LOG_DONE;
             update_crc(record);
 
+            meadow_iwdg_kick();
             write_core(record);
         }
     }

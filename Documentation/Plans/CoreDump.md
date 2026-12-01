@@ -36,8 +36,8 @@ Upstream `master` (late November 2026) has the same features for the STM32F7.
   survive from it. On the next boot hcom writes a text summary, the log and the core to
   `/meadow0/crash/` and clears DTCM. This replaces the Legacy `up_assert` patch, the BKPSRAM text
   copy and its string parsing (#800), and the DTCM black box (#709 item 2).
-- **Also:** enable the NuttX IWDG driver with `WATCHDOG_AUTOMONITOR_BY_WDOG`, so that a wedged
-  fault handler still resets the board (#709 item 1).
+- **Also:** start the independent watchdog (IWDG), kicked from the system tick, so that a wedged
+  fault handler still resets the board (#709 item 1). Done in work item 6 (section 6.6).
 
 ## 2. What Legacy did
 
@@ -88,7 +88,7 @@ Weaknesses of the Legacy save path, which the plan avoids:
 | RAMLOG | `CONFIG_RAMLOG_BUFFER_SECTION` places `g_sysbuffer` in a named section | **Use** to give Meadow the buffer's address through linker symbols, so the notifier can copy it (6.1) |
 | STM32F7 BBSRAM driver | `CONFIG_STM32_BBSRAM`, `CONFIG_STM32_SAVE_CRASHDUMP`, `stm32_bbsram_savepanic()` | Not recommended: 4 KB only (6.5) |
 | Backtrace on target | `CONFIG_SCHED_BACKTRACE` with `UNWINDER_ARM` or `UNWINDER_FRAME_POINTER` | Not needed for the core (GDB unwinds on the host). Optional for the live text dump |
-| IWDG and auto-monitor | `CONFIG_STM32_IWDG` (F7 driver `stm32_iwdg_m3m4_v1.c`, sets `DBGMCU_APB1_IWDGSTOP` so debugger halts do not trip it), `CONFIG_WATCHDOG_AUTOMONITOR_BY_WDOG` (kicked from a wdog timer, which runs from the SysTick interrupt) | **Use.** Same behaviour as the Legacy SysTick kick, with no Meadow code |
+| IWDG and auto-monitor | `CONFIG_STM32_IWDG`, `CONFIG_WATCHDOG_AUTOMONITOR_BY_WDOG` | **Not available on the F7 in 13.1**: the shared driver (`stm32_iwdg_m3m4_v1.c`) is only built for the legacy STM32 families, and its headers do not support the F7 (upstream master has a reworked driver). Meadow starts and kicks the IWDG itself (6.6) |
 
 ## 5. Constraints
 
@@ -381,11 +381,13 @@ Known limits:
 - **Writing to internal flash at panic time.** See section 5. Would need a 128 KB sector taken
   from `kflash`. It is the only option that would survive a power cut (VBAT is not backed), but
   losing crash data on a power cut is an accepted risk (section 8).
-- **IWDG backstop (#709 item 1).** `CONFIG_STM32_IWDG=y`, `CONFIG_WATCHDOG_AUTOMONITOR=y`,
-  `CONFIG_WATCHDOG_AUTOMONITOR_BY_WDOG=y`, and a timeout of about 30 s, longer than the
-  worst-case crash handling time. That matches Legacy 73ec8bc4131 with no Meadow code. As #709
-  says, port the espcp out-of-memory guards (Legacy e5626da9727) first, or with it, to avoid a
-  reboot loop. The existing `CONFIG_MEADOW_WATCHDOGS` software slots are separate.
+- **IWDG backstop (#709 item 1).** The NuttX driver and auto-monitor were the first choice, but
+  NuttX 13.1 has no IWDG driver for the F7, so Meadow drives the registers itself (6.6). The espcp
+  out-of-memory guards that #709 asked for first (Legacy e5626da9727) were found to be in Rebase
+  already. The existing `CONFIG_MEADOW_WATCHDOGS` software slots are separate.
+- **IWDG in Stop mode.** Options were: wake to kick (chosen), clearing the `IWDG_STOP`/`IWDG_STDBY`
+  option bits on every board (a field write to the register that also holds the read protection
+  level), or not supporting sleeps over ~30 s.
 - **Runtime faults.** Nothing sets `BK29R` bits 8-15 now. If the runtime host (`mono_main` /
   `meadow_runtime`) wants to record managed crashes, give it a syscall that sets the RT bits and
   writes a short text into the crash record, or have it write `/meadow0/crash/` directly while the
@@ -393,6 +395,35 @@ Known limits:
 - **ESP32 core dumps** already go to `/meadow0/crash/`, so OS crashes in the same folder can be
   collected the same way. Note: the `espcp_core_dump.c:193` comment says `/meadow0` is on
   internal flash; it is the LittleFS partition on QSPI.
+
+### 6.6 Independent watchdog backstop (work item 6)
+
+`F7MeadowOS/meadow_os/meadow_iwdg.c`, option `CONFIG_MEADOW_IWDG_BACKSTOP` (default y):
+
+- `meadow_iwdg_start()`, from `board_late_initialize()`: sets `DBGMCU_APB1_FZ.DBG_IWDG_STOP` (so a
+  debugger halt does not trip it), starts the IWDG with prescaler /256 and reload 3750 (about 30 s
+  at 32 kHz; 20-56 s over the LSI range of 17-47 kHz), and arms a NuttX wdog timer that kicks it
+  every 10 s. The wdog runs from the system tick, so the kicks stop exactly when a fault handler
+  or an interrupt storm stops the tick.
+- `meadow_iwdg_kick()` writes the reload key; harmless when the IWDG is not running. The panic
+  notifier calls it at the start of each call and before the core, so each step of the crash
+  handling has a full period with interrupts off.
+- **Resets stop it.** Measured: any reset, including its own, leaves the IWDG stopped until the
+  OS starts it again (option bit `IWDG_SW = 1`). So the bootloader, including an OTA update, runs
+  without it, and no bootloader change is needed.
+- **Stop mode.** The IWDG keeps counting in Stop mode (option bit `IWDG_STOP = 1`). While asleep,
+  `pwrmgmt_enter_stop_mode()` arms the RTC wakeup timer (ck_spre, 10 s; the RTC is on the
+  calibrated LSI then), and goes back into Stop mode after every wakeup until the RTC alarm or a
+  Meadow GPIO sets the wake reason, kicking the IWDG each time. Testing also found wakeups with
+  no Meadow source (no RTC, EXTI or wakeup timer flag; about 1 in 20 short sleeps with the
+  backstop, none seen in 31 without it). They used to end the sleep early; they now go back to
+  sleep.
+
+Tested on an F7CoreComputeV2: the board stays up (kicks); a hang with interrupts off is reset in
+about 28 s (reset code 0x24) and logged in `os-watchdog-resets.txt`; the crash data survives the
+IWDG reset; crashes are recorded normally with the IWDG running; 10 s sleeps (40 runs) and 90 s
+sleeps (8 kick wakeups) are correct. Not tested: a GPIO wake from Stop mode (power test 3 needs
+PB4 driven high during the sleep).
 
 ## 7. Proposed work items
 
@@ -421,7 +452,7 @@ call, an `assert()` in a user task, and a `PANIC()` in a kernel thread.
    - reading the crash straight from DTCM over SWD, for a board that has not booted since;
    - a crash recording section in `Documentation/Debugging.md` (what is recorded, where it is
      kept, the files in `/meadow0/crash/`, and the host steps of 6.4).
-6. IWDG with auto-monitor (#709 item 1), after the espcp OOM guards.
+6. IWDG backstop (#709 item 1), done (6.6).
 7. Optional: runtime fault bits (6.5).
 
 ## 8. Decisions and measurements
@@ -432,7 +463,7 @@ Reviewed 2026-12-01.
 |----------|----------|
 | How big is the core, and does it fit in 108 KB without compression? | **Measured** (2026-12-01, 2.999.57.23): 21 KB with the runtime disabled (14 threads), 61.7 KB with the managed app running (27 threads), about 3 KB per extra thread, so about 78 KB for 32 threads. It fits without compression, so LZF is not used. This needed a NuttX change: `coredump()` copied the whole stack of the running task (64 KB for `hcom_main`, 86 KB core with 14 threads); it now copies only the used part, as for the other threads |
 | Is VBAT backed by a battery or supercap? | **No.** BKPSRAM is lost on a power cycle, as DTCM is. Losing crash data on a power cut is **accepted as a risk**. The optional BKPSRAM summary (6.1 step 1) only helps across an OTA boot |
-| Does DTCM keep its content through `NVIC_SystemReset` (`board_reset()`), IWDG, the NRST pin and debugger resets? | **Measured** (2026-12-01): yes for `board_reset()` after a panic, `meadow device reset`, an SWD reset and the NRST pin (all 120 KB of crash areas unchanged; BK30R reset code 0x04). IWDG not yet measured: the IWDG is enabled in item 6 |
+| Does DTCM keep its content through `NVIC_SystemReset` (`board_reset()`), IWDG, the NRST pin and debugger resets? | **Measured** (2026-12-01): yes for `board_reset()` after a panic, `meadow device reset`, an SWD reset and the NRST pin (all 120 KB of crash areas unchanged; BK30R reset code 0x04). and an IWDG reset (crash areas unchanged, reset code 0x24) |
 | Does the crash folder need a size cap and a count limit? | **Expected to be fine**; confirm by measurement. Keep the simple last-N limit in 6.3. Reporting crashes to Meadow Cloud is out of scope |
 
 ## 9. Further reading

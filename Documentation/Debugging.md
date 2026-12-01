@@ -281,6 +281,14 @@ GDB reads the threads and their registers from the core itself; the NuttX Python
 - Mono JIT frames have no symbols.
 - A fault before `board_late_initialize()` registers the notifier is not recorded.
 
+**Watchdog.** The independent watchdog (IWDG, `CONFIG_MEADOW_IWDG_BACKSTOP`) resets the board
+about 30 s after the system tick stops, for example when a fault handler hangs before it reaches
+`_assert()`. Such a reset leaves no crash record; the next boot logs "Independent watchdog reset
+with no OS crash record" and adds a line to `/meadow0/crash/os-watchdog-resets.txt`. It is kicked
+every 10 s from the system tick, by the panic notifier, and from Stop mode (`pwrmgmt` wakes every
+10 s while asleep). A debugger halt does not trip it. Test it with `meadow developer -p 902 -v 2`
+(hang with interrupts off).
+
 **Testing it.** Build with `--unittests=os` and force a fatal error:
 `meadow developer -p 900 -v 0` (user space NULL write), `-p 900 -v 1` (user space `PANIC()`),
 `-p 902 -v 0` (kernel NULL write) or `-p 902 -v 1` (kernel `PANIC()`).
