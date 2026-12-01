@@ -67,6 +67,12 @@
 #define ARMV7M_XPSR_Z            ARMV7M_APSR_Z
 #define ARMV7M_XPSR_N            ARMV7M_APSR_N
 
+/* Bit 9 of the xPSR value stacked on exception entry: set when the
+ * hardware added a 4-byte pad to align the frame on 8 bytes.
+ */
+
+#define ARMV7M_XPSR_SPREALIGN    (1 << 9)
+
 /****************************************************************************
  * Inline Functions
  ****************************************************************************/
