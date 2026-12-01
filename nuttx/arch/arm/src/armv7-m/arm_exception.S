@@ -47,6 +47,7 @@
 #include "chip.h"
 #include "exc_return.h"
 #include "ghs_compat.S"
+#include "psr.h"
 
 /****************************************************************************
  * Pre-processor Definitions
@@ -142,9 +143,25 @@ exception_common:
 	isb		sy
 
 2:
+	/* R2=MSP/PSP before the exception was taken, saved as REG_R13.  The
+	 * hardware frame is the standard 8-word frame or, with the FPU, the
+	 * extended frame (EXC_RETURN bit 4 is clear), plus a 4-byte pad when
+	 * the stacked xPSR bit 9 is set.
+	 */
+
 	mov		r2, r1					/* R2=Copy of the main/process stack pointer */
-	add		r2, #HW_XCPT_SIZE			/* R2=MSP/PSP before the interrupt was taken */
-								/* (ignoring the xPSR[9] alignment bit) */
+#ifdef CONFIG_ARCH_FPU
+	tst		r14, #EXC_RETURN_STD_CONTEXT		/* Nonzero if standard frame */
+	ite		eq
+	addeq		r2, #HW_XCPT_SIZE			/* Extended frame */
+	addne		r2, #(4*HW_INT_REGS)			/* Standard frame */
+#else
+	add		r2, #HW_XCPT_SIZE
+#endif
+	ldr		r3, [r1, #(4*(REG_XPSR - REG_R0))]	/* R3=Stacked xPSR */
+	tst		r3, #ARMV7M_XPSR_SPREALIGN		/* Nonzero if 4-byte pad */
+	it		ne
+	addne		r2, #4
 
 	mrs		r3, basepri				/* R3=Current BASEPRI setting */
 
@@ -202,7 +219,7 @@ exception_common:
 3:
 #endif
 	mov		fp,	r1
-	.cfi_def_cfa	r4,	0				/* Register in fp, so we just set fp as frame */
+	.cfi_def_cfa	fp,	0				/* Register in fp, so we just set fp as frame */
 	.cfi_offset	pc,	REG_PC * 4
 	.cfi_offset	sp,	REG_SP * 4
 	.cfi_offset	lr,	REG_LR * 4
