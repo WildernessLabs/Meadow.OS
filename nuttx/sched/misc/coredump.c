@@ -277,6 +277,34 @@ static int elf_get_info_note_size(void)
 }
 
 /****************************************************************************
+ * Name: elf_get_tcb_regs
+ *
+ * Description:
+ *   Return the saved registers of a task, used for its register note and
+ *   to find the used part of its stack.
+ *
+ ****************************************************************************/
+
+static FAR uintptr_t *elf_get_tcb_regs(FAR struct tcb_s *tcb)
+{
+  if (running_task() == tcb)
+    {
+      /* In interrupt context the running task's registers are in the
+       * exception frame. Otherwise coredump() saved them on entry.
+       */
+
+      if (up_interrupt_context())
+        {
+          return (FAR uintptr_t *)running_regs();
+        }
+
+      return (FAR uintptr_t *)g_running_regs;
+    }
+
+  return (FAR uintptr_t *)tcb->xcp.regs;
+}
+
+/****************************************************************************
  * Name: elf_emit_tcb_note
  *
  * Description:
@@ -328,22 +356,7 @@ static void elf_emit_tcb_note(FAR struct elf_dumpinfo_s *cinfo,
 
   status.pr_pid = tcb->pid;
 
-  if (running_task() == tcb)
-    {
-      if (up_interrupt_context())
-        {
-          regs = (FAR uintptr_t *)running_regs();
-        }
-      else
-        {
-          up_saveusercontext(g_running_regs);
-          regs = (FAR uintptr_t *)g_running_regs;
-        }
-    }
-  else
-    {
-      regs = (FAR uintptr_t *)tcb->xcp.regs;
-    }
+  regs = elf_get_tcb_regs(tcb);
 
   if (regs != NULL)
     {
@@ -411,13 +424,14 @@ static void elf_emit_note(FAR struct elf_dumpinfo_s *cinfo)
 static void elf_emit_tcb_stack(FAR struct elf_dumpinfo_s *cinfo,
                                FAR struct tcb_s *tcb)
 {
+  FAR uintptr_t *regs = elf_get_tcb_regs(tcb);
   uintptr_t buf = 0;
   uintptr_t sp;
   size_t len;
 
-  if (running_task() != tcb)
+  if (regs != NULL)
     {
-      sp = up_getusrsp(tcb->xcp.regs);
+      sp = up_getusrsp(regs);
 
       if (sp > (uintptr_t)tcb->stack_base_ptr &&
           sp < (uintptr_t)tcb->stack_base_ptr + tcb->adj_stack_size)
@@ -590,13 +604,14 @@ static void elf_emit_tcb_phdr(FAR struct elf_dumpinfo_s *cinfo,
                               FAR struct tcb_s *tcb,
                               FAR Elf_Phdr *phdr, off_t *offset)
 {
+  FAR uintptr_t *regs = elf_get_tcb_regs(tcb);
   uintptr_t sp;
 
   phdr->p_vaddr = 0;
 
-  if (running_task() != tcb)
+  if (regs != NULL)
     {
-      sp = up_getusrsp(tcb->xcp.regs);
+      sp = up_getusrsp(regs);
 
       if (sp > (uintptr_t)tcb->stack_base_ptr &&
           sp < (uintptr_t)tcb->stack_base_ptr + tcb->adj_stack_size)
@@ -1000,6 +1015,16 @@ int coredump(FAR const struct memory_region_s *regions,
   cinfo.pid     = pid;
 
   flags = enter_critical_section();
+
+  /* Save the running task's context now, so that its register note, its
+   * program header and its stack segment all use the same stack pointer.
+   * In interrupt context the exception frame is used instead.
+   */
+
+  if (!up_interrupt_context())
+    {
+      up_saveusercontext(g_running_regs);
+    }
 
   if (cinfo.pid != INVALID_PROCESS_ID)
     {
