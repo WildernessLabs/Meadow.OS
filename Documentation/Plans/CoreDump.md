@@ -432,7 +432,7 @@ Reviewed 2026-12-01.
 |----------|----------|
 | How big is the core, and does it fit in 108 KB without compression? | **Measured** (2026-12-01, 2.999.57.23): 21 KB with the runtime disabled (14 threads), 61.7 KB with the managed app running (27 threads), about 3 KB per extra thread, so about 78 KB for 32 threads. It fits without compression, so LZF is not used. This needed a NuttX change: `coredump()` copied the whole stack of the running task (64 KB for `hcom_main`, 86 KB core with 14 threads); it now copies only the used part, as for the other threads |
 | Is VBAT backed by a battery or supercap? | **No.** BKPSRAM is lost on a power cycle, as DTCM is. Losing crash data on a power cut is **accepted as a risk**. The optional BKPSRAM summary (6.1 step 1) only helps across an OTA boot |
-| Does DTCM keep its content through `NVIC_SystemReset` (`board_reset()`), IWDG, the NRST pin and debugger resets? | **Measure** on hardware (section 7, item 1). Expected to |
+| Does DTCM keep its content through `NVIC_SystemReset` (`board_reset()`), IWDG, the NRST pin and debugger resets? | **Measured** (2026-12-01): yes for `board_reset()` after a panic, `meadow device reset`, an SWD reset and the NRST pin (all 120 KB of crash areas unchanged; BK30R reset code 0x04). IWDG not yet measured: the IWDG is enabled in item 6 |
 | Does the crash folder need a size cap and a count limit? | **Expected to be fine**; confirm by measurement. Keep the simple last-N limit in 6.3. Reporting crashes to Meadow Cloud is out of scope |
 
 ## 9. Further reading

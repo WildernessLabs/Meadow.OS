@@ -269,8 +269,8 @@ GDB reads the threads and their registers from the core itself; the NuttX Python
 
 **Limits:**
 
-- Crash data survives a software reset, `meadow device reset` and a debugger reset, not a power
-  cycle (VBAT is not backed), and not a boot that applies or checks an OTA image (the bootloader
+- Crash data survives a software reset, `meadow device reset`, a debugger reset and the reset
+  button (NRST), not a power cycle (VBAT is not backed), and not a boot that applies or checks an OTA image (the bootloader
   uses all of DTCM then; the next boot logs "OS crash flagged ... but the crash record in DTCM was
   lost").
 - **Reflashing over SWD can lose an unprocessed crash:** OpenOCD uses DTCM as its flash work

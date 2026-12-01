@@ -61,8 +61,8 @@ from DTCM.
 
 **Crash recording.** The kernel uses DTCM to keep crash data across a reset
 (`Documentation/Plans/CoreDump.md`, `F7MeadowOS/include/meadow/meadow_os_crash.h`). DTCM keeps
-its content through a software reset (`board_reset()`, `meadow device reset`) and an SWD reset,
-but not through a power cycle. The `.dtcm_crash` section in `kernel-space.ld` is `NOLOAD`, so it
+its content through a software reset (`board_reset()`, `meadow device reset`), an SWD reset and
+the reset button (NRST), but not through a power cycle. The `.dtcm_crash` section in `kernel-space.ld` is `NOLOAD`, so it
 has no load image and is not zeroed at boot:
 
 | Range | Size | Symbols | Use |
