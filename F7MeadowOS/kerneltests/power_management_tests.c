@@ -115,7 +115,7 @@ static void pwmmgmt_test_interrupt_wakeup_from_sleep(void);
 static int pwrmgmt_enter_test_sleep_x_times_for_y_seconds(void);
 
 // Stop mode for 10 seconds, logging the RTC time before and after
-static int pwrmgmt_test_stop_for_10_seconds(void);
+static int pwrmgmt_test_stop_for_seconds(uint32_t seconds);
 
 // Needed for testing rtc alarm wakeup
 static int pwmmgmt_test_timer_and_alarm_wakeup(time_t wakeupPeriod);
@@ -220,14 +220,14 @@ void meadow_kt_power_management_tests(uint32_t userData)
             // Set alarm for X sec, switch to LSI, enter Stop-mode, after alarm wake up switch to HSE.
             // The ESP32 is held in reset during Stop mode (Issue #680).
             syslog(LOG_MTEST, "==>>power mgmt tests received %" PRIu32 " - Sleeping for 10 seconds\n", userData);
-            ret = pwrmgmt_test_stop_for_10_seconds();
+            ret = pwrmgmt_test_stop_for_seconds(10);
             break;
 
         case 59:
             // Same as 58. Before Issue #680 this test held the ESP32 in reset
             // itself; Stop mode now always does that, so 58 and 59 match.
             syslog(LOG_MTEST, "==>>power mgmt tests received %" PRIu32 " - Sleeping for 10 seconds, ESP32 held in reset\n", userData);
-            ret = pwrmgmt_test_stop_for_10_seconds();
+            ret = pwrmgmt_test_stop_for_seconds(10);
             break;
 
         #if defined(CONFIG_MEADOW_ESPCP_MANAGER)
@@ -236,11 +236,17 @@ void meadow_kt_power_management_tests(uint32_t userData)
             // 58 then 60 measures the ESP32's share of the Stop current.
             syslog(LOG_MTEST, "==>>power mgmt tests received %" PRIu32 " - Sleeping for 10 seconds, ESP32 left running\n", userData);
             pwrmgmt_set_esp32_reset_in_stop(false);
-            ret = pwrmgmt_test_stop_for_10_seconds();
+            ret = pwrmgmt_test_stop_for_seconds(10);
             pwrmgmt_set_esp32_reset_in_stop(true);
             break;
         #endif
 
+        case 61:
+            // Longer than the independent watchdog timeout (about 30 s), so the
+            // watchdog must be kicked from Stop mode (pwrmgmt_enter_stop_mode()).
+            syslog(LOG_MTEST, "==>>power mgmt tests received %" PRIu32 " - Sleeping for 90 seconds\n", userData);
+            ret = pwrmgmt_test_stop_for_seconds(90);
+            break;
         default:
             syslog(LOG_MTEST, "Unknown value %" PRIu32 " passed to hcom_nx_exec_power_mgmt_tests()\n", userData);
             break;
@@ -285,9 +291,9 @@ int pwrmgmt_enter_test_alarm_timer_parsing()
         #endif
 
 //=========================================================
-// Stop mode for 10 seconds, logging the RTC time before and after.
-// Used by tests 58, 59 and 60.
-int pwrmgmt_test_stop_for_10_seconds(void)
+// Stop mode for the given number of seconds, logging the RTC time before and
+// after. Used by tests 58, 59, 60 (10 seconds) and 61 (90 seconds).
+int pwrmgmt_test_stop_for_seconds(uint32_t seconds)
 {
     int ret;
     struct tm tmNowRtc;
@@ -297,7 +303,7 @@ int pwrmgmt_test_stop_for_10_seconds(void)
     usleep(20 * 1000);
 
     // Wakeup after x seconds
-    ret = pwrmgmt_enter_stm32f7_stop_mode(10);
+    ret = pwrmgmt_enter_stm32f7_stop_mode(seconds);
 
     up_rtc_getdatetime(&tmNowRtc); // RTC Hardware time
     syslog(LOG_MTEST, "After Sleep:RTC-%4d-%02d-%02dT%02d:%02d:%02d\n", tmNowRtc.tm_year + 1900, tmNowRtc.tm_mon + 1, tmNowRtc.tm_mday, tmNowRtc.tm_hour, tmNowRtc.tm_min, tmNowRtc.tm_sec);
