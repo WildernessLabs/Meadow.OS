@@ -169,6 +169,30 @@ if [ ! -f "$SOURCE_DATABASE" ]; then
     echo "  scripts/clion_compile_commands.sh"
     exit 1
 fi
+
+#
+#   compile_commands.json is only written by scripts/clion_compile_commands.sh, so it goes out
+#   of date when the build files change: a source added or removed, include paths or options
+#   altered, or the configuration changed.  Warn when any of those files is newer than it.
+#   The check is a warning only: switching branches also makes files newer.
+#
+STALE_FILES=$(cd "$scriptdir" && find build.sh scripts/configuration_tweaks.sh \
+                   F7MeadowOS apps/system/hcom nuttx/boards/arm/stm32f7/stm32f777zit6-meadow \
+                   nuttx/boards/arm/stm32f7/common/Makefile \
+                   \( -path F7MeadowOS/libyaml -o -path F7MeadowOS/libcyaml \) -prune -o \
+                   -type f \( -name build.sh -o -name configuration_tweaks.sh -o -name Make.defs \
+                              -o -name Makefile -o -name Kconfig -o -name defconfig \) \
+                   -newer "$SOURCE_DATABASE" -print 2> /dev/null | sort)
+if [ -n "$STALE_FILES" ]; then
+    echo "Warning: these build files are newer than compile_commands.json, which may be out of date:"
+    echo "$STALE_FILES" | head -10 | sed 's/^/  /'
+    if [ "$(echo "$STALE_FILES" | wc -l)" -gt 10 ]; then
+        echo "  ... and $(( $(echo "$STALE_FILES" | wc -l) - 10 )) more"
+    fi
+    echo "Remake it with scripts/clion_compile_commands.sh if the results look wrong."
+    echo ""
+fi
+
 if [ ! -f "$DATABASE" ] || [ "$SOURCE_DATABASE" -nt "$DATABASE" ] || [ "$0" -nt "$DATABASE" ]; then
     REMAKE_DATABASE=true
 fi
