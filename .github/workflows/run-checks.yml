@@ -27,22 +27,45 @@ jobs:
     #   cppcheck needs nuttx/include/nuttx/config.h, which only exists once
     #   NuttX has been configured.  The build image has the kconfig tools.
     #
+    #   The workspace is mounted at the same path inside the container because
+    #   configure (make context) creates absolute symlinks, such as
+    #   nuttx/arch/arm/src/chip, that cppcheck follows on the runner.  Mounted
+    #   at /project they would dangle and cppcheck would silently run without
+    #   the chip and arch headers.
+    #
     - name: Build Docker image for the OS build.
       run: docker build -t nuttx-build -f ./DockerFiles/Build/Dockerfile .
 
     - name: Configure NuttX
-      run: docker run --rm -v $PWD:/project -w /project --user "$(id -u):$(id -g)" nuttx-build ./build.sh --configure
+      run: docker run --rm -v "$PWD:$PWD" -w "$PWD" --user "$(id -u):$(id -g)" nuttx-build ./build.sh --configure
+
+    - name: Check the NuttX symlinks resolve
+      run: |
+        for link in nuttx/include/arch nuttx/arch/arm/src/chip nuttx/arch/arm/include/chip nuttx/arch/arm/include/board
+        do
+          test -e "$link" || { echo "::error::$link does not resolve"; exit 1; }
+        done
 
     #
     #   Developers install cppcheck and clang-format from Homebrew, so the same
     #   source is used here to keep the versions (and clang-format's output)
     #   in step.  Homebrew is preinstalled on the Ubuntu runners.
     #
+    #   On Linux Homebrew's clang-format is keg-only (not linked into
+    #   $(brew --prefix)/bin), so its own bin directory is put first on the
+    #   path; otherwise the runner's older Ubuntu clang-format is used and
+    #   formats differently.
+    #
     - name: Install cppcheck and clang-format
       run: |
         eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
         brew install cppcheck clang-format
         echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
+        echo "$(brew --prefix clang-format)/bin" >> "$GITHUB_PATH"
+
+    - name: Show tool versions
+      run: |
+        which cppcheck clang-format
         cppcheck --version
         clang-format --version
 
