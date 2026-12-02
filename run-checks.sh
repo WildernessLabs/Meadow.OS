@@ -76,7 +76,28 @@ do
     CPPCHECK_EXCLUDES+=("-i$directory")
 done
 
-cppcheck --error-exitcode=1 --quiet --check-level=exhaustive --force --inline-suppr "${CPPCHECK_EXCLUDES[@]}" "${CHECK_DIRECTORIES[@]}"
+#
+#   Give cppcheck the NuttX configuration and include paths used by the build so that it sees the
+#   CONFIG_* symbols and the chip, board and Meadow macros.  NuttX's own headers are not analysed
+#   (--config-exclude and the nuttx suppression) as they are not our code.
+#
+CPPCHECK_CONFIG=(
+    "--include=nuttx/include/nuttx/config.h"
+    "-Inuttx/include"
+    "-Inuttx"
+    "-Inuttx/arch/arm/src/chip"
+    "-Inuttx/boards/arm/stm32f7/stm32f777zit6-meadow/include"
+    "-IF7MeadowOS/include"
+    "--config-exclude=nuttx"
+    "--suppress=*:nuttx/*"
+)
+
+if [ ! -f nuttx/include/nuttx/config.h ]; then
+    echo "nuttx/include/nuttx/config.h not found, run ./build.sh --configure first."
+    exit 1
+fi
+
+cppcheck --error-exitcode=1 --quiet --check-level=exhaustive --force --inline-suppr "${CPPCHECK_CONFIG[@]}" "${CPPCHECK_EXCLUDES[@]}" "${CHECK_DIRECTORIES[@]}"
 
 echo "Running clang-format"
 FIND_EXCLUDES=()
