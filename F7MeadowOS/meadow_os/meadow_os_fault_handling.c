@@ -323,7 +323,8 @@ static void prune_os_crash_files(uint32_t sequence)
  *
  * Description:
  *  Write the crash record and the log copy that the panic notifier left in
- *  DTCM to CRASH_DIR, then mark the record as processed.
+ *  DTCM to CRASH_DIR, then mark the record as processed if all of them
+ *  were written.
  *
  ****************************************************************************/
 static void meadow_os_fault_handler_process_os_crash_record(meadow_os_crash_record_t *record)
@@ -364,13 +365,17 @@ static void meadow_os_fault_handler_process_os_crash_record(meadow_os_crash_reco
     }
 
     syslog(LOG_MDIAG, "OS crash %lu: %s in %s (pid %ld), PC %08lx, LR %08lx, uptime %lu ms. Files: %s/" OS_CRASH_FILE_PREFIX "%lu-*%s\n", (unsigned long) sequence, exception_name(record->ipsr), record->task_name, (long) record->pid, (unsigned long) record->registers[REG_R15], (unsigned long) record->registers[REG_R14],
-           (unsigned long) TICK2MSEC(record->uptime_ticks), CRASH_DIR, (unsigned long) sequence, (result == 0) ? "" : " (error writing the files)");
+           (unsigned long) TICK2MSEC(record->uptime_ticks), CRASH_DIR, (unsigned long) sequence, (result == 0) ? "" : " (error writing the files, will retry on the next boot)");
 
     //
-    //  Keep the sequence number for the next crash, but stop the record being
-    //  processed again.
+    //  Mark the record processed only when every file was written. Otherwise
+    //  leave it valid so the next boot writes the files again; a new crash
+    //  before then replaces it and continues the sequence number.
     //
-    record->magic = MEADOW_OS_CRASH_RECORD_MAGIC_DONE;
+    if (result == 0)
+    {
+        record->magic = MEADOW_OS_CRASH_RECORD_MAGIC_DONE;
+    }
 }
 
 /****************************************************************************
