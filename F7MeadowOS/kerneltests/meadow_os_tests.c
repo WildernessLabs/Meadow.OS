@@ -474,7 +474,7 @@ void meadow_kt_assert_test(uint32_t userdata)
         {
         }
     }
-    *((volatile uint32_t *) NULL) = 0;
+    *((volatile uint32_t *) NULL) = 0; // cppcheck-suppress nullPointer
 }
 
 /****************************************************************************
