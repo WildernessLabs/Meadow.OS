@@ -71,17 +71,17 @@
 /**
  * @brief IWDG registers (RM0410 section 31.4); STM32_IWDG_BASE is 0x40003000.
  */
-#define MEADOW_IWDG_KR (0x40003000 + 0x00) // Key register
-#define MEADOW_IWDG_PR (0x40003000 + 0x04) // Prescaler register
+#define MEADOW_IWDG_KR (0x40003000 + 0x00)  // Key register
+#define MEADOW_IWDG_PR (0x40003000 + 0x04)  // Prescaler register
 #define MEADOW_IWDG_RLR (0x40003000 + 0x08) // Reload register
-#define MEADOW_IWDG_SR (0x40003000 + 0x0C) // Status register
+#define MEADOW_IWDG_SR (0x40003000 + 0x0C)  // Status register
 
 /**
  * @brief Keys written to MEADOW_IWDG_KR.
  */
 #define MEADOW_IWDG_KEY_RELOAD 0xAAAA // Reload the counter (kick)
 #define MEADOW_IWDG_KEY_ACCESS 0x5555 // Allow writes to PR and RLR
-#define MEADOW_IWDG_KEY_START 0xCCCC // Start the watchdog
+#define MEADOW_IWDG_KEY_START 0xCCCC  // Start the watchdog
 
 /****************************************************************************
  * Public Functions

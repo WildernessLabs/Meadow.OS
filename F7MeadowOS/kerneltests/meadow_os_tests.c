@@ -69,45 +69,45 @@
 //  a processor with an FPU.
 //
 #if (defined(CONFIG_MEADOW_OS_TESTS) || defined(CONFIG_ALL_MEADOW_TESTS)) && defined(CONFIG_ARCH_FPU)
-#define FPU_TEST_AVAILABLE
+    #define FPU_TEST_AVAILABLE
 #endif
 
 #ifdef FPU_TEST_AVAILABLE
 
-/**
- * @brief Number of worker threads doing floating point work.
- */
-#define FPU_TEST_THREADS 2
+    /**
+     * @brief Number of worker threads doing floating point work.
+     */
+    #define FPU_TEST_THREADS 2
 
-/**
- * @brief Number of passes each worker makes when -v is 0.
- */
-#define FPU_TEST_DEFAULT_LOOPS 16
+    /**
+     * @brief Number of passes each worker makes when -v is 0.
+     */
+    #define FPU_TEST_DEFAULT_LOOPS 16
 
-/**
- * @brief Value of -v that runs the self-check (deliberate corruption).
- */
-#define FPU_TEST_SELF_CHECK 999
+    /**
+     * @brief Value of -v that runs the self-check (deliberate corruption).
+     */
+    #define FPU_TEST_SELF_CHECK 999
 
-/**
- * @brief Number of passes in a self-check run.
- */
-#define FPU_TEST_SELF_CHECK_LOOPS 2
+    /**
+     * @brief Number of passes in a self-check run.
+     */
+    #define FPU_TEST_SELF_CHECK_LOOPS 2
 
-/**
- * @brief Time each worker sleeps per pass so that the other one runs.
- */
-#define FPU_TEST_DELAY_MS 750
+    /**
+     * @brief Time each worker sleeps per pass so that the other one runs.
+     */
+    #define FPU_TEST_DELAY_MS 750
 
-/**
- * @brief Priority of the test threads.
- */
-#define FPU_TEST_PRIORITY 100
+    /**
+     * @brief Priority of the test threads.
+     */
+    #define FPU_TEST_PRIORITY 100
 
-/**
- * @brief Stack size of the test threads.
- */
-#define FPU_TEST_STACK_SIZE 4096
+    /**
+     * @brief Stack size of the test threads.
+     */
+    #define FPU_TEST_STACK_SIZE 4096
 
 #endif // FPU_TEST_AVAILABLE
 
@@ -312,7 +312,9 @@ static int fpu_test_worker(int argc, char *argv[])
 
         if (loop == 0)
         {
-            syslog(LOG_MTEST, "FPU#%d: s16-s19 %08" PRIx32 " %08" PRIx32 " %08" PRIx32 " %08" PRIx32 ", CONTROL %08" PRIx32 ", EXC_RETURN %08" PRIx32 "\n", id, fpu->save1[REG_S16], fpu->save1[REG_S16 + 1], fpu->save1[REG_S16 + 2], fpu->save1[REG_S16 + 3], fpu->save1[REG_CONTROL], fpu->save1[REG_EXC_RETURN]);
+            syslog(
+                LOG_MTEST, "FPU#%d: s16-s19 %08" PRIx32 " %08" PRIx32 " %08" PRIx32 " %08" PRIx32 ", CONTROL %08" PRIx32 ", EXC_RETURN %08" PRIx32 "\n", id, fpu->save1[REG_S16], fpu->save1[REG_S16 + 1], fpu->save1[REG_S16 + 2], fpu->save1[REG_S16 + 3], fpu->save1[REG_CONTROL],
+                fpu->save1[REG_EXC_RETURN]);
         }
 
         sched_unlock();

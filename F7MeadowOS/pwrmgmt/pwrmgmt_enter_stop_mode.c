@@ -522,7 +522,8 @@ int pwrmgmt_enter_stop_mode(void)
         asm volatile("wfe" ::: "memory"); // This is the wait that forces low-power to begin
 
     #ifdef CONFIG_MEADOW_IWDG_BACKSTOP
-    } while (_wakeupReason == wake_reason_unknown);
+    }
+    while (_wakeupReason == wake_reason_unknown);
 
     pwrmgmt_stop_iwdg_kick_timer();
     meadow_iwdg_kick();

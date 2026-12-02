@@ -160,7 +160,7 @@ static void meadow_os_fault_logging_phase_string(uint8_t fault, char *buffer, ui
  ****************************************************************************/
 static const char *exception_name(uint32_t ipsr)
 {
-    static const char *const names[] = {
+    static const char * const names[] = {
         "none (assertion in thread mode)", "reset", "NMI", "HardFault", "MemManage", "BusFault", "UsageFault", "reserved", "reserved", "reserved", "reserved", "SVCall", "DebugMonitor", "reserved", "PendSV", "SysTick",
     };
 
@@ -178,7 +178,7 @@ static const char *exception_name(uint32_t ipsr)
  *  Write the names of the bits set in a fault status register.
  *
  ****************************************************************************/
-static void write_bit_names(FILE *file, uint32_t value, const char *const names[32])
+static void write_bit_names(FILE *file, uint32_t value, const char * const names[32])
 {
     for (int bit = 0; bit < 32; bit++)
     {
@@ -199,12 +199,11 @@ static void write_bit_names(FILE *file, uint32_t value, const char *const names[
  ****************************************************************************/
 static int write_record_file(const meadow_os_crash_record_t *record, const char *path)
 {
-    static const char *const cfsr_names[32] = {
-        [0] = "IACCVIOL", [1] = "DACCVIOL", [3] = "MUNSTKERR", [4] = "MSTKERR", [5] = "MLSPERR", [7] = "MMARVALID",
-        [8] = "IBUSERR", [9] = "PRECISERR", [10] = "IMPRECISERR", [11] = "UNSTKERR", [12] = "STKERR", [13] = "LSPERR", [15] = "BFARVALID",
-        [16] = "UNDEFINSTR", [17] = "INVSTATE", [18] = "INVPC", [19] = "NOCP", [24] = "UNALIGNED", [25] = "DIVBYZERO",
+    static const char * const cfsr_names[32] = {
+        [0] = "IACCVIOL", [1] = "DACCVIOL", [3] = "MUNSTKERR",  [4] = "MSTKERR",     [5] = "MLSPERR",   [7] = "MMARVALID", [8] = "IBUSERR", [9] = "PRECISERR",  [10] = "IMPRECISERR", [11] = "UNSTKERR",
+        [12] = "STKERR",  [13] = "LSPERR",  [15] = "BFARVALID", [16] = "UNDEFINSTR", [17] = "INVSTATE", [18] = "INVPC",    [19] = "NOCP",   [24] = "UNALIGNED", [25] = "DIVBYZERO",
     };
-    static const char *const hfsr_names[32] = {
+    static const char * const hfsr_names[32] = {
         [1] = "VECTTBL",
         [30] = "FORCED",
         [31] = "DEBUGEVT",
@@ -246,8 +245,10 @@ static int write_record_file(const meadow_os_crash_record_t *record, const char 
     fprintf(file, "  R12 %08lx  SP  %08lx  LR  %08lx  PC  %08lx\n", (unsigned long) regs[REG_R12], (unsigned long) regs[REG_R13], (unsigned long) regs[REG_R14], (unsigned long) regs[REG_R15]);
     fprintf(file, "  xPSR %08lx  EXC_RETURN %08lx  CONTROL %08lx  BASEPRI %08lx\n\n", (unsigned long) regs[REG_XPSR], (unsigned long) regs[REG_EXC_RETURN], (unsigned long) regs[REG_CONTROL], (unsigned long) regs[REG_BASEPRI]);
 
-    fprintf(file, "Crash handling: record %s, log %s (%lu bytes), core %s (%lu bytes)%s, final notifier %s\n", ((record->status & MEADOW_OS_CRASH_STATUS_RECORD_DONE) != 0) ? "written" : "incomplete", ((record->status & MEADOW_OS_CRASH_STATUS_LOG_DONE) != 0) ? "copied" : "not copied", (unsigned long) record->log_length,
-            ((record->status & MEADOW_OS_CRASH_STATUS_CORE_DONE) != 0) ? "written" : "not written", (unsigned long) record->core_length, ((record->status & MEADOW_OS_CRASH_STATUS_CORE_TRUNCATED) != 0) ? " (truncated)" : "", ((record->status & MEADOW_OS_CRASH_STATUS_FINAL) != 0) ? "reached" : "not reached");
+    fprintf(
+        file, "Crash handling: record %s, log %s (%lu bytes), core %s (%lu bytes)%s, final notifier %s\n", ((record->status & MEADOW_OS_CRASH_STATUS_RECORD_DONE) != 0) ? "written" : "incomplete", ((record->status & MEADOW_OS_CRASH_STATUS_LOG_DONE) != 0) ? "copied" : "not copied",
+        (unsigned long) record->log_length, ((record->status & MEADOW_OS_CRASH_STATUS_CORE_DONE) != 0) ? "written" : "not written", (unsigned long) record->core_length, ((record->status & MEADOW_OS_CRASH_STATUS_CORE_TRUNCATED) != 0) ? " (truncated)" : "",
+        ((record->status & MEADOW_OS_CRASH_STATUS_FINAL) != 0) ? "reached" : "not reached");
 
     int result = (ferror(file) != 0) ? -1 : 0;
     if (fclose(file) != 0)
@@ -364,8 +365,9 @@ static void meadow_os_fault_handler_process_os_crash_record(meadow_os_crash_reco
         }
     }
 
-    syslog(LOG_MDIAG, "OS crash %lu: %s in %s (pid %ld), PC %08lx, LR %08lx, uptime %lu ms. Files: %s/" OS_CRASH_FILE_PREFIX "%lu-*%s\n", (unsigned long) sequence, exception_name(record->ipsr), record->task_name, (long) record->pid, (unsigned long) record->registers[REG_R15], (unsigned long) record->registers[REG_R14],
-           (unsigned long) TICK2MSEC(record->uptime_ticks), CRASH_DIR, (unsigned long) sequence, (result == 0) ? "" : " (error writing the files, will retry on the next boot)");
+    syslog(
+        LOG_MDIAG, "OS crash %lu: %s in %s (pid %ld), PC %08lx, LR %08lx, uptime %lu ms. Files: %s/" OS_CRASH_FILE_PREFIX "%lu-*%s\n", (unsigned long) sequence, exception_name(record->ipsr), record->task_name, (long) record->pid, (unsigned long) record->registers[REG_R15],
+        (unsigned long) record->registers[REG_R14], (unsigned long) TICK2MSEC(record->uptime_ticks), CRASH_DIR, (unsigned long) sequence, (result == 0) ? "" : " (error writing the files, will retry on the next boot)");
 
     //
     //  Mark the record processed only when every file was written. Otherwise

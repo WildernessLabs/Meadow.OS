@@ -34,7 +34,7 @@
  ****************************************************************************/
 
 #ifndef __APPS_NETUTILS_NTPCLIENT_NTPV3_H
-#define __APPS_NETUTILS_NTPCLIENT_NTPV3_H 1
+    #define __APPS_NETUTILS_NTPCLIENT_NTPV3_H 1
 
 /****************************************************************************
  * Included Files
@@ -83,8 +83,8 @@
  *   +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
  */
 
-#define NTP_DATAGRAM_MINSIZE (12 * sizeof(uint32_t))
-#define NTP_DATAGRAM_MAXSIZE (17 * sizeof(uint32_t))
+    #define NTP_DATAGRAM_MINSIZE (12 * sizeof(uint32_t))
+    #define NTP_DATAGRAM_MAXSIZE (17 * sizeof(uint32_t))
 
 /*  Leap Indicator (LI):  2-bit code warning of impending leap-second to be
  *  inserted at the end of the last day of the current month. Bits are coded
@@ -175,10 +175,10 @@
  * Appendix C.
  */
 
-#define MKLVM(l,v,m) ((uint8_t)(l) << 6 | (uint8_t)(v) << 3 | (uint8_t)(m))
-#define GETLI(lvm)   ((uint8_t)(lvm) >> 6)
-#define GETVN(lvm)   (((uint8_t)(lvm) >> 3) & 7)
-#define GETMODE(lvm) ((uint8_t)(lvm) & 7)
+    #define MKLVM(l, v, m) ((uint8_t) (l) << 6 | (uint8_t) (v) << 3 | (uint8_t) (m))
+    #define GETLI(lvm) ((uint8_t) (lvm) >> 6)
+    #define GETVN(lvm) (((uint8_t) (lvm) >> 3) & 7)
+    #define GETMODE(lvm) ((uint8_t) (lvm) & 7)
 
 /****************************************************************************
  * Public Types
@@ -186,22 +186,22 @@
 
 struct ntp_datagram_s
 {
-  uint8_t lvm;               /* LI | VN | Mode */
-  uint8_t stratum;           /* Stratum */
-  uint8_t poll;              /* Poll interval */
-  uint8_t precision;         /* Precision */
-  uint8_t rootdelay[4];      /* Root Delay */
-  uint8_t rootdispersion[4]; /* Root dispersion */
-  uint8_t refid[4];          /* Reference Clock Identifier */
-  uint8_t reftimestamp[8];   /* Rererence Timestamp */
-  uint8_t origtimestamp[8];  /* Originate Timestamp */
-  uint8_t recvtimestamp[8];  /* Receive Timestamp */
-  uint8_t xmittimestamp[8];  /* Transmit Timestamp */
-  uint8_t keyid[4];          /* Authenticator data */
-  uint8_t digest1[4];
-  uint8_t digest2[4];
-  uint8_t digest3[4];
-  uint8_t digest4[4];
+    uint8_t lvm;               /* LI | VN | Mode */
+    uint8_t stratum;           /* Stratum */
+    uint8_t poll;              /* Poll interval */
+    uint8_t precision;         /* Precision */
+    uint8_t rootdelay[4];      /* Root Delay */
+    uint8_t rootdispersion[4]; /* Root dispersion */
+    uint8_t refid[4];          /* Reference Clock Identifier */
+    uint8_t reftimestamp[8];   /* Rererence Timestamp */
+    uint8_t origtimestamp[8];  /* Originate Timestamp */
+    uint8_t recvtimestamp[8];  /* Receive Timestamp */
+    uint8_t xmittimestamp[8];  /* Transmit Timestamp */
+    uint8_t keyid[4];          /* Authenticator data */
+    uint8_t digest1[4];
+    uint8_t digest2[4];
+    uint8_t digest3[4];
+    uint8_t digest4[4];
 };
 
 #endif /* __APPS_NETUTILS_NTPCLIENT_NTPV3_H */

@@ -178,7 +178,7 @@
     #define DAC_TEST_STREAM_TIMEOUT 100 /* ms per write */
     #define DAC_TEST_TONE_SAMPLES 96    /* One 500 Hz cycle at 48 kHz */
 
-/* One-shot tests. The rates divide 108 MHz exactly. */
+                                        /* One-shot tests. The rates divide 108 MHz exactly. */
 
     #define DAC_TEST_CLIP_RATE 16000
     #define DAC_TEST_CLIP_FILL 2048      /* Mid-scale: silence */
@@ -192,9 +192,9 @@
     #define DAC_TEST_TWO_RATE 32000      /* A01's rate in -v 23 */
     #define DAC_TEST_TWO_SINE_SAMPLES 64 /* 500 Hz at 32,000 Hz */
 
-/* File player tests (issue #664): the .WAV files they write, under each
- * directory, and the user's own file for -v 32
- */
+                                         /* File player tests (issue #664): the .WAV files they write, under each
+                                          * directory, and the user's own file for -v 32
+                                          */
 
     #define DAC_TEST_WAV_FLASH "/meadow0"
     #define DAC_TEST_WAV_SUBDIR "dactest"

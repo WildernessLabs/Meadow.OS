@@ -596,7 +596,7 @@ static void espcp_test_enetdown(void)
         syslog(LOGGING_LEVEL, "    FAIL: ENETDOWN test - failed to allocate buffer\n");
         return;
     }
-    
+
     socklen_t sockaddr_length = sizeof(struct sockaddr);
     int option_value = 1;
     struct sockaddr sa = {};
