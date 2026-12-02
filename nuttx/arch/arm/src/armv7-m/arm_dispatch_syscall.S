@@ -78,23 +78,31 @@
 arm_dispatch_syscall:
 	.cfi_sections	.debug_frame
 	.cfi_startproc
+	.cfi_register pc, ip			/* arm_svcall() put the caller's PC in ip */
 	sub	sp, sp, #32
 	.cfi_def_cfa_offset 32
 	str	r4, [sp, #0]
-	.cfi_offset r4, 0
+	.cfi_offset r4, -32
 	str	r5, [sp, #4]
-	.cfi_offset r5, 4
+	.cfi_offset r5, -28
 	str	r6, [sp, #8]
-	.cfi_offset r6, 8
+	.cfi_offset r6, -24
 	str	lr, [sp, #12]
-	.cfi_offset lr, 12
+	.cfi_offset lr, -20
 	str	ip, [sp, #16]
-	.cfi_offset pc, 16
+	.cfi_offset pc, -16
 	ldr	ip, =g_stublookup
 	ldr	ip, [ip, r0, lsl #2]
 	blx	ip
 	ldr	lr, [sp, #12]
+	.cfi_restore lr
+	ldr	ip, [sp, #16]			/* Caller's PC, for the unwinder once the frame is gone */
 	add	sp, sp, #32
+	.cfi_def_cfa_offset 0
+	.cfi_restore r4
+	.cfi_restore r5
+	.cfi_restore r6
+	.cfi_register pc, ip
 	mov	r2, r0
 	mov	r0, SYS_syscall_return
 	svc	SYS_syscall
