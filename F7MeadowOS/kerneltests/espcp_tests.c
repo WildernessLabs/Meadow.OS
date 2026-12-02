@@ -591,6 +591,12 @@ static void espcp_test_enetdown(void)
     struct socket psock = {};
     const size_t buffer_length = 1000;
     char *buffer = (char *) malloc(buffer_length);
+    if (buffer == NULL)
+    {
+        syslog(LOGGING_LEVEL, "    FAIL: ENETDOWN test - failed to allocate buffer\n");
+        return;
+    }
+    
     socklen_t sockaddr_length = sizeof(struct sockaddr);
     int option_value = 1;
     struct sockaddr sa = {};

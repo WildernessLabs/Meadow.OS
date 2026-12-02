@@ -169,6 +169,12 @@ static int check_all_registers(uint32_t expected_value)
 static void fill_bkpsram(uint8_t value)
 {
     char *buffer = (char *) malloc(MEADOW_OS_BBD_SRAM_SIZE);
+
+    if (buffer == NULL)
+    {
+        syslog(LOGGING_LEVEL, "    FAIL: Failed to allocate memory for BKPSRAM test\n");
+        return;
+    }
     memset(buffer, value, MEADOW_OS_BBD_SRAM_SIZE);
     meadow_os_bbd_strdup_to_sram(buffer);
     free(buffer);
