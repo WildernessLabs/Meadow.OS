@@ -2,5 +2,6 @@
     "cSpell.words": [
         "nuttx",
         "readnow"
-    ]
+    ],
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/compile_commands.json"
 }
