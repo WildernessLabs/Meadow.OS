@@ -224,6 +224,8 @@ fi
 #
 rm -f $scriptdir/F7MeadowOS/hcom_nx/hcom_nx_config_manager.o
 rm -f $scriptdir/F7MeadowOS/hcom_nx/diag/hcom_nx_trace_msg_proc.o
+rm -f $scriptdir/F7MeadowOS/meadow_os/meadow_os_crash.o
+rm -f $scriptdir/F7MeadowOS/meadow_os/meadow_os_fault_handling.o
 rm -f $scriptdir/nuttx/*.bin
 rm -f $scriptdir/nuttx/*.elf
 rm -f $scriptdir/nuttx/*.hex

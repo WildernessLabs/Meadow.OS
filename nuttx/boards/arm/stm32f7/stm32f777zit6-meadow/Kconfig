@@ -61,6 +61,17 @@ config MEADOW_WATCHDOGS
     context and defers its work to the low priority work queue, hence the
     dependency on SCHED_LPWORK.
 
+config MEADOW_IWDG_BACKSTOP
+    bool "Independent watchdog (IWDG) hardware backstop"
+    default y
+    ---help---
+    Starts the independent watchdog at boot with a timeout of about 30 s
+    and kicks it every 10 s from a wdog timer, which runs from the system
+    tick. If a fault handler hangs or an interrupt storm stops the system
+    tick, the IWDG resets the board. The panic notifier and Stop mode kick
+    it directly. Only a reset stops it (Documentation/Plans/CoreDump.md,
+    work item 6).
+
 config MEADOW_WATCHDOG_SLOTS
     int "Number of concurrently armed Meadow watchdogs"
     default 8

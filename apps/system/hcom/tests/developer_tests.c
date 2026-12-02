@@ -250,9 +250,9 @@ static meadow_test_names_t _testNames[] = {
 //  Meadow OS tests (900-999)
 //
 #if defined(CONFIG_MEADOW_OS_TESTS) || defined(CONFIG_ALL_MEADOW_TESTS)
-    {MEADOW_TEST_USER_SPACE_ASSERT, "User space assert"},
+    {MEADOW_TEST_USER_SPACE_ASSERT, "User space fatal error (-v 0 NULL write, 1 PANIC)"},
     {MEADOW_TEST_USER_SPACE_RESET, "User space meadow_os_reset_board"},
-    {MEADOW_TEST_KERNEL_ASSERT, "Kernel space assert"},
+    {MEADOW_TEST_KERNEL_ASSERT, "Kernel space fatal error (-v 0 NULL write, 1 PANIC, 2 hang with interrupts off)"},
     {MEADOW_TEST_BBD_REGISTER, "Battery Backed Domain register tests"},
     {MEADOW_TEST_BBD_WRITE_AFTER_RESET, "Battery Backed Domain write and reset test"},
     {MEADOW_TEST_READ_AFTER_RESET, "Battery Backed Domain read after reset test"},

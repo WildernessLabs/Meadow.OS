@@ -78,12 +78,45 @@ SECTIONS
 
     .bss : {
         _sbss = ABSOLUTE(.);
+
+        /* The RAMLOG buffer (CONFIG_RAMLOG_BUFFER_SECTION=".bss.ramlog"),
+         * with symbols around it so that the crash recording can copy it
+         * (F7MeadowOS/meadow_os/meadow_os_crash.c). It is still zeroed at
+         * boot like the rest of .bss.
+         */
+
+        . = ALIGN(4);
+        _sramlog = ABSOLUTE(.);
+        *(.bss.ramlog)
+        _eramlog = ABSOLUTE(.);
+
         *(.bss .bss.*)
         *(.gnu.linkonce.b.*)
         *(COMMON)
         . = ALIGN(4);
         _ebss = ABSOLUTE(.);
     } > ksram
+
+    /* Crash recording areas in DTCM (Documentation/Plans/CoreDump.md and
+     * F7MeadowOS/include/meadow/meadow_os_crash.h). DTCM is in no heap
+     * (CONFIG_STM32_DTCMEXCLUDE) and keeps its content through a reset, so
+     * this section is NOLOAD: it has no load image and is not zeroed at boot.
+     * The bootloader uses the first 8 KB on every boot.
+     */
+
+    .dtcm_crash (NOLOAD) : {
+        . = ALIGN(4);
+        . = . + 0x2000;                 /* Left for the bootloader */
+        _sdtcm_crashlog = ABSOLUTE(.);
+        . = . + 0x2000;                 /* Last 8 KB of the RAMLOG */
+        _edtcm_crashlog = ABSOLUTE(.);
+        _sdtcm_core = ABSOLUTE(.);
+        . = . + 0x1B000;                /* ELF core */
+        _edtcm_core = ABSOLUTE(.);
+        _sdtcm_crashrec = ABSOLUTE(.);
+        . = . + 0x1000;                 /* Crash record */
+        _edtcm_crashrec = ABSOLUTE(.);
+    } > dtcm
 
     /* Stabs debugging sections */
 

@@ -39,6 +39,8 @@
 
 #include <nuttx/config.h>
 
+#include <assert.h>
+
 #if defined(CONFIG_MEADOW_OS_TESTS) || defined(CONFIG_ALL_MEADOW_TESTS)
 
     #include <stdint.h>
@@ -71,11 +73,13 @@
  * Name: meadow_os_userspace_assert_test
  *
  * Description:
- *  Execute the userspace assert test in the OS.
+ *  Force a fatal error in user space (the calling hcom task), to test the crash handling.
  *
  * Input Parameters:
  *  userdata - Value passed to the test from the meadow command line.
  *             See: -v / --value parameter in meadow command line.
+ *             0 - write to address 0 (a memory fault);
+ *             1 - PANIC(), an assertion with this file name and line.
  *
  * Returned Value:
  *  None.
@@ -86,7 +90,11 @@
  ****************************************************************************/
 void meadow_os_userspace_assert_test(uint32_t userdata)
 {
-    *((uint32_t *) NULL) = 0;
+    if (userdata == 1)
+    {
+        PANIC();
+    }
+    *((volatile uint32_t *) NULL) = 0;
 }
 
 /****************************************************************************

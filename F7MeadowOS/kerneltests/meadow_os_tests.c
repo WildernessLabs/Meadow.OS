@@ -39,6 +39,8 @@
 
 #include <nuttx/config.h>
 
+#include <assert.h>
+
 #include <inttypes.h>
 #include <sched.h>
 #include <stdbool.h>
@@ -49,6 +51,7 @@
 
 #include <arch/irq.h>
 #include <nuttx/arch.h>
+#include <nuttx/irq.h>
 #include <nuttx/clock.h>
 #include <nuttx/kthread.h>
 #include <nuttx/semaphore.h>
@@ -441,11 +444,15 @@ static int fpu_test_supervisor(int argc, char *argv[])
  * Name: meadow_kt_assert_test
  *
  * Description:
- *  Execute the userspace assert test in the OS.
+ *  Force a fatal error in the kernel (in the calling task, through the test syscall), to test the crash handling.
  *
  * Input Parameters:
  *  userdata - Value passed to the test from the meadow command line.
  *             See: -v / --value parameter in meadow command line.
+ *             0 - write to address 0 (a memory fault);
+ *             1 - PANIC(), an assertion with this file name and line;
+ *             2 - hang with interrupts disabled, so that nothing runs and
+ *                 only the independent watchdog can reset the board.
  *
  * Returned Value:
  *  None.
@@ -456,7 +463,18 @@ static int fpu_test_supervisor(int argc, char *argv[])
  ****************************************************************************/
 void meadow_kt_assert_test(uint32_t userdata)
 {
-    *((uint32_t *) NULL) = 0;
+    if (userdata == 1)
+    {
+        PANIC();
+    }
+    if (userdata == 2)
+    {
+        up_irq_save();
+        for (;;)
+        {
+        }
+    }
+    *((volatile uint32_t *) NULL) = 0;
 }
 
 /****************************************************************************
