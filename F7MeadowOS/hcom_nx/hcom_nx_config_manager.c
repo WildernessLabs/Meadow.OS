@@ -1136,7 +1136,7 @@ static uint32_t hcom_nx_config_parse_unsigned_integer(const char *config_value, 
  ****************************************************************************/
 static bool hcom_nx_config_is_valid_ip_address(const char *address)
 {
-    struct sockaddr_in sa;
+    struct sockaddr_in sa = {};
     return (inet_pton(AF_INET, address, &(sa.sin_addr)) == 1);
 }
 
