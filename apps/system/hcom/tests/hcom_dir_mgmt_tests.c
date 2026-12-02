@@ -162,6 +162,11 @@ static void hcom_dir_mgmt_print_directory_files(DIR *dir[], int dirLevel, char *
             // Print file name with file size
             // At this point currentPath doesn't contain the file name
             char *fullFileName = malloc(512);
+            if (fullFileName == NULL)
+            {
+                syslog(LOG_ERR, "%s@%d-malloc returned NULL\n", __FILE__, __LINE__);
+                return;
+            }
             size_t cPathLen = strlen(currentPath);
             memcpy(fullFileName, currentPath, cPathLen);
             fullFileName[cPathLen] = '\0';
@@ -199,8 +204,13 @@ static int hcom_dir_mgmt_find_next_directory(const char *initialDir)
     int dirEndLevel;
     DIR *dir[HCOM_FILE_DNLD_MAX_NUMB_DIR_ELEMENTS];
     struct dirent *entry;
-    char *currentPath = malloc(1024); // malloc size is a guess
     bool showAll = false;
+    char *currentPath = malloc(1024); // malloc size is a guess
+    if (currentPath == NULL)
+    {
+        syslog(LOG_ERR, "%s@%d-malloc returned NULL\n", __FILE__, __LINE__);
+        return -ENOMEM;
+    }
 
     // Single '/'? If so, show all the data and types.
     if (strlen(initialDir) == 1)

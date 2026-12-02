@@ -94,7 +94,7 @@ void meadow_os_userspace_assert_test(uint32_t userdata)
     {
         PANIC();
     }
-    *((volatile uint32_t *) NULL) = 0;
+    *((volatile uint32_t *) NULL) = 0; // cppcheck-suppress nullPointer
 }
 
 /****************************************************************************

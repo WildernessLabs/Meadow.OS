@@ -97,11 +97,11 @@
 /**
  * @brief Bits in meadow_os_crash_record_t.status.
  */
-#define MEADOW_OS_CRASH_STATUS_RECORD_DONE (1 << 0) // Record fields written
-#define MEADOW_OS_CRASH_STATUS_LOG_DONE (1 << 1) // RAMLOG copy written
-#define MEADOW_OS_CRASH_STATUS_CORE_DONE (1 << 2) // ELF core written
+#define MEADOW_OS_CRASH_STATUS_RECORD_DONE (1 << 0)    // Record fields written
+#define MEADOW_OS_CRASH_STATUS_LOG_DONE (1 << 1)       // RAMLOG copy written
+#define MEADOW_OS_CRASH_STATUS_CORE_DONE (1 << 2)      // ELF core written
 #define MEADOW_OS_CRASH_STATUS_CORE_TRUNCATED (1 << 3) // ELF core did not fit
-#define MEADOW_OS_CRASH_STATUS_FINAL (1 << 4) // _assert() reached its final notifier call
+#define MEADOW_OS_CRASH_STATUS_FINAL (1 << 4)          // _assert() reached its final notifier call
 
 /****************************************************************************
  * Public Types
@@ -116,23 +116,23 @@
  */
 struct meadow_os_crash_record_s
 {
-    uint32_t magic; // MEADOW_OS_CRASH_RECORD_MAGIC
-    uint16_t version; // MEADOW_OS_CRASH_RECORD_VERSION
-    uint16_t length; // sizeof(meadow_os_crash_record_t)
-    uint32_t crc; // CRC-32 of the record, computed with crc = 0
+    uint32_t magic;    // MEADOW_OS_CRASH_RECORD_MAGIC
+    uint16_t version;  // MEADOW_OS_CRASH_RECORD_VERSION
+    uint16_t length;   // sizeof(meadow_os_crash_record_t)
+    uint32_t crc;      // CRC-32 of the record, computed with crc = 0
     uint32_t sequence; // Crash count, carried on from the previous record
 
     uint32_t os_major; // OS version
     uint32_t os_minor;
     uint32_t os_revision;
     uint32_t os_build;
-    uint32_t os_hash; // Build hash number
+    uint32_t os_hash;      // Build hash number
 
-    uint32_t status; // MEADOW_OS_CRASH_STATUS_* bits
-    uint32_t panic_type; // PANIC_KERNEL or PANIC_TASK
+    uint32_t status;       // MEADOW_OS_CRASH_STATUS_* bits
+    uint32_t panic_type;   // PANIC_KERNEL or PANIC_TASK
     uint32_t uptime_ticks; // clock_systime_ticks() at the crash
 
-    uint32_t cfsr; // Fault status registers
+    uint32_t cfsr;         // Fault status registers
     uint32_t hfsr;
     uint32_t dfsr;
     uint32_t mmfar;
@@ -145,15 +145,15 @@ struct meadow_os_crash_record_s
 
     uint32_t registers[MEADOW_OS_CRASH_REGISTER_COUNT]; // Copy of g_last_regs (NuttX REG_* order)
 
-    int32_t pid; // Faulting task or thread
-    int32_t group_pid; // Its task group (process)
+    int32_t pid;                                        // Faulting task or thread
+    int32_t group_pid;                                  // Its task group (process)
     char task_name[MEADOW_OS_CRASH_NAME_LENGTH];
     char process_name[MEADOW_OS_CRASH_NAME_LENGTH];
-    char filename[MEADOW_OS_CRASH_FILE_LENGTH]; // Last part of the file name passed to _assert()
+    char filename[MEADOW_OS_CRASH_FILE_LENGTH];         // Last part of the file name passed to _assert()
     int32_t line_number;
     char message[MEADOW_OS_CRASH_MESSAGE_LENGTH];
 
-    uint32_t log_length; // Bytes in the RAMLOG copy
+    uint32_t log_length;  // Bytes in the RAMLOG copy
     uint32_t core_length; // Bytes in the ELF core
 };
 

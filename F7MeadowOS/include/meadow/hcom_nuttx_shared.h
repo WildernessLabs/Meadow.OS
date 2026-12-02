@@ -45,10 +45,10 @@
 // Update the following for each release build
 #define HCOM_DEVICE_INFO_PRODUCT "Meadow"
 #define HCOM_DEVICE_INFO_MODEL "F7Micro"
-#ifdef __clang_analyzer__
+#if defined(__clang_analyzer__) || defined(__CPPCHECK__)
 //
-// clang-tidy (clang-tidy.sh, CLion) reads this file unstamped, where the ### placeholders are
-// not valid C, so it is given these values instead.
+// clang-tidy (clang-tidy.sh, CLion) and cppcheck (run-checks.sh) read this file unstamped, where
+// the ### placeholders are not valid C, so they are given these values instead.
 //
 #define HCOM_DEVICE_INFO_MAJOR 0
 #define HCOM_DEVICE_INFO_MINOR 0
@@ -82,6 +82,7 @@
 #define HCOM_DEVICE_INFO_BUILD_EPOCH_TIME ###BUILD_EPOCH_TIME###
 #define HCOM_DEVICE_INFO_GIT_REF "###MEADOW_GIT_REF###"
 #endif
+
 #define HCOM_DEVICE_INFO_DATE_FORMAT "%02d %s 20%02d %02d:%02d:%02d UTC"
 #define HCOM_VERSION_FORMAT_STRING "%d.%d.%d.%d, built " HCOM_DEVICE_INFO_DATE_FORMAT " (%08x/%s)"
 #define HCOM_DEVICE_INFO_PROCESSOR_TYPE "STM32F777IIK6"

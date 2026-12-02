@@ -169,6 +169,12 @@ static int check_all_registers(uint32_t expected_value)
 static void fill_bkpsram(uint8_t value)
 {
     char *buffer = (char *) malloc(MEADOW_OS_BBD_SRAM_SIZE);
+
+    if (buffer == NULL)
+    {
+        syslog(LOGGING_LEVEL, "    FAIL: Failed to allocate memory for BKPSRAM test\n");
+        return;
+    }
     memset(buffer, value, MEADOW_OS_BBD_SRAM_SIZE);
     meadow_os_bbd_strdup_to_sram(buffer);
     free(buffer);
@@ -195,6 +201,11 @@ static int check_bkpsram(uint8_t expected_value)
     int result = OK;
 
     char *buffer = (char *) malloc(MEADOW_OS_BBD_SRAM_SIZE);
+    if (buffer == NULL)
+    {
+        syslog(LOGGING_LEVEL, "    FAIL: Failed to allocate memory for BKPSRAM test\n");
+        return ERROR;
+    }
     meadow_os_bbd_strdup_from_sram(buffer, MEADOW_OS_BBD_SRAM_SIZE);
     for (int index = 0; index < MEADOW_OS_BBD_SRAM_SIZE - 1; index++)
     {
@@ -422,6 +433,11 @@ static void test_bkpsram(void)
     //  Now lets check some strings.
     //
     char *buffer = (char *) malloc(MEADOW_OS_BBD_SRAM_SIZE);
+    if (buffer == NULL)
+    {
+        syslog(LOGGING_LEVEL, "    FAIL: Failed to allocate memory for BKPSRAM test\n");
+        return;
+    }
     char *message = TEST_MESSAGE_STRING;
     meadow_os_bbd_strdup_to_sram(message);
     meadow_os_bbd_strdup_from_sram(buffer, MEADOW_OS_BBD_SRAM_SIZE);
@@ -521,6 +537,11 @@ void meadow_bbd_read_after_reset_test(uint32_t userdata)
         syslog(LOGGING_LEVEL, "    FAIL: Reading back value from register after reset\n");
     }
     char *buffer = (char *) malloc(MEADOW_OS_BBD_SRAM_SIZE);
+    if (buffer == NULL)
+    {
+        syslog(LOGGING_LEVEL, "    FAIL: Failed to allocate memory for BKPSRAM test\n");
+        return;
+    }
     meadow_os_bbd_strdup_from_sram(buffer, MEADOW_OS_BBD_SRAM_SIZE);
     if (strcmp(buffer, TEST_MESSAGE_STRING) == 0)
     {

@@ -36,13 +36,13 @@
  ****************************************************************************/
 
 /****************************************************************************
- * 
+ *
  * This file is a modified version of the NTPClient application file in the
  * NuttX apps repository.
- * 
+ *
  * This version utilizes the Nuttx low-priority worker queue to periodically
  * call the NTP server.
- * 
+ *
  ****************************************************************************/
 
 // #pragma GCC optimize("O0")    // Prevent compiler from changing the code
@@ -131,9 +131,9 @@ extern void dns_clear_answer(void);
  *
  * Description:
  *  Return the big-endian, 4-byte value in network (big-endian) order.
- * 
+ *
  *  Network order is big-endian; host order is irrelevant
- * 
+ *
  * Input Parameters:
  *  ptr - Pointer to a byte array containing the data to be converted.
  *
@@ -147,9 +147,7 @@ extern void dns_clear_answer(void);
 static inline uint32_t ntpc_getuint32(FAR uint8_t *ptr)
 {
     return (uint32_t) ptr[3] | /* MS byte appears first in data stream */
-           ((uint32_t) ptr[2] << 8) |
-           ((uint32_t) ptr[1] << 16) |
-           ((uint32_t) ptr[0] << 24);
+           ((uint32_t) ptr[2] << 8) | ((uint32_t) ptr[1] << 16) | ((uint32_t) ptr[0] << 24);
 }
 
 /****************************************************************************
@@ -157,7 +155,7 @@ static inline uint32_t ntpc_getuint32(FAR uint8_t *ptr)
  *
  * Description:
  *  Set the system time using the information from the NTP server.
- * 
+ *
  * Input Parameters:
  *  timestamp - Pointer to the memory holding the information from the
  *              NTP server.
@@ -211,10 +209,10 @@ static void ntpc_settime(FAR uint8_t *timestamp)
     frac = ntpc_getuint32(timestamp + 4);
     /* if we have 64-bit long long values, then the computation is easy */
 
-    tmp = ((uint64_t)frac * 1953125) >> 23;
-    nsec = (uint32_t)tmp;
+    tmp = ((uint64_t) frac * 1953125) >> 23;
+    nsec = (uint32_t) tmp;
 
-  /* Set the system time */
+    /* Set the system time */
 
     tp.tv_sec = seconds;
     tp.tv_nsec = nsec;
@@ -226,10 +224,10 @@ static void ntpc_settime(FAR uint8_t *timestamp)
  *
  * Description:
  *  Connect to the NTP server.
- * 
+ *
  *  This method will populate the memory pointed to by the server parameter
  *  with information about the NTP server.
- * 
+ *
  * Input Parameters:
  *  server_name - Name of the NTP server to connect to.
  *  server - Pointer to a socket address structure.
@@ -276,9 +274,9 @@ int ntpc_connect_to_server(char *server_name, struct sockaddr_in *server, uint32
     server->sin_family = AF_INET;
     server->sin_port = htons(CONFIG_MEADOW_NTPCLIENT_PORTNO);
     he = gethostbyname(server_name);
-    if ((he != NULL ) && (he->h_addrtype == AF_INET))
+    if ((he != NULL) && (he->h_addrtype == AF_INET))
     {
-        addr_list = (struct in_addr **)he->h_addr_list;
+        addr_list = (struct in_addr **) he->h_addr_list;
         server->sin_addr.s_addr = addr_list[0]->s_addr;
         MEADOW_TRACE_INFORMATION("INFO: '%s' resolved to: %s\n", server_name, inet_ntoa(server->sin_addr));
     }
@@ -296,7 +294,7 @@ int ntpc_connect_to_server(char *server_name, struct sockaddr_in *server, uint32
  *
  * Description:
  *  Prepares a message for the event to be dispatched.
- * 
+ *
  * Input Parameters:
  *  enum espcp_esp32_interfaces interface.
  *
@@ -316,7 +314,7 @@ void ntpc_raise_time_changed_event(enum espcp_esp32_interfaces interface)
         message->interface = interface;
         message->function = espcp_wi_fi_function_ntp_update_event;
         message->status_code = espcp_status_codes_completed_ok;
-        
+
         //
         //  The dispatcher takes ownership of the message.  No native handler exists
         //  for this event so it is passed to managed code, which frees it afterwards.
@@ -331,7 +329,7 @@ void ntpc_raise_time_changed_event(enum espcp_esp32_interfaces interface)
  * Description:
  *  Implementation of the NTP worker.  This function will be called by the
  *    Nuttx low-priority worker queue thread.
- * 
+ *
  * Input Parameters:
  *  None.
  *
@@ -436,8 +434,7 @@ static void ntp_worker(void *arg)
     // Repeat with delay, unless ntpc_stop() was called while this ran.
     if (!ntp_stop_requested)
     {
-        work_queue(LPWORK, &ntp_work_queue, ntp_worker,
-            NULL, SEC2TICK(refresh_period));
+        work_queue(LPWORK, &ntp_work_queue, ntp_worker, NULL, SEC2TICK(refresh_period));
     }
     return;
 }
@@ -451,7 +448,7 @@ static void ntp_worker(void *arg)
  *
  * Description:
  *  Start reading NTP time.
- * 
+ *
  * Input Parameters:
  *  None.
  *
@@ -480,7 +477,7 @@ int ntpc_start(void)
  *
  * Description:
  *  Stop the NTP daemon.
- * 
+ *
  * Input Parameters:
  *  None.
  *

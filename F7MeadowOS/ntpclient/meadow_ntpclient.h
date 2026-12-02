@@ -2,7 +2,7 @@
  * F7MeadowOS/ntpclient/meadow_ntpclient.h
  *
  *   Copyright (C) 2026 Wilderness Labs. All rights reserved.
- * 
+ *
  *   Copyright (C) 2014 Gregory Nutt. All rights reserved.
  *   Author: Gregory Nutt <gnutt@nuttx.org>
  *
@@ -36,25 +36,25 @@
  ****************************************************************************/
 
 #ifndef __F7MEADOWOS_NTPCLIENT_MEADOW_NTPCLIENT_H
-#define __F7MEADOWOS_NTPCLIENT_MEADOW_NTPCLIENT_H 1
+    #define __F7MEADOWOS_NTPCLIENT_MEADOW_NTPCLIENT_H 1
 
 /****************************************************************************
  * Included Files
  ****************************************************************************/
 
-#include <nuttx/config.h>
+    #include <nuttx/config.h>
 
 /****************************************************************************
  * Pre-processor Definitions
  ****************************************************************************/
 /* Configuration ************************************************************/
 
-#ifndef CONFIG_MEADOW_NTPCLIENT_PORTNO
-#  define CONFIG_MEADOW_NTPCLIENT_PORTNO 123
-#endif
+    #ifndef CONFIG_MEADOW_NTPCLIENT_PORTNO
+        #define CONFIG_MEADOW_NTPCLIENT_PORTNO 123
+    #endif
 
-#define MEADOW_NTPCLIENT_SOCKET_TIMEOUT      5
-#define MEADOW_NTPCLIENT_MAXIMUM_SERVERS_PER_ROUND  4
+    #define MEADOW_NTPCLIENT_SOCKET_TIMEOUT 5
+    #define MEADOW_NTPCLIENT_MAXIMUM_SERVERS_PER_ROUND 4
 
 /****************************************************************************
  * Public Types
@@ -64,45 +64,45 @@
  * Public Data
  ****************************************************************************/
 
-#ifdef __cplusplus
-#define EXTERN extern "C"
+    #ifdef __cplusplus
+        #define EXTERN extern "C"
 extern "C"
 {
-#else
-#define EXTERN extern
-#endif
+    #else
+        #define EXTERN extern
+    #endif
 
-/****************************************************************************
- * Public Function Prototypes
- ****************************************************************************/
-/****************************************************************************
- * Name: ntpc_start
- *
- * Description:
- *   Start the NTP daemon
- *
- * Returned Value:
- *   On success, the non-negative task ID of the NTPC daemon is returned;
- *   On failure, a negated errno value is returned.
- *
- ****************************************************************************/
-int ntpc_start(void);
+    /****************************************************************************
+     * Public Function Prototypes
+     ****************************************************************************/
+    /****************************************************************************
+     * Name: ntpc_start
+     *
+     * Description:
+     *   Start the NTP daemon
+     *
+     * Returned Value:
+     *   On success, the non-negative task ID of the NTPC daemon is returned;
+     *   On failure, a negated errno value is returned.
+     *
+     ****************************************************************************/
+    int ntpc_start(void);
 
-/****************************************************************************
- * Name: ntpc_stop
- *
- * Description:
- *   Stop the NTP daemon
- *
- * Returned Value:
- *   None.
- *
- ****************************************************************************/
-void ntpc_stop(void);
+    /****************************************************************************
+     * Name: ntpc_stop
+     *
+     * Description:
+     *   Stop the NTP daemon
+     *
+     * Returned Value:
+     *   None.
+     *
+     ****************************************************************************/
+    void ntpc_stop(void);
 
-#undef EXTERN
-#ifdef __cplusplus
+    #undef EXTERN
+    #ifdef __cplusplus
 }
-#endif
+    #endif
 
 #endif /* __F7MEADOWOS_NTPCLIENT_MEADOW_NTPCLIENT_H */

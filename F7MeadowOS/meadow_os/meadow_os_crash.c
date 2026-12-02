@@ -328,8 +328,8 @@ static void write_record(meadow_os_crash_record_t *record, unsigned long action,
 static uint32_t copy_log(void)
 {
     const struct crash_ramlog_header_s *header = (const struct crash_ramlog_header_s *) _sramlog;
-    uint32_t section_size = (uint32_t) (_eramlog - _sramlog);
-    uint32_t area_size = (uint32_t) (_edtcm_crashlog - _sdtcm_crashlog);
+    uint32_t section_size = (uint32_t) (_eramlog - _sramlog);            // cppcheck-suppress subtractPointers
+    uint32_t area_size = (uint32_t) (_edtcm_crashlog - _sdtcm_crashlog); // cppcheck-suppress subtractPointers
 
     if ((section_size <= sizeof(struct crash_ramlog_header_s)) || (header->rl_magic != CRASH_RAMLOG_MAGIC_NUMBER))
     {
@@ -378,7 +378,7 @@ static uint32_t copy_log(void)
 static void write_core(meadow_os_crash_record_t *record)
 {
 #ifdef CONFIG_COREDUMP
-    size_t area_size = (size_t) (_edtcm_core - _sdtcm_core);
+    size_t area_size = (size_t) (_edtcm_core - _sdtcm_core); // cppcheck-suppress subtractPointers
 
     lib_memoutstream(&_core_stream, (char *) _sdtcm_core, area_size);
     coredump(NULL, &_core_stream.common, INVALID_PROCESS_ID);

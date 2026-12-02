@@ -228,7 +228,7 @@ void hcom_file_upld_proc_initial_bytes_in_file(hcom_dnld_shared_t *dnldShared)
     do
     {
         // Read first part of file
-        nbytes = read(dnldShared->dnldFileFD, binMsg->binData + bufOff, maxBinPayload - bufOff);
+        nbytes = read(dnldShared->dnldFileFD, &binMsg->binData[bufOff], maxBinPayload - bufOff);
         if (nbytes < 0)
         {
             syslog(LOG_ERR, "%s@%d-read %s, errno:%d\n", __FILE__, __LINE__, dnldShared->dnldFullPathName, errno);

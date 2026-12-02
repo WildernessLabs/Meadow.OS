@@ -122,6 +122,7 @@ int hcom_file_lists_all_dev_dir_and_files(const char *name, int indent, uint32_t
         syslog(LOG_ERR, "%s@%d-malloc returned NULL\n", __FILE__, __LINE__);
         return -ENOMEM;
     }
+    memset(stack, 0, stackCapacity * sizeof(*stack));
 
     // Allocated once and reused for every subdirectory encountered during the
     // walk, rather than as a per-iteration automatic variable -- PATH_MAX is

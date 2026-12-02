@@ -216,6 +216,7 @@ static int execute_sqlite_populate_database(void)
     if (ret < 0)
     {
         syslog(LOG_MTEST, "SQLite-TEST ERROR:sqlite3_exec:'%s' 'BEGIN TRANSACTION', errMsg:%s, error:%d (%s)\n", DATABASE_TEST_NAME, errMsg, sqlite3_extended_errcode(sqlite_db), sqlite3_errmsg(sqlite_db));
+        fclose(pFile);
         return -1;
     }
 
