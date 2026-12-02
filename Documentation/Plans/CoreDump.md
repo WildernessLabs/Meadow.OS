@@ -345,10 +345,14 @@ be read with the normal file commands.
 Known limits:
 
 - Mono JIT frames have no symbols, as in the text dump.
-- GDB does not unwind through `arm_dispatch_syscall` (`armv7-m/arm_dispatch_syscall.S`), so a
-  backtrace of a thread that is in a system call stops there, or shows a few wrong frames before
-  user code. The core holds the whole used stack; the missing piece is the unwind information
-  of that assembly routine, which also affects live debugging. A follow-up.
+- Fixed: GDB did not unwind through `arm_dispatch_syscall` (`armv7-m/arm_dispatch_syscall.S`).
+  NuttX 13.1 gives its `.cfi_offset` values from the new SP instead of the CFA, so the frame after
+  it was a system call argument (a semaphore or mutex address) and the user-space proxy was lost.
+  Upstream master has the same offset fix (4548d80ca5, in `arm_m/`), but it never reached the
+  13.x release files. Meadow also describes the entry (the caller's PC is in `ip`, put there by
+  `arm_svcall()`) and the epilogue (after `add sp`, the PC is reloaded into `ip`), which upstream
+  still gets wrong. Backtraces now go from the kernel function through the `PROXY_*` stub into
+  user code, in cores and live.
 - Add the host steps to `Documentation/Debugging.md` once they have been tried on a real core.
 
 ### 6.5 Options considered
