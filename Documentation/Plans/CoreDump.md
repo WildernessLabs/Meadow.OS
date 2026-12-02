@@ -312,7 +312,9 @@ Extend `meadow_os_fault_handler_check_fault_code()`, which already runs from hco
      power, so files with a higher sequence number are from an earlier series and are deleted;
    - report one line per crash in the syslog (`LOG_MDIAG`, shown at the default trace level);
    - set the record magic to "processed" (`MEADOW_OS_CRASH_RECORD_MAGIC_DONE`), which keeps the
-     sequence number for the next crash.
+     sequence number for the next crash. This is done only when every file was written; after an
+     error the record stays valid and the next boot writes the files again (the syslog line says
+     so). A new crash before then replaces the record and continues the sequence number.
 3. If there is no valid record but `BK29R` says the OS errored, log that the record was lost (for
    example after an OTA boot). If the reset cause (`BK30R`) is the independent watchdog, log it
    and add a line to `/meadow0/crash/os-watchdog-resets.txt`. (No log is available in this case:
