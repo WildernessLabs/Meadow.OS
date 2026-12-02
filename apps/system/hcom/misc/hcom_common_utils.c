@@ -142,7 +142,7 @@ void hcom_common_utils_erase_dns_resolver_file(void)
 // Check if a IP address is valid.
 bool hcom_common_utils_is_valid_ip_address(const char *address)
 {
-    struct sockaddr_in sa;
+    struct sockaddr_in sa = {};
     return (inet_pton(AF_INET, address, &(sa.sin_addr)) == 1);
 }
 
