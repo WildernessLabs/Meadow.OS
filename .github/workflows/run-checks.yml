@@ -1,0 +1,54 @@
+name: Code checks
+
+on:
+  push:
+    branches: [ main, MergeManagedCode ]
+  pull_request:
+    branches: [ main, MergeManagedCode ]
+
+jobs:
+  checks:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    #
+    #   Full history is needed because build.sh --configure generates the build
+    #   info, and the build number is the count of commits since version.txt
+    #   last changed.  blob:none keeps the fetch small.
+    #
+    - name: Checkout source code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        filter: blob:none
+
+    #
+    #   cppcheck needs nuttx/include/nuttx/config.h, which only exists once
+    #   NuttX has been configured.  The build image has the kconfig tools.
+    #
+    - name: Build Docker image for the OS build.
+      run: docker build -t nuttx-build -f ./DockerFiles/Build/Dockerfile .
+
+    - name: Configure NuttX
+      run: docker run --rm -v $PWD:/project -w /project --user "$(id -u):$(id -g)" nuttx-build ./build.sh --configure
+
+    #
+    #   Developers install cppcheck and clang-format from Homebrew, so the same
+    #   source is used here to keep the versions (and clang-format's output)
+    #   in step.  Homebrew is preinstalled on the Ubuntu runners.
+    #
+    - name: Install cppcheck and clang-format
+      run: |
+        eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+        brew install cppcheck clang-format
+        echo "$(brew --prefix)/bin" >> "$GITHUB_PATH"
+        cppcheck --version
+        clang-format --version
+
+    #
+    #   run-checks.sh exits non-zero when cppcheck or clang-format reports an
+    #   error, which fails this job.
+    #
+    - name: Run the code checks
+      run: ./run-checks.sh
