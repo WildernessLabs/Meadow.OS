@@ -166,7 +166,8 @@ int strnicmp(const char *cs, const char *ct, size_t nb)
  *  option_count - Pointer to the current option count.
  *
  * Returned Value:
- *  Pointer to the array of options or NULL if the allocation failed.
+ *  Pointer to the array of options or NULL if the allocation failed.  On
+ *  failure current_options is unchanged and still owned by the caller.
  *
  * Assumptions/Limitations:
  *  None.
@@ -174,14 +175,23 @@ int strnicmp(const char *cs, const char *ct, size_t nb)
  ****************************************************************************/
 char **hcom_mono_ctrl_add_command_line_option(char **current_options, char *option, int *option_count)
 {
-    char **result = (char **) realloc(current_options, (*option_count + 2) * sizeof(char *));
-    if (result != NULL)
+    //
+    //  Duplicate the option before growing the array so that a failure
+    //  leaves current_options valid (realloc may move it).
+    //
+    char *option_copy = strdup(option);
+    if (option_copy == NULL)
     {
-        result[*option_count] = strdup(option);
-        if (result[*option_count] == NULL)
-        {
-            return (NULL);
-        }
+        return (NULL);
+    }
+    char **result = (char **) realloc(current_options, (*option_count + 2) * sizeof(char *));
+    if (result == NULL)
+    {
+        free(option_copy);
+    }
+    else
+    {
+        result[*option_count] = option_copy;
         (*option_count)++;
         result[*option_count] = NULL;
     }
