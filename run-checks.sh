@@ -81,6 +81,10 @@ done
 #   CONFIG_* symbols and the chip, board and Meadow macros.  NuttX's own headers are not analysed
 #   (--config-exclude and the nuttx suppression) as they are not our code.
 #
+#   hcom_nuttx_shared.h holds ###...### placeholders that build.sh stamps at build time.  cppcheck
+#   analyses the __CPPCHECK__ branch of that header, which has dummy values, but --force also tries
+#   the unstamped branch and reports a syntaxError there, so that error is suppressed for this file.
+#
 CPPCHECK_CONFIG=(
     "--include=nuttx/include/nuttx/config.h"
     "-Inuttx/include"
@@ -90,6 +94,7 @@ CPPCHECK_CONFIG=(
     "-IF7MeadowOS/include"
     "--config-exclude=nuttx"
     "--suppress=*:nuttx/*"
+    "--suppress=syntaxError:F7MeadowOS/include/meadow/hcom_nuttx_shared.h"
 )
 
 if [ ! -f nuttx/include/nuttx/config.h ]; then
