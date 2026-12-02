@@ -362,3 +362,4 @@ nuttx/*-globals.json
 
 # clang-tidy.sh compile database
 .clang-tidy-database/
+meadow-crash/**
