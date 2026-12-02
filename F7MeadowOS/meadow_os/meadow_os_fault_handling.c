@@ -343,7 +343,7 @@ static void meadow_os_fault_handler_process_os_crash_record(meadow_os_crash_reco
     }
 
     uint32_t log_length = record->log_length;
-    uint32_t log_area = (uint32_t) (_edtcm_crashlog - _sdtcm_crashlog);
+    uint32_t log_area = (uint32_t) (_edtcm_crashlog - _sdtcm_crashlog); // cppcheck-suppress subtractPointers
     if (((record->status & MEADOW_OS_CRASH_STATUS_LOG_DONE) != 0) && (log_length > 0) && (log_length <= log_area))
     {
         snprintf(path, sizeof(path), CRASH_DIR "/" OS_CRASH_FILE_PREFIX "%lu-log.txt", (unsigned long) sequence);
@@ -354,7 +354,7 @@ static void meadow_os_fault_handler_process_os_crash_record(meadow_os_crash_reco
     }
 
     uint32_t core_length = record->core_length;
-    uint32_t core_area = (uint32_t) (_edtcm_core - _sdtcm_core);
+    uint32_t core_area = (uint32_t) (_edtcm_core - _sdtcm_core); // cppcheck-suppress subtractPointers
     if (((record->status & MEADOW_OS_CRASH_STATUS_CORE_DONE) != 0) && (core_length > 0) && (core_length <= core_area))
     {
         snprintf(path, sizeof(path), CRASH_DIR "/" OS_CRASH_FILE_PREFIX "%lu-core.elf", (unsigned long) sequence);
