@@ -245,7 +245,7 @@ int hcom_file_write_close_active_file(hcom_dnld_shared_t *dnldShared)
     {
         if (!hcom_via_nx_is_mounted(dnldShared->dnldFilePartId))
         {
-            return -ENOENT;         // No such file or directory
+            return -ENOENT; // No such file or directory
         }
     }
 

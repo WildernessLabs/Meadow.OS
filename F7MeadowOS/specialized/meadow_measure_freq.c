@@ -817,7 +817,7 @@ static int meadow_measure_freq_cfg_channel_hardware(mdwFreqTimerInfo_t *mdwFreqT
         // already-active channel's polarity to match this one.
         if (mdwFreqTimerInfo->mdwFreqChanData[0]->useDutyCycle)
         {
-            ccerRegVal |= (GTIM_CCER_CC1P | GTIM_CCER_CC1NP);  // 11 both edges
+            ccerRegVal |= (GTIM_CCER_CC1P | GTIM_CCER_CC1NP); // 11 both edges
         }
         else
         {
@@ -837,7 +837,7 @@ static int meadow_measure_freq_cfg_channel_hardware(mdwFreqTimerInfo_t *mdwFreqT
 
         if (mdwFreqTimerInfo->mdwFreqChanData[1]->useDutyCycle)
         {
-            ccerRegVal |= (GTIM_CCER_CC2P | GTIM_CCER_CC2NP);  // 11 both edges
+            ccerRegVal |= (GTIM_CCER_CC2P | GTIM_CCER_CC2NP); // 11 both edges
         }
         else
         {
@@ -857,7 +857,7 @@ static int meadow_measure_freq_cfg_channel_hardware(mdwFreqTimerInfo_t *mdwFreqT
 
         if (mdwFreqTimerInfo->mdwFreqChanData[2]->useDutyCycle)
         {
-            ccerRegVal |= (GTIM_CCER_CC3P | GTIM_CCER_CC3NP);  // 11 both edges
+            ccerRegVal |= (GTIM_CCER_CC3P | GTIM_CCER_CC3NP); // 11 both edges
         }
         else
         {
@@ -877,7 +877,7 @@ static int meadow_measure_freq_cfg_channel_hardware(mdwFreqTimerInfo_t *mdwFreqT
 
         if (mdwFreqTimerInfo->mdwFreqChanData[3]->useDutyCycle)
         {
-            ccerRegVal |= (GTIM_CCER_CC4P | GTIM_CCER_CC4NP);  // 11 both edges
+            ccerRegVal |= (GTIM_CCER_CC4P | GTIM_CCER_CC4NP); // 11 both edges
         }
         else
         {
