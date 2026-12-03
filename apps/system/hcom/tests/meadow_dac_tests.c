@@ -108,7 +108,7 @@
 
 #include <nuttx/config.h>
 
-#if defined(CONFIG_DAC_TESTS)
+#ifdef CONFIG_DAC_TESTS
 
     #include <stdint.h>
     #include <stdbool.h>

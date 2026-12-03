@@ -67,7 +67,7 @@
 
 #include "hcom_nx/hcom_nx_common.h"
 
-#if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+#ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
 
     // #pragma message "(--) pwrmgmt_config_wakeup_alarm.c"
 
@@ -138,7 +138,9 @@ int pwrmgmt_config_rtc_alarm_wakeup_seconds(time_t secondsTillAlarm)
 
         // If they match we have good values
         if (prevNsec == nsec)
+        {
             break;
+        }
     }
     while (1);
 
@@ -203,7 +205,9 @@ int pwrmgmt_config_rtc_alarm_wakeup_tm(struct tm tmAlarm)
     putreg32(regval, STM32_RTC_CR);
     // Wait for ALRAE to be written in the RTC_CR register
     while ((getreg32(STM32_RTC_ISR) & RTC_ISR_ALRAWF) == 0)
+    {
         ;
+    }
     #elif (PWRMGMT_LOW_PWR_0_USE_RTC_ALARM_A == 1)
     regval = getreg32(STM32_RTC_CR);
     regval &= ~RTC_CR_ALRBE;  // Disable Alarm B
@@ -294,7 +298,9 @@ int pwrmgmt_config_rtc_alarm_wakeup_tm(struct tm tmAlarm)
     regval &= ~RTC_CR_ALRBE;  // Disable Alarm B Enable
     putreg32(regval, STM32_RTC_CR);
     while ((getreg32(STM32_RTC_ISR) & RTC_ISR_ALRAWF) == 0)
+    {
         ;
+    }
     #elif (PWRMGMT_LOW_PWR_0_USE_RTC_ALARM_A == 1)
     regval = getreg32(STM32_RTC_CR);
     regval &= ~RTC_CR_FMT;    // Insure 24 hour time used for compare
@@ -339,7 +345,9 @@ void pwrmgmt_disable_rtc_alarm_wakeup(void)
     for (timeout = 0; timeout < 10000; timeout++)
     {
         if ((getreg32(STM32_RTC_ISR) & RTC_ISR_ALRAWF) != 0)
+        {
             break;
+        }
     }
     if (timeout == 10000)
     {

@@ -83,7 +83,7 @@
 #include "meadow_ethnet_local.h"
 #include <nuttx/net/netconfig.h>
 
-#if defined(CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD)
+#ifdef CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD
 
 /****************************************************************************
  * Pre-processor Definitions

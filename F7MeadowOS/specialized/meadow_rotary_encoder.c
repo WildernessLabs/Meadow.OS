@@ -133,7 +133,7 @@ static void meadow_rotary_encoder_read_now(rotaryEncoderInfo_t *rotaryEncoderInf
 static int rotenc_config_interrupt_remove(uint32_t encoderNumb);
 static rotaryEncoderInfo_t *rotenc_acquire(uint32_t encoderNumb);
 static void rotenc_release(rotaryEncoderInfo_t *rotaryEncoderInfo);
-static bool rotenc_read_gpio_bit(volatile uint32_t *idrAddress, uint8_t pinInfo);
+static bool rotenc_read_gpio_bit(const volatile uint32_t *idrAddress, uint8_t pinInfo);
 static int rotenc_config_gpio_arm(uint32_t cfgset, xcpt_t isr, rotaryEncoderInfo_t *rotaryEncoderInfo, uint32_t encoderNumb, char pinLetter);
 
 /****************************************************************************
@@ -190,7 +190,7 @@ static void rotenc_calc_dir_count(rotaryEncoderInfo_t *rotaryEncoderInfo, uint32
 //========================================================================
 // Static - Read one GPIO pin's current level from its cached IDR pointer.
 // Shared by both ISRs below.
-static bool rotenc_read_gpio_bit(volatile uint32_t *idrAddress, uint8_t pinInfo)
+static bool rotenc_read_gpio_bit(const volatile uint32_t *idrAddress, uint8_t pinInfo)
 {
     uint8_t pinNumb = pinInfo & 0x0f;
     return (*idrAddress & (1 << pinNumb)) != 0;
@@ -321,13 +321,13 @@ static int rotenc_config_interrupt_remove(uint32_t encoderNumb)
 
     // Tell Nuttx to forget about these GPIO interrupts
     // This call will also disables the interrupts
-    ret = stm32_gpiosetevent(pinInfoA, 0, 0, 0, NULL, NULL);
+    ret = stm32_gpiosetevent(pinInfoA, false, false, false, NULL, NULL);
     if (ret < 0)
     {
         syslog(LOG_ERR, "%s@%d-Error removing encoder:%lu Pin A interrupt, ret:%d\n", __FILE__, __LINE__, encoderNumb, ret);
     }
 
-    ret = stm32_gpiosetevent(pinInfoB, 0, 0, 0, NULL, NULL);
+    ret = stm32_gpiosetevent(pinInfoB, false, false, false, NULL, NULL);
     if (ret < 0)
     {
         syslog(LOG_ERR, "%s@%d-Error removing encoder:%lu Pin B interrupt, ret:%d\n", __FILE__, __LINE__, encoderNumb, ret);
@@ -347,7 +347,7 @@ static int rotenc_config_interrupt_remove(uint32_t encoderNumb)
 // result (>= 0 on success).
 static int rotenc_config_gpio_arm(uint32_t cfgset, xcpt_t isr, rotaryEncoderInfo_t *rotaryEncoderInfo, uint32_t encoderNumb, char pinLetter)
 {
-    int ret = stm32_gpiosetevent(cfgset, 1, 1, 0, isr, rotaryEncoderInfo);
+    int ret = stm32_gpiosetevent(cfgset, true, true, false, isr, rotaryEncoderInfo);
     if (ret < 0)
     {
         syslog(LOG_ERR, "%s@%d-Error encoder:%lu Pin %c interrupt, ret:%d\n", __FILE__, __LINE__, encoderNumb, pinLetter, ret);

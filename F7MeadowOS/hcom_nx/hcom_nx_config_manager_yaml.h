@@ -1,6 +1,6 @@
 #include "../libcyaml/cyaml.h"
 
-extern void hcom_nx_config_manager_logger(cyaml_log_t, void *, const char *, va_list);
+extern void hcom_nx_config_manager_logger(cyaml_log_t level, void *context, const char *format, va_list args);
 
 /**
  *  Configuration for the CYAML library.
@@ -538,7 +538,7 @@ static const cyaml_schema_value_t cell_settings_schema = {CYAML_VALUE_MAPPING(CY
  *
  *******************************************************************************************************************************************************/
 
-#if defined(CONFIG_KERNEL_TESTS_SYSCALL)
+#ifdef CONFIG_KERNEL_TESTS_SYSCALL
 
 /**
  *  Test parameters from the YAML file.

@@ -203,7 +203,9 @@ int hcom_esp32_uart_lazy_initialization()
     if (_esp_uart_initialized)
     {
         if (_init_failed < 0)
+        {
             return _init_failed;
+        }
         return OK;
     }
 
@@ -398,7 +400,9 @@ int hcom_esp32_uart_comms_read_serial_loop()
     } // while (!_shutting_down)
 
     if (_shutting_down)
+    {
         return -1;
+    }
 
     return OK;
 }

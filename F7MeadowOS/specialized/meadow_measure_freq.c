@@ -287,9 +287,13 @@ static int meadow_measure_freq_isr(int irq, void *context, void *arg)
 static uint32_t meadow_measure_freq_get_apb_clock(mdwFreqTimerInfo_t *mdwFreqTimerInfo)
 {
     if (mdwFreqTimerInfo->timerAPBClk)
+    {
         return STM32_RCC_APB2ENR;
+    }
     else
+    {
         return STM32_RCC_APB1ENR;
+    }
 }
 
 //=============================================================
@@ -297,9 +301,13 @@ static uint32_t meadow_measure_freq_get_apb_clock(mdwFreqTimerInfo_t *mdwFreqTim
 static uint32_t meadow_measure_freq_get_max_clock(const mdwFreqTimerInfo_t *mdwFreqTimerInfo)
 {
     if (mdwFreqTimerInfo->timerMaxClk)
+    {
         return STM32_TIM1_CLKIN;
+    }
     else
+    {
         return STM32_TIM2_CLKIN;
+    }
 }
 
 //=============================================================
@@ -333,7 +341,9 @@ static mdwFreqTimerInfo_t *meadow_measure_freq_chk_get_timer_info(const uint32_t
 {
     mdwFreqTimerInfo_t *timerInfo = &(mdwFreqTimerInfoArray[timerNumb - 1]);
     if (timerInfo->timerUsable)
+    {
         return timerInfo;
+    }
 
     return NULL;
 }
@@ -403,7 +413,9 @@ static int meadow_measure_freq_get_current_time(uint64_t *nowNsec)
 
         // If they match we have good values
         if (prevNsecs == nsecs)
+        {
             break;
+        }
 
         // Otherwise this read becomes the next iteration's baseline, instead
         // of discarding both samples and starting over with two brand-new
@@ -669,9 +681,13 @@ int meadow_measure_freq_configure(mdwFreqCfgTimer_t *mdwCfgTimerChan)
 
     // Are any channels already active? If not, timer needs to be initialized
     if (mdwFreqTimerInfo->chanActiveBits == 0)
+    {
         timerNeedsConfig = true;
+    }
     else
+    {
         timerNeedsConfig = false;
+    }
 
     // This timer is usable, but is this channel already being used?
     uint8_t chanBit = meadow_measure_freq_get_channel_bit(channelNumber);
@@ -800,9 +816,13 @@ static int meadow_measure_freq_cfg_channel_hardware(mdwFreqTimerInfo_t *mdwFreqT
         // a single value for all channels would silently reprogram another
         // already-active channel's polarity to match this one.
         if (mdwFreqTimerInfo->mdwFreqChanData[0]->useDutyCycle)
-            ccerRegVal |= (GTIM_CCER_CC1P | GTIM_CCER_CC1NP);  // 11 both edges
+        {
+            ccerRegVal |= (GTIM_CCER_CC1P | GTIM_CCER_CC1NP); // 11 both edges
+        }
         else
+        {
             ccerRegVal &= ~(GTIM_CCER_CC1P | GTIM_CCER_CC1NP); // 00 rising only
+        }
         ccerRegVal |= GTIM_CCER_CC1E;                          // Enable capture channel 1
         dierRegVal |= GTIM_DIER_CC1IE;                         // DMA/Interrupt enable
     }
@@ -816,9 +836,13 @@ static int meadow_measure_freq_cfg_channel_hardware(mdwFreqTimerInfo_t *mdwFreqT
         putreg32(regVal32, timerBase + STM32_GTIM_CCMR1_OFFSET);
 
         if (mdwFreqTimerInfo->mdwFreqChanData[1]->useDutyCycle)
-            ccerRegVal |= (GTIM_CCER_CC2P | GTIM_CCER_CC2NP);  // 11 both edges
+        {
+            ccerRegVal |= (GTIM_CCER_CC2P | GTIM_CCER_CC2NP); // 11 both edges
+        }
         else
+        {
             ccerRegVal &= ~(GTIM_CCER_CC2P | GTIM_CCER_CC2NP); // 00 rising only
+        }
         ccerRegVal |= GTIM_CCER_CC2E;                          // Enable capture channel 2
         dierRegVal |= GTIM_DIER_CC2IE;                         // DMA/Interrupt enable
     }
@@ -832,9 +856,13 @@ static int meadow_measure_freq_cfg_channel_hardware(mdwFreqTimerInfo_t *mdwFreqT
         putreg32(regVal32, timerBase + STM32_GTIM_CCMR2_OFFSET);
 
         if (mdwFreqTimerInfo->mdwFreqChanData[2]->useDutyCycle)
-            ccerRegVal |= (GTIM_CCER_CC3P | GTIM_CCER_CC3NP);  // 11 both edges
+        {
+            ccerRegVal |= (GTIM_CCER_CC3P | GTIM_CCER_CC3NP); // 11 both edges
+        }
         else
+        {
             ccerRegVal &= ~(GTIM_CCER_CC3P | GTIM_CCER_CC3NP); // 00 rising only
+        }
         ccerRegVal |= GTIM_CCER_CC3E;                          // Enable capture channel 3
         dierRegVal |= GTIM_DIER_CC3IE;                         // DMA/Interrupt enable
     }
@@ -848,9 +876,13 @@ static int meadow_measure_freq_cfg_channel_hardware(mdwFreqTimerInfo_t *mdwFreqT
         putreg32(regVal32, timerBase + STM32_GTIM_CCMR2_OFFSET);
 
         if (mdwFreqTimerInfo->mdwFreqChanData[3]->useDutyCycle)
-            ccerRegVal |= (GTIM_CCER_CC4P | GTIM_CCER_CC4NP);  // 11 both edges
+        {
+            ccerRegVal |= (GTIM_CCER_CC4P | GTIM_CCER_CC4NP); // 11 both edges
+        }
         else
+        {
             ccerRegVal &= ~(GTIM_CCER_CC4P | GTIM_CCER_CC4NP); // 00 rising only
+        }
         ccerRegVal |= GTIM_CCER_CC4E;                          // Enable capture channel 4
         dierRegVal |= GTIM_DIER_CC4IE;                         // DMA/Interrupt enable
     }
@@ -1219,9 +1251,13 @@ int meadow_measure_freq_return_freq_info(mdwFreqReturnData_t *returnData)
     //-------------------------------------------------------
     // We need the timer's width to do the overflow math
     if (mdwFreqTimerInfo->timerWidth)
+    {
         regOvrFloTimSize = MEADOW_FREQ_32_BIT_OVERFLOW_COUNT;
+    }
     else
+    {
         regOvrFloTimSize = MEADOW_FREQ_16_BIT_OVERFLOW_COUNT;
+    }
 
     // Add in the overflow counts, normalized relative to bgnResultOvr so the
     // multiply stays on small deltas instead of the free-running (and
@@ -1274,9 +1310,13 @@ int meadow_measure_freq_return_freq_info(mdwFreqReturnData_t *returnData)
     // Duty Cycle is the ratio of the full cycle count and the cycle count
     // before the trailing edge was detected.
     if (useDutyCycle)
+    {
         dblDutyCycle = (((double) halfCycle) * 100.0) / ((double) fullCycle);
+    }
     else
+    {
         dblDutyCycle = 0;
+    }
 
     // The dblFrequency is the timer's clock divided by the cycle count.
     dblFrequency = ((double) MEADOW_FREQ_CLOCK_FREQ) / ((double) fullCycle);
@@ -1309,14 +1349,22 @@ int meadow_measure_freq_return_freq_info(mdwFreqReturnData_t *returnData)
     // uint32_t avgFreqX1000 return field below. Skip the average-frequency
     // update for this call rather than propagate a bogus reading.
     if (dblTotalCaptureTime > 0.0)
-        dblAvgFreq = ((double) dblTotalInputCount) / dblTotalCaptureTime;
+    {
+        dblAvgFreq = dblTotalInputCount / dblTotalCaptureTime;
+    }
     else
+    {
         dblAvgFreq = 0;
+    }
 
     if (useDutyCycle)
+    {
         returnData->dutyCycleX1000 = (dblDutyCycle * 1000.0);
+    }
     else
+    {
         returnData->dutyCycleX1000 = 0;
+    }
 
     returnData->frequencyX1000 = (dblFrequency * 1000.0);
     returnData->avgFreqX1000 = (dblAvgFreq * 1000.0);

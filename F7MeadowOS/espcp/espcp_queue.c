@@ -58,7 +58,6 @@
 #include "espcp_queue.h"
 #include "espcp_message.h"
 #include "espcp_shared_enums.h"
-#include "espcp_coprocessor.h"
 #include "espcp_event_handlers.h"
 
 /****************************************************************************

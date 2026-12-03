@@ -49,7 +49,7 @@
 #include <debug.h>
 #include <errno.h>
 
-#if defined(CONFIG_STM32_SDMMC2)
+#ifdef CONFIG_STM32_SDMMC2
 
     #include <nuttx/irq.h>
     #include <nuttx/clock.h>
@@ -62,7 +62,7 @@
     #include <meadow/meadow_sdmmc.h>
     #include "stm32_gpio.h"
 
-    #if defined(CONFIG_SD_CARD_TESTS)
+    #ifdef CONFIG_SD_CARD_TESTS
         #pragma message "(--) meadow_sdmmc.c"
     #endif
 

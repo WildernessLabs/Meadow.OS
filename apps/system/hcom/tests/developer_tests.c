@@ -387,7 +387,7 @@ static void developer_tests_report(char *msg)
 {
     hcom_host_send_simple_string_msg(HCOM_HOST_REQUEST_TEXT_ERROR, 0, msg, __FILE__, __LINE__);
 
-#if defined(CONFIG_SYSTEM_MEADOWTEST)
+#ifdef CONFIG_SYSTEM_MEADOWTEST
     printf("%s", msg);
 #endif
 }
@@ -509,7 +509,7 @@ void hcom_developer_tests_developer(uint16_t param, uint32_t value)
         }
         int result = hcom_developer_tests_userspace_dispatcher(param, value);
 
-#if defined(CONFIG_KERNEL_TESTS_SYSCALL)
+#ifdef CONFIG_KERNEL_TESTS_SYSCALL
         if (result == TEST_ERR_NOT_FOUND)
         {
             result = meadow_kt_dispatcher((uint32_t) param, value);

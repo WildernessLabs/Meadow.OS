@@ -190,10 +190,10 @@ typedef struct espcp_message_s espcp_message_t;
 /****************************************************************************
  * Public Function Prototypes
  ****************************************************************************/
-espcp_message_t *espcp_create_message_on_heap(uint8_t, uint8_t, uint32_t, uint32_t, uint32_t, uint8_t *, uint32_t);
-espcp_message_t *espcp_create_copy_of_message_on_heap(espcp_message_t *, bool);
-void espcp_delete_message_payload(espcp_message_t *);
-void espcp_delete_message_and_payload(espcp_message_t *);
-void espcp_dump_message(espcp_message_t *);
+espcp_message_t *espcp_create_message_on_heap(uint8_t message_type, uint8_t interface, uint32_t function, uint32_t status_code, uint32_t message_id, uint8_t *payload, uint32_t payload_length);
+espcp_message_t *espcp_create_copy_of_message_on_heap(espcp_message_t *message, bool);
+void espcp_delete_message_payload(espcp_message_t *message);
+void espcp_delete_message_and_payload(espcp_message_t *message);
+void espcp_dump_message(espcp_message_t *message);
 
 #endif /* _ESPCP_MESSAGE_H */

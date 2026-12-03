@@ -84,9 +84,9 @@
  * Local method prototypes.
  ****************************************************************************/
 
-static void espcp_process_ready_control_signal(const char *);
-static void espcp_process_message_waiting_control_signal(const char *);
-static void espcp_process_spi_ready_control_signal(const char *);
+static void espcp_process_ready_control_signal(const char *line);
+static void espcp_process_message_waiting_control_signal(const char *line);
+static void espcp_process_spi_ready_control_signal(const char *line);
 
 /****************************************************************************
  * Local type definitions.

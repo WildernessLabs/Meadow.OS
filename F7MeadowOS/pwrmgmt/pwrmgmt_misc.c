@@ -56,7 +56,7 @@
 #include "../hcom_nx/hcom_nx_common.h"
 #include "pwrmgmt_local.h"
 
-#if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+#ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
 
     // Diagnostic only
     // #define USE_MEADOW_DEBUG_HELPERS
@@ -239,7 +239,9 @@ void pwrmgmt_rtc_exitinit(void)
 
     // Wait for RSF bit to indicate that shadow registers are synchronized.
     while ((getreg32(STM32_RTC_ISR) & RTC_ISR_RSF) == 0)
+    {
         ;
+    }
     return;
 }
 

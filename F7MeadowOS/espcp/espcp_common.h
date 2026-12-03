@@ -77,7 +77,7 @@
 /****************************************************************************
  * Public Function Prototypes
  ****************************************************************************/
-uint32_t espcp_queue_message(espcp_message_t *, bool);
+uint32_t espcp_queue_message(espcp_message_t *message, bool);
 void espcp_queue_ethernet_connection_changed_event(bool);
 
 #endif /* _ESPCP_COMMON_H */

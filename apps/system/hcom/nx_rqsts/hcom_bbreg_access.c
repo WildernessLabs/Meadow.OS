@@ -64,7 +64,9 @@ uint32_t hcom_bbreg_read_bbr_and_right_justify(uint32_t bitMask)
     uint32_t regValue;
 
     if (bitMask == 0)
+    {
         return 0;
+    }
 
     int ret = hcom_via_nx_get_bbr(&regValue);
     if (ret < 0)
@@ -74,7 +76,9 @@ uint32_t hcom_bbreg_read_bbr_and_right_justify(uint32_t bitMask)
     }
 
     if (regValue == 0)
+    {
         return 0;
+    }
 
     regValue &= bitMask; // Save only bit in mask
 

@@ -121,9 +121,9 @@ int hcom_traverse_ku_kernel_setup(void);
 int hcom_traverse_ku_syslog_to_host(char *syslogMsg, size_t syslogLen);
 int hcom_traverse_ku_text_to_host(uint16_t requestType, char *textMsg, size_t textLen);
 int hcom_traverse_ku_string_to_host(uint16_t requestType, char *stringMsg);
-int hcom_traverse_ku_send_string(enum HcomTraverseKUType type, uint16_t requestType, const char *string);
+int hcom_traverse_ku_send_string(enum HcomTraverseKUType type, uint16_t requestType, const char *strBody);
 
-int hcom_traverse_ku_send(enum HcomTraverseKUType type, uint16_t requestType, const void *data, uint16_t len);
+int hcom_traverse_ku_send(enum HcomTraverseKUType type, uint16_t requestType, const void *msgBody, uint16_t len);
 
 /* User-side API ---------------------------------------------------------- */
 

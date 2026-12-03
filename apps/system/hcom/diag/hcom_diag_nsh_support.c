@@ -47,7 +47,7 @@
 
 // This can be found by '$ make menuconfig' and navigating
 // Application Configuration -> System Libraries and NSH Add-Ons [] NuttShell
-#if defined(CONFIG_SYSTEM_NSH)
+#ifdef CONFIG_SYSTEM_NSH
 /* Configuration ************************************************************/
 
 /****************************************************************************

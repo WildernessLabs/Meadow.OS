@@ -134,7 +134,7 @@ uint32_t espcp_encoded_packet_size(espcp_message_t *message, bool header_only)
  *  None
  *
  ****************************************************************************/
-uint16_t espcp_extract_uint16(uint8_t *buffer)
+uint16_t espcp_extract_uint16(const uint8_t *buffer)
 {
     uint16_t result;
 
@@ -187,7 +187,7 @@ void espcp_encode_uint16(uint16_t value, uint8_t *buffer)
  *  None
  *
  ****************************************************************************/
-uint32_t espcp_extract_uint32(uint8_t *buffer)
+uint32_t espcp_extract_uint32(const uint8_t *buffer)
 {
     uint32_t result;
 
@@ -246,7 +246,7 @@ void espcp_encode_uint32(uint32_t value, uint8_t *buffer)
  *  None
  *
  ****************************************************************************/
-int32_t espcp_extract_int32(uint8_t *buffer)
+int32_t espcp_extract_int32(const uint8_t *buffer)
 {
     int32_t result;
 
@@ -367,7 +367,7 @@ char *espcp_extract_string(uint8_t *buffer, uint32_t maximum_length)
  *  wrapping.
  *
  ****************************************************************************/
-static uint32_t espcp_bytes_remaining(uint8_t *base, uint32_t base_length, uint8_t *cursor)
+static uint32_t espcp_bytes_remaining(const uint8_t *base, uint32_t base_length, const uint8_t *cursor)
 {
     uintptr_t offset = ((uintptr_t) cursor) - ((uintptr_t) base);
 
@@ -403,7 +403,7 @@ void espcp_encode_string(char *source, uint8_t *buffer)
     }
     else
     {
-        strcpy((char *) buffer, (char *) source);
+        strcpy((char *) buffer, source);
     }
 }
 
@@ -528,7 +528,7 @@ uint32_t espcp_progressive_crc32(uint32_t currentChecksum, uint8_t byte)
     crc ^= byte;
     for (uint32_t index = 0; index < 8; index++)
     {
-        uint32_t mask = (uint32_t) -(crc & 0x01);
+        uint32_t mask = -(crc & 0x01);
         crc = (crc >> 1) ^ (0xedb88320 & mask);
     }
     return (crc);

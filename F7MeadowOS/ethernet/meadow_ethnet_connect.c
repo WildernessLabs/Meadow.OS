@@ -63,7 +63,7 @@
  ****************************************************************************/
 
 // Is Ethernet included in build?
-#if defined(CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD)
+#ifdef CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD
 
     #define MEADOW_ETHNET_DHCP_CONNECTION_RETRY_COUNT (5)
 
@@ -167,7 +167,7 @@ void *meadow_ethnet_connect_kthread(int argc, char *argv[])
     // needs to be done.
     hcom_nx_config_lock();
     meadow_configuration_t *config = hcom_nx_config_get_pointer();
-    _configUseDhcp = config->default_interface->use_dhcp == 1 ? true : false;
+    _configUseDhcp = (config->default_interface->use_dhcp == 1);
 
     if (!_configUseDhcp)
     {
@@ -225,7 +225,9 @@ void *meadow_ethnet_connect_kthread(int argc, char *argv[])
             if (ret == -ETIMEDOUT)
             {
                 if (!_configUseDhcp)
+                {
                     continue; // Nothing to do
+                }
 
                 syslog(LOG_INFO, "%s@%d-Time to Renew Lease\n", __FILE__, __LINE__);
                 irqstate_t flags = enter_critical_section();
@@ -346,7 +348,7 @@ int meadow_eth_conn_process_link_status_change(bool linkStatusUp)
         hcom_nx_config_lock();
         meadow_configuration_t *config = hcom_nx_config_get_pointer();
         uint32_t refreshPeriod = config->ntp_refresh_period_seconds;
-        bool timeAtStart = config->get_network_time_at_startup;
+        bool timeAtStart = (config->get_network_time_at_startup != 0u);
         hcom_nx_config_unlock();
         if (refreshPeriod > 0 || timeAtStart)
         {

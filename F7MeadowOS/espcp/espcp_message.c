@@ -41,7 +41,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
-#include <string.h>
 #include <assert.h>
 #include <errno.h>
 #include <debug.h>
@@ -204,7 +203,7 @@ void espcp_delete_message_and_payload(espcp_message_t *message)
     }
 }
 
-#if defined(USE_MEADOW_DEBUG_HELPERS)
+#ifdef USE_MEADOW_DEBUG_HELPERS
 
 //
 //  NOTE: This code (including espcp_dump_message) is only compiled when USE_MEADOW_DEBUG_HELPERS is defined in

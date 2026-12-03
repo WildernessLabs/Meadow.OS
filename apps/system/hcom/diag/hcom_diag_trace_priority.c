@@ -84,7 +84,7 @@ int hcom_diag_trace_priority_level_init()
     // path -- fetched here so it's always in scope, regardless of that config.
     meadow_configuration_t *config = meadow_os_deep_copy_config();
 
-#if defined(CONFIG_STM32_PWR)
+#ifdef CONFIG_STM32_PWR
     // This BBR was set by hcom nx since it starts first -- hcom_nx already
     // establishes a sane default mask here on a true power-on restart (and
     // persists it), so this can always just read back whatever is there.
@@ -149,7 +149,7 @@ int hcom_diag_trace_priority_level_init()
     isPowerOnRestart = true;
 #endif
 
-#if defined(CONFIG_STM32_PWR)
+#ifdef CONFIG_STM32_PWR
     // Check the host and uart1 bits in battery backed register
     char *traceCombo[] = {"none", "Host", "UART", "Host+UART"};
     uint32_t destValue = hcom_bbreg_read_bbr_and_right_justify(HCOM_BBREG_TRACE_MSG_TO_HOST_AND_UART_BIT_MASK);
@@ -162,7 +162,7 @@ int hcom_diag_trace_priority_level_init()
     syslog(
         LOG_NOTICE, "Meadow %s %s, H/W:%s, Mono:%s, Trace level:0x%02x, to:%s (%s)\n", config == NULL ? "" : config->os_version.long_string, isPowerOnRestart ? "powered-on" : "rebooted", config != NULL ? config->hardware_version_text : "Unknown",
         hcom_mono_ctrl_is_mono_enabled() ? "Enabled" : "Disabled", _traceLevel, traceDest,
-#if defined CONFIG_RAMLOG_SYSLOG
+#ifdef CONFIG_RAMLOG_SYSLOG
         "ramlog");
 #else
         "syslog");

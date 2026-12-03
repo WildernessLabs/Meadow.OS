@@ -104,7 +104,7 @@
  ****************************************************************************/
 static void espcp_dump_buffer(uint8_t *buffer, uint32_t length, uint32_t bytes_per_line)
 {
-#if defined(USE_MEADOW_DEBUG_HELPERS)
+#ifdef USE_MEADOW_DEBUG_HELPERS
 
     if (bytes_per_line == 0)
     {

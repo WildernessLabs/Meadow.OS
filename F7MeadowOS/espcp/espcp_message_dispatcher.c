@@ -45,7 +45,6 @@
 #include <nuttx/irq.h>
 #include <nuttx/semaphore.h>
 #include <nuttx/config.h>
-#include <syslog.h>
 
 #include "espcp_message_dispatcher.h"
 #include "espcp_message.h"
@@ -125,10 +124,10 @@ static uint32_t g_send_responses_pending = 0;
  * Private (static) Function Prototypes
  ****************************************************************************/
 
-static bool espcp_process_immediate_messages(espcp_message_t *);
-static int espcp_send_packet(espcp_configuration_t *, espcp_message_t *);
-static void espcp_send_acknowledgement(espcp_configuration_t *, espcp_message_t *, espcp_status_codes_t);
-static int espcp_get_message_header_acknowledgement(espcp_configuration_t *, espcp_message_t *);
+static bool espcp_process_immediate_messages(espcp_message_t *message);
+static int espcp_send_packet(espcp_configuration_t *configuration, espcp_message_t *message);
+static void espcp_send_acknowledgement(espcp_configuration_t *configuration, espcp_message_t *message, espcp_status_codes_t status_code);
+static int espcp_get_message_header_acknowledgement(espcp_configuration_t *configuration, espcp_message_t *sent);
 
 /****************************************************************************
  * Public Function Prototypes
@@ -489,7 +488,7 @@ int espcp_send_packet(espcp_configuration_t *configuration, espcp_message_t *mes
     uint8_t *tx_buffer = configuration->spi_tx_buffer;
     espcp_config_unlock();
 
-#if defined(USE_MEADOW_DEBUG_HELPERS)
+#ifdef USE_MEADOW_DEBUG_HELPERS
     espcp_dump_message(message);
 #endif
     uint32_t encoded_header_size = 0;
@@ -648,7 +647,7 @@ void espcp_send_message(espcp_configuration_t *configuration, espcp_message_t *m
     }
     else
     {
-#if defined(USE_MEADOW_DEBUG_HELPERS)
+#ifdef USE_MEADOW_DEBUG_HELPERS
         espcp_dump_message(message);
 #endif
         espcp_config_lock();
@@ -784,7 +783,7 @@ static void espcp_process_response(espcp_configuration_t *configuration, espcp_m
 
     if (message != NULL)
     {
-#if defined(USE_MEADOW_DEBUG_HELPERS)
+#ifdef USE_MEADOW_DEBUG_HELPERS
         espcp_dump_message(message);
 #endif
 
@@ -1157,7 +1156,7 @@ void espcp_get_message(espcp_configuration_t *configuration, espcp_message_t *me
         }
     }
 
-#if defined(USE_MEADOW_DEBUG_HELPERS)
+#ifdef USE_MEADOW_DEBUG_HELPERS
     espcp_dump_message(message);
 #endif
 

@@ -81,7 +81,9 @@ int hcom_cirbuf_init(host_com_cir_buffer_t *hcbuf, size_t totalCapacity, uint8_t
 
     hcbuf->bottom = (uint8_t *) malloc(totalCapacity);
     if (hcbuf->bottom == NULL)
+    {
         return HCOM_CIR_BUF_ALLOC_FAILED;
+    }
 
     hcbuf->top = hcbuf->bottom + totalCapacity;
     hcbuf->head = hcbuf->bottom;
@@ -96,9 +98,13 @@ size_t hcom_cirbuf_avail_space(host_com_cir_buffer_t *hcbuf)
     // We leave one free byte so the head and tail are equal only if
     // empty not when full. Full means 1 free byte.
     if (hcbuf->head < hcbuf->tail)
+    {
         return hcbuf->tail - hcbuf->head - 1;
+    }
     else
+    {
         return ((hcbuf->top - hcbuf->bottom) - (hcbuf->head - hcbuf->tail)) - 1;
+    }
 }
 
 //==============================================================================
@@ -128,10 +134,14 @@ int hcom_cirbuf_clear_buffer(host_com_cir_buffer_t *hcbuf)
 int hcom_cirbuf_add_bytes(host_com_cir_buffer_t *hcbuf, uint8_t *newBytes, uint32_t bytesToAdd)
 {
     if (bytesToAdd == 0)
+    {
         return HCOM_CIR_BUF_ADD_BAD_ARG;
+    }
 
     if (hcom_cirbuf_avail_space(hcbuf) < bytesToAdd)
+    {
         return HCOM_CIR_BUF_ADD_WONT_FIT;
+    }
 
     uint8_t *newHead = hcbuf->head + bytesToAdd;
     if (newHead < hcbuf->top)
@@ -161,7 +171,9 @@ int hcom_cirbuf_get_next_packet(host_com_cir_buffer_t *hcbuf, uint8_t *packetDes
     *packetLength = 0;
 
     if (hcbuf->head == hcbuf->tail)
+    {
         return HCOM_CIR_BUF_GET_NONE_FOUND; // Buffer empty
+    }
 
     // Scan the buffer looking for the delimiter
     if (hcbuf->head > hcbuf->tail)
@@ -169,7 +181,9 @@ int hcom_cirbuf_get_next_packet(host_com_cir_buffer_t *hcbuf, uint8_t *packetDes
         // Simple case (no wrap around)
         found = (uint8_t *) memchr(hcbuf->tail, hcbuf->delimiter, hcbuf->head - hcbuf->tail);
         if (found == NULL)
+        {
             return HCOM_CIR_BUF_GET_NONE_FOUND;
+        }
     }
     else
     {
@@ -200,7 +214,9 @@ int hcom_cirbuf_get_next_packet(host_com_cir_buffer_t *hcbuf, uint8_t *packetDes
     // here because the delimiter was not found while scanning above
     found = (uint8_t *) memchr(hcbuf->bottom, hcbuf->delimiter, hcbuf->head - hcbuf->bottom);
     if (found == NULL)
+    {
         return HCOM_CIR_BUF_GET_NONE_FOUND;
+    }
 
     sizeFoundTop = hcbuf->top - hcbuf->tail;
     size_t sizeFoundBottom = found - hcbuf->bottom + 1;

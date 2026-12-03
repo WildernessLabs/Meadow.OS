@@ -90,12 +90,12 @@
 
 #include <meadow/meadow_iwdg.h>
 
-#if defined(CONFIG_POWER_MANAGEMENT_TESTS)
+#ifdef CONFIG_POWER_MANAGEMENT_TESTS
     #pragma message "(--) pwrmgmt_enter_stop_mode.c"
 #endif
 
 // This controls the entire modules code built
-#if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+#ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
 
     // Diagnostic only
     // #define USE_MEADOW_DEBUG_HELPERS
@@ -209,7 +209,9 @@ static int meadow_rtc_wakeup_isr_handler(int irq, FAR void *context, FAR void *a
 
     // If Alarm A didn't cause the interrupt exit
     if (!AlarmA)
+    {
         return OK;
+    }
 
     _wakeupReason = wake_reason_wakeup_time_reached;
 
@@ -466,7 +468,9 @@ int pwrmgmt_enter_stop_mode(void)
     for (sdramTimeout = 0; sdramTimeout < 0xffff; sdramTimeout++)
     {
         if ((getreg32(STM32_FMC_SDSR) & FMC_SDSR_BUSY) == 0)
+        {
             break;
+        }
     }
     if (sdramTimeout >= 0xffff)
     {
@@ -479,7 +483,9 @@ int pwrmgmt_enter_stop_mode(void)
     for (sdramTimeout = 0; sdramTimeout < 0xffff; sdramTimeout++)
     {
         if ((getreg32(STM32_FMC_SDSR) & FMC_SDSR_BUSY) == 0)
+        {
             break;
+        }
     }
     if (sdramTimeout >= 0xffff)
     {

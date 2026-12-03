@@ -58,8 +58,6 @@
 #include "../misc/meadow_logging.h"
 #include "stm32_uid.h" // stm32_get_uniqueid()
 
-#include "hcom_nx_common.h"
-
 #include "hcom_nx_config_manager.h"
 #include "hcom_nx_config_manager_yaml.h"
 
@@ -661,7 +659,7 @@ void hcom_nx_config_manager_logger(cyaml_log_t level, void *context, const char 
  ****************************************************************************/
 int hcom_nx_config_is_valid_host_name(const char *host_name)
 {
-    bool result = 1;
+    bool result = true;
 
     if ((host_name != NULL) && (strlen(host_name) <= HOST_NAME_MAX) && (strlen(host_name) > 0) && isalpha(host_name[0]))
     {
@@ -669,17 +667,17 @@ int hcom_nx_config_is_valid_host_name(const char *host_name)
         {
             if (!(isalnum(*ch) || (*ch == '-') || (*ch == '_')))
             {
-                result = 0;
+                result = false;
                 break;
             }
         }
     }
     else
     {
-        result = 0;
+        result = false;
     }
 
-    return (result);
+    return (result ? 1 : 0);
 }
 
 /****************************************************************************
@@ -924,7 +922,7 @@ int hcom_nx_config_set_esp_integer_value(espcp_configuration_items_t item, uint3
  ****************************************************************************/
 int hcom_nx_config_set_esp_boolean_value(espcp_configuration_items_t item, uint8_t value)
 {
-    return (hcom_nx_config_set_esp_value(item, (uint8_t *) &value, 1));
+    return (hcom_nx_config_set_esp_value(item, &value, 1));
 }
 
 /****************************************************************************
@@ -1944,7 +1942,7 @@ static meadow_configuration_t *hcom_nx_config_process_meadow_config_file(void)
                     meadow_configuration->automatically_start_network = hcom_nx_config_parse_boolean(configuration->coprocessor->automatically_start_network, false);
                     meadow_configuration->maximum_retry_count = hcom_nx_config_parse_unsigned_integer(configuration->coprocessor->maximum_retry_count, 3);
                     meadow_configuration->esp_log_destination = hcom_nx_config_esp_log_destination(configuration->coprocessor->log_destination);
-                    meadow_configuration->esp_retrieve_core_dump = hcom_nx_config_parse_boolean(configuration->coprocessor->retrieve_core_dump, false);
+                    meadow_configuration->esp_retrieve_core_dump = (hcom_nx_config_parse_boolean(configuration->coprocessor->retrieve_core_dump, false) != 0u);
                     if (configuration->coprocessor->log_components != NULL)
                     {
                         if (hcom_nx_validate_esp_log_components(configuration->coprocessor->log_components) == NULL)
@@ -2017,7 +2015,7 @@ static meadow_configuration_t *hcom_nx_config_process_meadow_config_file(void)
             }
         }
     }
-#if defined(USE_MEADOW_DEBUG_HELPERS)
+#ifdef USE_MEADOW_DEBUG_HELPERS
     //
     //  The diagnostics read the configuration so they run with the lock held.
     //
@@ -2356,7 +2354,7 @@ int hcom_nx_config_get_serial_number(meadow_configuration_t *config, uint8_t *bu
  *  None.
  *
  ****************************************************************************/
-static int hcom_nx_config_set_maximum_retry_count(meadow_configuration_t *config, uint8_t *buffer, int buffer_length)
+static int hcom_nx_config_set_maximum_retry_count(meadow_configuration_t *config, const uint8_t *buffer, int buffer_length)
 {
     int result = ERROR;
 
@@ -2390,7 +2388,7 @@ static int hcom_nx_config_set_maximum_retry_count(meadow_configuration_t *config
  *  None.
  *
  ****************************************************************************/
-static int hcom_nx_config_set_automatically_reconnect(meadow_configuration_t *config, uint8_t *buffer, int buffer_length)
+static int hcom_nx_config_set_automatically_reconnect(meadow_configuration_t *config, const uint8_t *buffer, int buffer_length)
 {
     int result = ERROR;
 
@@ -2785,7 +2783,7 @@ void hcom_nx_config_process_wifi_credentials_file(void)
         {
             if (credentials->credentials != NULL)
             {
-                bool clear_credentials = hcom_nx_config_parse_boolean(credentials->credentials->clear_default_credentials, false);
+                bool clear_credentials = (hcom_nx_config_parse_boolean(credentials->credentials->clear_default_credentials, false) != 0u);
                 if (!clear_credentials)
                 {
                     if ((credentials->credentials->ssid != NULL) && (strlen(credentials->credentials->ssid) <= MAXIMUM_SSID_LENGTH) && (strlen(credentials->credentials->ssid) > 0))
@@ -3269,7 +3267,7 @@ void hcom_nx_config_refresh_mono_version(meadow_configuration_t *config)
                 config->mono_version.minute = mono_signature->minute;
                 config->mono_version.second = mono_signature->second;
                 config->mono_version.hash = mono_signature->hash;
-                config->mono_version.branch_name = kmm_strdup((char *) &mono_signature->start_of_branch_string);
+                config->mono_version.branch_name = kmm_strdup(&mono_signature->start_of_branch_string);
                 config->mono_version.short_string = hcom_nx_config_get_short_version_string(&config->mono_version);
                 config->mono_version.long_string = hcom_nx_config_get_long_version_string(&config->mono_version);
             }
@@ -3356,7 +3354,7 @@ void hcom_nx_config_init(void)
  *
  *******************************************************************************************************************************************************/
 
-#if defined(CONFIG_KERNEL_TESTS_SYSCALL)
+#ifdef CONFIG_KERNEL_TESTS_SYSCALL
 
 /****************************************************************************
  * Name: process_unit_tests_configuration_file

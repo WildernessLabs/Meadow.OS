@@ -107,9 +107,9 @@ int stm32_unconfiggpio(uint32_t cfgset);
 void stm32_gpiowrite(uint32_t pinset, bool value);
 
 // Meadow ADC
-int meadow_adc_configure(uint8_t *gpioList, uint32_t gpioCount, double *userDataBuf);
+int meadow_adc_configure(uint8_t *gpioList, uint32_t gpioCount, double *resultBuffer);
 int meadow_adc_read_values(void);
-int meadow_adc_read_temp_vbat(double *batteryVoltage, double *temperatureValue);
+int meadow_adc_read_temp_vbat(double *batteryVoltage, double *tempValue);
 
 // Meadow DAC (see Documentation/MeadowDac.md)
 int meadow_dac_open(uint8_t pinid, uint32_t flags);

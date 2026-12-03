@@ -47,7 +47,7 @@
 #include <nuttx/fs/fs.h>
 #include <dirent.h>
 
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
     #pragma message "(--)hcom_file_write_stm32f7 .c"
 #endif
 
@@ -89,7 +89,9 @@ void hcom_file_write_shutdown()
 int hcom_file_write_open_active_file(hcom_dnld_shared_t *dnldShared)
 {
     if (_shutting_down)
+    {
         return OK;
+    }
 
     // Only test if meadow file system. We've already attempted to mount the
     // SDCard so if this open is related to SDCard no need to retest here.
@@ -130,17 +132,23 @@ int hcom_file_write_to_active_file(hcom_dnld_shared_t *dnldShared, const uint8_t
     uint8_t *writeDataBuff = NULL;
 
     if (_shutting_down)
+    {
         return OK;
+    }
 
     if (dnldShared->dnldFileFD < 0)
+    {
         return -EBADF; // Bad file number
+    }
 
     // Only test if Meadow file system We've already attempted to mount the
     // SDCard so if this open is related to SDCard no need to retest here.
     if (dnldShared->dnldRqstCat == pathnameMeadow || dnldShared->dnldRqstCat == pathnameOriginal)
     {
         if (!hcom_via_nx_is_mounted(dnldShared->dnldFilePartId))
+        {
             return -ENOENT; // No such file or directory
+        }
 
         // Just copy pointer no buffer needed
         writeDataBuff = (uint8_t *) fileWriteData;
@@ -160,7 +168,7 @@ int hcom_file_write_to_active_file(hcom_dnld_shared_t *dnldShared, const uint8_t
         memcpy(writeDataBuff, fileWriteData, fileWriteSize);
     }
 
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
     #if (HCOM_INCLUDE_DIAG_PRINT_BUFFER_CODE > 0)
     syslog(LOG_MTEST, "------- %s@%d File Write show first 16 of %d ------\n", __FILE__, __LINE__, fileWriteSize);
     hcom_diag_print_buffer(writeDataBuff, 16, 1);
@@ -183,14 +191,18 @@ int hcom_file_write_to_active_file(hcom_dnld_shared_t *dnldShared, const uint8_t
         }
 
         if (dnldShared->dnldRqstCat == pathnameSdcard)
+        {
             free(writeDataBuff);
+        }
 
         return -writeErrno;
     }
 
     // Only free if allocated for sdcard
     if (dnldShared->dnldRqstCat == pathnameSdcard)
+    {
         free(writeDataBuff);
+    }
 
     if (nbytes < fileWriteSize)
     {
@@ -204,7 +216,9 @@ int hcom_file_write_to_active_file(hcom_dnld_shared_t *dnldShared, const uint8_t
         dnldShared->dnldFileFD = -1;
 
         if (nbytes == 0)
+        {
             return -ENOSPC;
+        }
 
         return -EIO;
     }
@@ -230,11 +244,15 @@ int hcom_file_write_close_active_file(hcom_dnld_shared_t *dnldShared)
     if (dnldShared->dnldRqstCat == pathnameMeadow || dnldShared->dnldRqstCat == pathnameOriginal)
     {
         if (!hcom_via_nx_is_mounted(dnldShared->dnldFilePartId))
-            return -ENOENT;         // No such file or directory
+        {
+            return -ENOENT; // No such file or directory
+        }
     }
 
     if (dnldShared->dnldFileFD < 0) // Okay to close file multiple times in nuttx?
+    {
         return -EBADF;              // Bad file number
+    }
 
     ret = close(dnldShared->dnldFileFD);
     if (ret < 0)

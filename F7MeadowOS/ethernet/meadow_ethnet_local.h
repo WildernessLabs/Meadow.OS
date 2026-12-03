@@ -143,7 +143,7 @@ extern "C"
     #define EXTERN extern
 #endif
 
-    FAR void *dhcpc_open(FAR const char *interface, FAR const void *mac_addr, int mac_len);
+    FAR void *dhcpc_open(FAR const char *interface, FAR const void *macaddr, int maclen);
     int dhcpc_request(FAR void *handle, FAR struct dhcp_info_s *presult);
     int dhcpc_request_async(FAR void *handle, dhcpc_callback_t callback);
     void dhcpc_cancel(FAR void *handle);

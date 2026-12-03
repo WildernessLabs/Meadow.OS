@@ -128,7 +128,9 @@ int meadow_parse_iso8601_time_period(const char *isoTimePeriod, time_t *secondsT
         if (*ptr == 'P' || *ptr == 'T')
         {
             if (*ptr == 'T')
+            {
                 afterT = true; // Flag for meaning of 'M'
+            }
             P_TTest++;
             ptr++;
             continue;
@@ -155,7 +157,9 @@ int meadow_parse_iso8601_time_period(const char *isoTimePeriod, time_t *secondsT
                 break;
             case 'M':                     // This may be hit twice
                 if (afterT)               // Ignore 'M' if before 'T' it's a Month
+                {
                     secs += value * 60.0; // Seconds in a minute
+                }
                 break;
             case 'S':
                 secs += value;
@@ -297,7 +301,9 @@ int meadow_parse_iso8601_utc_offset(char *isoDateTime, size_t isoDateTimeLen, in
 
     // If the offset is negative, make the utc offset negative.
     if (*offsetSign == '-')
+    {
         *utcTimeOffset *= -1;
+    }
 
     return OK;
 }

@@ -188,7 +188,7 @@ static int gpio_cnt_config_interrupt_remove(uint32_t gpioCntrNumb)
 
     // Tell Nuttx to forget about these GPIO interrupts
     // This call will also disables the interrupts
-    ret = stm32_gpiosetevent(gpioPinInfo, 0, 0, 0, NULL, NULL);
+    ret = stm32_gpiosetevent(gpioPinInfo, false, false, false, NULL, NULL);
     if (ret < 0)
     {
         syslog(LOG_ERR, "%s@%d-Error removing gpio counter:%lu Pin A interrupt, ret:%d\n", __FILE__, __LINE__, gpioCntrNumb, ret);
@@ -318,9 +318,9 @@ int meadow_gpio_counter_config(gpioCntConfigParms_t *cfg)
     // This call also enables the interrupts
     ret = stm32_gpiosetevent(
         cfgsetA,               // Nuttx cfgset
-        1,                     // rising edge,
-        0,                     // falling edge,
-        0,                     // event
+        true,                  // rising edge,
+        false,                 // falling edge,
+        false,                 // event
         meadow_gpio_count_isr, // ISR
         gpioCounterInfo);      // information address
     if (ret < 0)

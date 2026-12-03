@@ -99,11 +99,11 @@ int meadow_os_espcp_reset(bool at_startup)
 {
     if ((at_startup) && (!espcp_should_reset_at_startup()))
     {
-        return (false);
+        return (0);
     }
     espcp_reset();
 
-    return (true);
+    return (1);
 }
 
 /****************************************************************************

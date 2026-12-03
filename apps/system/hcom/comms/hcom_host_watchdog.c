@@ -89,7 +89,9 @@ void hcom_host_watchdog_stopping()
 static void hcom_host_watchdog_worker(void *arg)
 {
     if (_shutting_down)
+    {
         return;
+    }
 
     syslog(LOG_INFO, "%s@%d-Watchdog timed out.\n", __FILE__, __LINE__);
 
@@ -195,7 +197,9 @@ void hcom_host_watchdog_dnld_timer_cancel()
 
     // If worker is not active return. Otherwise cancel the work
     if (work_available(&wdog_work_queue))
+    {
         return;
+    }
 
     // Only possible error is -ENOENT no such work queued, we can ignore
     work_cancel(USRWORK, &wdog_work_queue);

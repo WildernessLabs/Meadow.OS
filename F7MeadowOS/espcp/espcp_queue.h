@@ -90,8 +90,8 @@
 /****************************************************************************
  * Public Function Prototypes
  ****************************************************************************/
-bool espcp_create_message_queues(espcp_configuration_t *);
+bool espcp_create_message_queues(espcp_configuration_t *config);
 void espcp_unlink_private_message_queues(void);
-int espcp_add_message_to_queue(struct file *, espcp_message_t *);
-int espcp_queue_add_nonblocking_message(uint8_t, uint8_t, uint32_t, uint8_t *, uint32_t);
-void *espcp_get_message_from_queue(struct file *);
+int espcp_add_message_to_queue(struct file *queue, espcp_message_t *message);
+int espcp_queue_add_nonblocking_message(uint8_t message_type, uint8_t interface, uint32_t function, uint8_t *payload, uint32_t payload_length);
+void *espcp_get_message_from_queue(struct file *queue);

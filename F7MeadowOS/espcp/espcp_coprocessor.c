@@ -55,7 +55,6 @@
 #include <nuttx/net/net.h>
 #include <nuttx/net/usrsock.h>
 #include <nuttx/mqueue.h>
-#include <nuttx/net/net.h>
 
 #include <meadow/meadow_hw_version.h>
 #include <meadow/hcom_shared_common.h>
@@ -700,7 +699,7 @@ void espcp_process_reset_control_signal(const char *line)
             unsigned long reset_code = strtoul(line + 7, NULL, 10);
             if (reset_code <= (espcp_status_codes_esp_reset_sdio - espcp_status_codes_esp_reset_unknown))
             {
-                code = (espcp_status_codes_t) (((int) espcp_status_codes_esp_reset_unknown) + (int) reset_code);
+                code = (espcp_status_codes_t) (espcp_status_codes_esp_reset_unknown + (int) reset_code);
             }
             else
             {

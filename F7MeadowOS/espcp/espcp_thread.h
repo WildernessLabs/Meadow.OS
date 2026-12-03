@@ -78,6 +78,6 @@
 /****************************************************************************
  * Public Function Prototypes
  ****************************************************************************/
-int espcp_thread_start(espcp_configuration_t *);
+int espcp_thread_start(espcp_configuration_t *configuration);
 
 #endif // __ESPCP_THREAD_H

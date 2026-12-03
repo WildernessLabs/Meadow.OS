@@ -45,13 +45,13 @@
 #include "hcom_common.h"
 #include <meadow/hcom_shared_common.h>
 
-#if defined(CONFIG_MEADOW_CLOUD)
+#ifdef CONFIG_MEADOW_CLOUD
     #include "ota/hcom_ota.h"
 #endif
 #include "cell/hcom_cell.h"
 #include "misc/espcp_utils.h"
 
-#if defined(CONFIG_HCOM_ESP32_COMMS)
+#ifdef CONFIG_HCOM_ESP32_COMMS
     #include "esp32/hcom_esp32_comms.h"
     #include "esp32/hcom_esp32_network_monitor.h"
 #endif
@@ -213,7 +213,7 @@ int hcom_main(int argc, char *argv[])
         return ret;
     }
 
-#if defined(CONFIG_HCOM_MONO_STDERR_STDOUT)
+#ifdef CONFIG_HCOM_MONO_STDERR_STDOUT
     //
     //  We take a copy of the config and set and application global variables first
     //  to make them available to the various components that need them.  Doing this
@@ -226,7 +226,7 @@ int hcom_main(int argc, char *argv[])
         syslog(LOG_ERR, "%s@%d-Deep copy config failed\n", __FILE__, __LINE__);
         return -ENOMEM;
     }
-    #if defined(CONFIG_HCOM_MONO_STDERR_STDOUT)
+    #ifdef CONFIG_HCOM_MONO_STDERR_STDOUT
     g_copy_application_output_to_uart = config->copy_application_output_to_uart && config->use_uart1_for_trace;
     #endif
 
@@ -317,7 +317,7 @@ int hcom_main(int argc, char *argv[])
     usleep(20 * 1000);
 #endif
 
-#if defined(CONFIG_MEADOW_ESPCP_MANAGER)
+#ifdef CONFIG_MEADOW_ESPCP_MANAGER
     // The startup reset: skipped when a debugger is attached to the ESP32.
     if (meadow_os_espcp_reset(true) == 0)
     {
@@ -429,7 +429,7 @@ int hcom_main(int argc, char *argv[])
     usleep(20 * 1000);
 #endif
 
-#if defined(CONFIG_HCOM_MONO_STDERR_STDOUT)
+#ifdef CONFIG_HCOM_MONO_STDERR_STDOUT
     // Reset before spawning the thread that will release this semaphore, so a
     // fast releaser can't race hcom_startup_mgr_takesem()'s own reset and have
     // its result clobbered back to OK.
@@ -461,7 +461,7 @@ int hcom_main(int argc, char *argv[])
     usleep(20 * 1000);
 #endif
 
-#if defined(CONFIG_HCOM_MONO_REMOTE_DEBUGGING)
+#ifdef CONFIG_HCOM_MONO_REMOTE_DEBUGGING
     // Sets a few variables
     ret = hcom_mono_remote_dbg_setup();
     if (ret < 0)
@@ -476,7 +476,7 @@ int hcom_main(int argc, char *argv[])
     usleep(20 * 1000);
 #endif
 
-#if defined(CONFIG_HCOM_ESP32_COMMS)
+#ifdef CONFIG_HCOM_ESP32_COMMS
     // Sets a few internal variables
     ret = hcom_esp32_uart_comms_setup();
     if (ret < 0)
@@ -575,13 +575,13 @@ int hcom_main(int argc, char *argv[])
 // arm-none-eabi-ld: /home/peter/wl/Meadow.OS/apps/system/hcom/hcom_startup_manager.c:463: undefined reference to `firmware_update'
 
 // Last stop, start mono
-#if defined(CONFIG_SYSTEM_MONO)
+#ifdef CONFIG_SYSTEM_MONO
     int monoStartResult = hcom_mono_ctrl_start_mono_main();
     (void) monoStartResult; // Only used by the cell (PPPD) start below.
 
                             // Start the cell network (CMUX and PPPD), when the cell interface is
     // selected and Mono is running.
-    #if defined(CONFIG_MEADOW_CELL_INCLUDE_IN_BUILD)
+    #ifdef CONFIG_MEADOW_CELL_INCLUDE_IN_BUILD
     if (monoStartResult == OK)
     {
         ret = hcom_cell_start();
@@ -598,7 +598,7 @@ int hcom_main(int argc, char *argv[])
     usleep(20 * 1000);
 #endif
 
-#if defined(CONFIG_SYSTEM_NSH)
+#ifdef CONFIG_SYSTEM_NSH
     hcom_diag_misc_launch_nsh(1);
 #endif
 
@@ -622,7 +622,7 @@ int hcom_main(int argc, char *argv[])
 void hcom_manager_shutdown()
 {
     hcom_host_recv_shutdown();
-#if defined(CONFIG_HCOM_MONO_STDERR_STDOUT)
+#ifdef CONFIG_HCOM_MONO_STDERR_STDOUT
     hcom_mono_stdxxx_read_shutdown();
 #endif
     hcom_common_utils_shutdown();
@@ -631,7 +631,7 @@ void hcom_manager_shutdown()
     hcom_host_send_shutdown();
     hcom_file_write_shutdown();
     hcom_mono_remote_dbg_shutdown();
-#if defined(CONFIG_HCOM_ESP32_COMMS)
+#ifdef CONFIG_HCOM_ESP32_COMMS
     hcom_esp32_uart_comms_shutdown();
 #endif
 }

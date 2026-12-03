@@ -345,7 +345,7 @@ static void meadow_stdclockconfig(void)
         stm32_rcc_enablelsi();
     #endif
 
-    #if defined(CONFIG_STM32_RTC_LSECLOCK)
+    #ifdef CONFIG_STM32_RTC_LSECLOCK
         /* Low speed external clock source LSE
          *
          * TODO: There is another case where the LSE needs to
@@ -401,7 +401,7 @@ static inline void rcc_itm_syslog(void)
 #ifndef CONFIG_PM
 void meadow_clockenable(void)
 {
-    #if defined(CONFIG_ARCH_BOARD_STM32_CUSTOM_CLOCKCONFIG)
+    #ifdef CONFIG_ARCH_BOARD_STM32_CUSTOM_CLOCKCONFIG
 
     /* Invoke Board Custom Clock Configuration */
 

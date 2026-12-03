@@ -43,11 +43,11 @@
 #include <nuttx/config.h>
 #include "../ota/hcom_ota.h"
 
-#if defined(CONFIG_HCOM_ESP32_COMMS)
+#ifdef CONFIG_HCOM_ESP32_COMMS
     #include "../esp32/hcom_esp32_comms.h"
 #endif
 
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
     #pragma message "(--) hcom_host_route.c"
 #endif
 
@@ -116,7 +116,7 @@ int hcom_host_route_request_by_cmd_type(const HcomProtoHdrMsg_t *hdrMsg, const s
             break;
 
             //-------------------------------------------------
-#if defined(CONFIG_HCOM_ESP32_COMMS)
+#ifdef CONFIG_HCOM_ESP32_COMMS
         // ESP32 follow
         // Note: Start file transfer provides the 'Accepted' message and
         // end file transfer the 'Concluded' message
@@ -354,7 +354,7 @@ int hcom_host_route_request_by_cmd_type(const HcomProtoHdrMsg_t *hdrMsg, const s
             hcom_host_send_simple_string_msg(HCOM_HOST_REQUEST_TEXT_CONCLUDED, 0, "", __FILE__, __LINE__);
             break;
 
-#if defined(CONFIG_HCOM_MONO_REMOTE_DEBUGGING)
+#ifdef CONFIG_HCOM_MONO_REMOTE_DEBUGGING
         case HCOM_MDOW_REQUEST_MONO_START_DBG_SESSION:
             hcom_host_send_simple_string_msg(HCOM_HOST_REQUEST_TEXT_ACCEPTED, 0, "", __FILE__, __LINE__);
             hcom_mono_remote_dbg_enable(userData);

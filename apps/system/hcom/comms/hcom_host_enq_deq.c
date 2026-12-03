@@ -153,7 +153,9 @@ int hcom_host_enq_deq_enqueue_rcvd_data(uint8_t recvBuff[], const ssize_t recvBy
     int result;
 
     if (recvByteCnt == 0)
+    {
         return OK;
+    }
 
     do
     {
@@ -315,7 +317,9 @@ int hcom_host_enq_deq_wait_for_work(void)
         if (sem_wait(&_runProcSem) < 0)
         {
             if (errno == EINTR)
+            {
                 continue;
+            }
 
             syslog(LOG_ERR, "sem_wait failed errno:%d\n", errno);
             return -errno;

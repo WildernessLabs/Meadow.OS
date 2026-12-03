@@ -144,7 +144,7 @@ extern void dns_clear_answer(void);
  *  None.
  *
  ****************************************************************************/
-static inline uint32_t ntpc_getuint32(FAR uint8_t *ptr)
+static inline uint32_t ntpc_getuint32(FAR const uint8_t *ptr)
 {
     return (uint32_t) ptr[3] | /* MS byte appears first in data stream */
            ((uint32_t) ptr[2] << 8) | ((uint32_t) ptr[1] << 16) | ((uint32_t) ptr[0] << 24);

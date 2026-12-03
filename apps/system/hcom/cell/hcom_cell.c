@@ -981,5 +981,5 @@ int meadow_get_cell_at_cmds_output(unsigned char *buf)
 
 int meadow_get_cell_error(void)
 {
-    return (int) cell_err;
+    return cell_err;
 }

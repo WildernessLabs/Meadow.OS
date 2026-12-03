@@ -298,7 +298,7 @@ void hcom_esp32_util_restart_esp32(uint32_t userData);
 // ESP32 Received data processing
 int hcom_esp32_recv_setup_lazy(void);
 void hcom_esp32_recv_shutdown(void);
-int hcom_esp32_recv_handle_data(uint8_t *esp32_read_buffer, ssize_t readReturn);
+int hcom_esp32_recv_handle_data(uint8_t *esp32_read_buffer, ssize_t bytesToAdd);
 void hcom_esp32_recv_expect_command_type(uint8_t expectCommand);
 void hcom_esp32_recv_starting_communications(void);
 

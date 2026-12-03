@@ -123,7 +123,9 @@ static uint32_t meadow_hw_version_from_flash_chip(FAR struct qspi_dev_s *qspi);
 uint32_t meadow_hw_version_get(void)
 {
     if (_meadowVersionKnown)
+    {
         return _meadowVer;
+    }
 
     return MEADOW_F7_HW_VERSION_NUMB_UNKNOWN;
 }
@@ -135,7 +137,7 @@ bool meadow_hw_version_ethernet_supported(void)
     // Note: at the current time (20 Feb 2022) this can only detect if the
     // Core-Compute module is being used, not that it is used within hardware
     // than supports the Ethernet hardware.
-#if defined(CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD)
+#ifdef CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD
     switch (meadow_hw_version_get())
     {
         case MEADOW_F7_HW_VERSION_NUMB_CCMV2:
@@ -153,7 +155,7 @@ bool meadow_hw_version_ethernet_supported(void)
 // Returns true if hardware and software support SD card storage
 bool meadow_hw_version_sdcard_supported(void)
 {
-#if defined(CONFIG_STM32_SDMMC2)
+#ifdef CONFIG_STM32_SDMMC2
     switch (meadow_hw_version_get())
     {
         case MEADOW_F7_HW_VERSION_NUMB_CCMV2:
@@ -251,16 +253,24 @@ uint32_t meadow_hw_version_find_gpio_ver()
 
     // Now read the pins and build the value
     if (stm32_gpioread(MEADOW_HARDWARE_VERSION_GPIO_BIT_0_TEST))
+    {
         gpioValue = 0x1;
+    }
 
     if (stm32_gpioread(MEADOW_HARDWARE_VERSION_GPIO_BIT_1_TEST))
+    {
         gpioValue |= 0x2;
+    }
 
     if (stm32_gpioread(MEADOW_HARDWARE_VERSION_GPIO_BIT_2_TEST))
+    {
         gpioValue |= 0x4;
+    }
 
     if (stm32_gpioread(MEADOW_HARDWARE_VERSION_GPIO_BIT_3_TEST))
+    {
         gpioValue |= 0x8;
+    }
 
     // We have what we need. stm32_unconfiggpio sets point to input, float.
     // This way it will waste the minumim power.
@@ -358,7 +368,9 @@ uint32_t meadow_hw_version_from_flash_chip(FAR struct qspi_dev_s *qspi)
     //       _meadowVer, devInfo[0], devInfo[1], devInfo[2]);
 
     if (_meadowVer != MEADOW_F7_HW_VERSION_NUMB_UNKNOWN)
+    {
         _meadowVersionKnown = true;
+    }
 
     return _meadowVer;
 }

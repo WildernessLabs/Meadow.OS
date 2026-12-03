@@ -59,7 +59,7 @@
 // #define MEADOW_USE_HCOM_DEBUG_HELPERS
 #include <meadow/meadow_debug_helpers.h>
 
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
     #pragma message "(--) hcom_file_lists_subdir.c"
 #endif
 
@@ -186,7 +186,9 @@ int hcom_file_lists_all_files_in_subdirectories(const HcomProtoHdrMsg_t *hdrMsg,
         {
             // Ignore these directories, we only care about named directories
             if (strcmp(direntry->d_name, ".") == 0 || strcmp(direntry->d_name, "..") == 0)
+            {
                 continue;
+            }
 
             dirCount++;
 

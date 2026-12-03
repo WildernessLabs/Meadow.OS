@@ -52,7 +52,7 @@
 /****************************************************************************
  * Pre-processor Definitions
  ****************************************************************************/
-#if defined(CONFIG_HCOM_MONO_STDERR_STDOUT)
+#ifdef CONFIG_HCOM_MONO_STDERR_STDOUT
 
 /* Configuration ************************************************************/
 
@@ -101,7 +101,7 @@ static int hcom_mono_stdxxx_low_power_notification(bool lpStart);
 static void hcom_mono_stdxxx_close_read_fds(bool closeNeeded);
 static void hcom_mono_stdxxx_read_mono_fifo(uint32_t pollOffset, int fd_active, uint8_t fifo_read_buffer[]);
 static void hcom_mono_stdxxx_publish_message(uint32_t pollOffset, ssize_t msgLength, uint8_t fifo_read_buffer[]);
-static void hcom_mono_stdxxx_to_syslog(int useableBufSize, uint8_t fifo_read_buffer[]);
+static void hcom_mono_stdxxx_to_syslog(int useableBufSize, const uint8_t fifo_read_buffer[]);
 static int hcom_host_send_stdxxx_to_cli(uint32_t pollOffset, int useableBufSize, uint8_t fifo_read_buffer[]);
 
 /****************************************************************************
@@ -601,7 +601,7 @@ int hcom_host_send_stdxxx_to_cli(uint32_t pollOffset, int useableBufSize, uint8_
 
 //============================================================================
 // Forward stdxxx message to syslog
-void hcom_mono_stdxxx_to_syslog(int useableBufSize, uint8_t fifo_read_buffer[])
+void hcom_mono_stdxxx_to_syslog(int useableBufSize, const uint8_t fifo_read_buffer[])
 {
     // The line being built is kept between calls so that output which does not
     // end with a newline (or a line split across two reads of the fifo) is
@@ -627,7 +627,7 @@ void hcom_mono_stdxxx_to_syslog(int useableBufSize, uint8_t fifo_read_buffer[])
             _stdxxx_syslog_buffer[syslog_buffer_index + 1] = '\0';
             syslog_buffer_index = 0;
 
-            syslog(LOG_INFO, "%s", (char *) _stdxxx_syslog_buffer);
+            syslog(LOG_INFO, "%s", _stdxxx_syslog_buffer);
         }
     }
 }

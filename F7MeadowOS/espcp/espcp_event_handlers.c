@@ -78,10 +78,10 @@
 
 static void espcp_network_connected_event_handler(espcp_message_t *message);
 static void espcp_network_disconnected_event_handler(espcp_message_t *message);
-static void espcp_network_got_ip_event_handler(espcp_message_t *);
+static void espcp_network_got_ip_event_handler(espcp_message_t *message);
 
-static void espcp_system_get_configuration_event_handler(espcp_message_t *);
-static void espcp_system_error_event_handler(espcp_message_t *);
+static void espcp_system_get_configuration_event_handler(espcp_message_t *message);
+static void espcp_system_error_event_handler(espcp_message_t *message);
 
 /****************************************************************************
  * Private Data
@@ -403,7 +403,7 @@ espcp_message_t *espcp_get_event_data(uint32_t message_id)
         }
     }
     while ((event_data == NULL) && (retry_count < 10));
-    return ((espcp_message_t *) event_data);
+    return (event_data);
 }
 
 /****************************************************************************
@@ -672,7 +672,7 @@ static void espcp_network_connected_event_handler(espcp_message_t *message)
         meadow_configuration_t *config = hcom_nx_config_get_pointer();
         if (config != NULL)
         {
-            get_time = config->get_network_time_at_startup;
+            get_time = (config->get_network_time_at_startup != 0u);
 
             if (message->payload != NULL)
             {
@@ -719,7 +719,7 @@ static void espcp_network_disconnected_event_handler(espcp_message_t *message)
         meadow_configuration_t *config = hcom_nx_config_get_pointer();
         if (config != NULL)
         {
-            get_time = config->get_network_time_at_startup;
+            get_time = (config->get_network_time_at_startup != 0u);
             if (config->default_interface != NULL)
             {
                 config->default_interface->gateway_changed = false;
@@ -767,7 +767,7 @@ void espcp_pass_to_managed_event_handler(espcp_message_t *message)
         eventData.function = message->function;
         eventData.status_code = message->status_code;
 
-#if defined(USE_MEADOW_DEBUG_HELPERS)
+#ifdef USE_MEADOW_DEBUG_HELPERS
         espcp_dump_message(message);
 #endif
 

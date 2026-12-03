@@ -75,7 +75,7 @@
 
 /* Interface flag bits */
 
-#if !defined(IFF_DOWN)
+#ifndef IFF_DOWN
     #define IFF_DOWN (1 << 0) /* Interface is down */
 #endif
 

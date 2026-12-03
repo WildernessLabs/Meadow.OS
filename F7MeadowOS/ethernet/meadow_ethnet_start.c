@@ -45,7 +45,7 @@
 #include <stdint.h>
 #include <nuttx/kthread.h>
 
-#if defined(CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD)
+#ifdef CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD
 
     #include "meadow_ethnet_local.h"
     #include <meadow/meadow_ethnet_common.h>

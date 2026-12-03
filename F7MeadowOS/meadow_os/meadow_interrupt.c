@@ -68,7 +68,7 @@
 #include <meadow/meadow_apps_core_share.h>
 #include "hcom_nx/hcom_nx_common.h"
 
-#if defined(CONFIG_MEADOW_INTERRUPT_TESTS)
+#ifdef CONFIG_MEADOW_INTERRUPT_TESTS
     #pragma message "(--) meadow_interrupt.c"
 #endif
 
@@ -460,11 +460,15 @@ static int mint_isr_periodic(int irq, void *context, void *arg)
             //----- Debounce Filtering -----
             result = mint_process_gpio_debounce(gpioInfoAddr);
             if (result == glit_debo_ret_check_next_gpio)
+            {
                 continue; // At least 1 active GPIO to time
+            }
 
             // Last GPIO to be timed just finished
             if (result == glit_debo_ret_no_timed_remain)
+            {
                 break;
+            }
         }
 
         if (gpioInfoAddr->CurrentProcessState == mint_state_mon_glitch)
@@ -472,11 +476,15 @@ static int mint_isr_periodic(int irq, void *context, void *arg)
             //----- Glitch Filtering -----
             result = mint_process_gpio_glitch(gpioInfoAddr);
             if (result == glit_debo_ret_check_next_gpio)
+            {
                 continue; // At least 1 active GPIO to time
+            }
 
             // Last GPIO to be timed just finished
             if (result == glit_debo_ret_no_timed_remain)
+            {
                 break;
+            }
         }
 
         // Should never reach here as only debounce and glitch filtering need to
@@ -536,7 +544,9 @@ static int mint_process_gpio_debounce(struct interruptPinMap_s *gpioInfoAddr)
     // Decrement the timeout count. When it reaches 0, re-enbled the gpio interrupts.
     gpioInfoAddr->DebounceDownCounter--;
     if (gpioInfoAddr->DebounceDownCounter > 0)
+    {
         return glit_debo_ret_check_next_gpio; // Not done yet
+    }
 
 #if MEADOW_INTERRUPT_INCLUDE_DIAGNOSTIC_SYSLOG > 1
     uint32_t procTime = clock_systime_ticks() - gpioInfoAddr->TimeProcessingBegan;
@@ -556,7 +566,9 @@ static int mint_process_gpio_debounce(struct interruptPinMap_s *gpioInfoAddr)
     gpioInfoAddr->CurrentProcessState = mint_state_wait_gpio_chg;
 
     if (_allGpiosBeingTimedCnt == 0)
+    {
         return glit_debo_ret_no_timed_remain; // No more work to do, so quit loop too
+    }
 
     return glit_debo_ret_check_next_gpio;     // Go to next gpio
 }
@@ -587,7 +599,9 @@ static int mint_process_gpio_glitch(struct interruptPinMap_s *gpioInfoAddr)
     {
         // Using sys time so check about every millisecond not every 100 microseconds.
         if (gpioInfoAddr->GlitchTimeoutsCounter % MEADOW_INTERRUPT_TICK_MILLISEC_FACTOR != 0)
+        {
             return glit_debo_ret_check_next_gpio;
+        }
     }
 
     uint8_t currentState = mint_read_current_gpio_state(gpioInfoAddr);
@@ -612,13 +626,17 @@ static int mint_process_gpio_glitch(struct interruptPinMap_s *gpioInfoAddr)
         // Check elapsed time based on sys clock
         uint32_t elapedTimeMs = clock_systime_ticks() - gpioInfoAddr->TimeProcessingBegan;
         if (elapedTimeMs < gpioInfoAddr->GlitchConfiguredDuration / MEADOW_INTERRUPT_TICK_MILLISEC_FACTOR)
+        {
             return glit_debo_ret_check_next_gpio; // Not done yet
+        }
     }
     else
     {
         // Check elapsed time based on 100 usec timer
         if (gpioInfoAddr->GlitchTimeoutsCounter < gpioInfoAddr->GlitchConfiguredDuration)
+        {
             return glit_debo_ret_check_next_gpio; // Need to keep checking
+        }
     }
 
     // We've found a stable state!
@@ -713,7 +731,9 @@ static int mint_process_gpio_glitch(struct interruptPinMap_s *gpioInfoAddr)
         gpioInfoAddr->CurrentProcessState = mint_state_wait_gpio_chg;
 
         if (_allGpiosBeingTimedCnt == 0)
+        {
             return glit_debo_ret_no_timed_remain; // No more work to do, so quit loop too
+        }
     }
 
     return glit_debo_ret_check_next_gpio;
@@ -882,7 +902,9 @@ static int mint_free_gpio_in_allocation_list(uint8_t pinId)
     {
         // If NULL continue
         if (_allConfiguredGpios[i] == NULL)
+        {
             continue;
+        }
 
         // Match the allocation
         if (_allConfiguredGpios[i]->PinId == pinId)
@@ -930,7 +952,9 @@ static void mint_remove_from_timed_list_and_decr(struct interruptPinMap_s *gpioI
     for (activeOffset = 0; activeOffset < MEADOW_INTERRUPT_MAX_SUPPORTED_GPIOS; activeOffset++)
     {
         if (_allGpiosBeingTimed[activeOffset] == gpioInfoAddr)
+        {
             break;
+        }
     }
 
     // Was the item in the list?
@@ -1200,7 +1224,7 @@ static int mint_config_interrupt_remove(struct mint_gpio_int_config *cfg, struct
 
     // Tell Nuttx to forget about this interrupt first, before touching the
     // timed list or process state below.
-    int gpioSetEventRet = stm32_gpiosetevent(gpioInfoAddr->PinId, 0, 0, 0, NULL, NULL);
+    int gpioSetEventRet = stm32_gpiosetevent(gpioInfoAddr->PinId, false, false, false, NULL, NULL);
     if (gpioSetEventRet < 0)
     {
         syslog(LOG_ERR, "%s@%d-stm32_gpiosetevent returned, ret:%d\n", __FILE__, __LINE__, gpioSetEventRet);
@@ -1211,7 +1235,9 @@ static int mint_config_interrupt_remove(struct mint_gpio_int_config *cfg, struct
     mint_remove_from_timed_list_and_decr(gpioInfoAddr);
 
     if (gpioInfoAddr->CurrentProcessState != mint_state_mon_no_delay)
+    {
         _totalGpiosCanBeTimed--; // Keep track only of timed gpios
+    }
 
     gpioInfoAddr->CurrentProcessState = mint_state_uncfg;
 
@@ -1304,9 +1330,9 @@ static int mint_config_interrupt_new(struct mint_gpio_int_config *cfg, struct in
         // This call also includes stm32_configgpio() to configure the GPIO
         ret = stm32_gpiosetevent(
             cfgset,                   // Nuttx cfgset
-            1,                        // risingEdge,
-            1,                        // fallingEdge,
-            0,                        // event
+            true,                     // risingEdge,
+            true,                     // fallingEdge,
+            false,                    // event
             mint_gpio_need_delay_isr, // Need delay GPIO ISR
             gpioInfoAddr);            // GPIO information address
 
@@ -1314,7 +1340,9 @@ static int mint_config_interrupt_new(struct mint_gpio_int_config *cfg, struct in
         {
             // If not already configured
             if (gpioInfoAddr->CurrentProcessState == mint_state_uncfg)
+            {
                 _totalGpiosCanBeTimed++;
+            }
 
             gpioInfoAddr->CurrentProcessState = mint_state_wait_gpio_chg;
         }
@@ -1331,9 +1359,9 @@ static int mint_config_interrupt_new(struct mint_gpio_int_config *cfg, struct in
         // This call also includes stm32_configgpio() to configure the GPIO
         ret = stm32_gpiosetevent(
             cfgset,                   // Nuttx cfgset
-            cfg->risingEdge,          // risingEdge,
-            cfg->fallingEdge,         // fallingEdge,
-            0,                        // event
+            (cfg->risingEdge != 0u),  // risingEdge,
+            (cfg->fallingEdge != 0u), // fallingEdge,
+            false,                    // event
             mint_gpio_need_delay_isr, // Need delay GPIO ISR
             gpioInfoAddr);            // GPIO information address
 
@@ -1341,7 +1369,9 @@ static int mint_config_interrupt_new(struct mint_gpio_int_config *cfg, struct in
         {
             // If not already configured
             if (gpioInfoAddr->CurrentProcessState == mint_state_uncfg)
+            {
                 _totalGpiosCanBeTimed++;
+            }
 
             gpioInfoAddr->CurrentProcessState = mint_state_wait_gpio_chg;
         }
@@ -1357,12 +1387,12 @@ static int mint_config_interrupt_new(struct mint_gpio_int_config *cfg, struct in
         // read the state and hope for the best.
         // This call also includes stm32_configgpio() to configure the GPIO
         ret = stm32_gpiosetevent(
-            cfgset,                 // Nuttx cfgset
-            cfg->risingEdge,        // risingEdge,
-            cfg->fallingEdge,       // fallingEdge,
-            0,                      // event
-            mint_gpio_no_delay_isr, // No delay GPIO ISR
-            gpioInfoAddr);          // GPIO information address
+            cfgset,                   // Nuttx cfgset
+            (cfg->risingEdge != 0u),  // risingEdge,
+            (cfg->fallingEdge != 0u), // fallingEdge,
+            false,                    // event
+            mint_gpio_no_delay_isr,   // No delay GPIO ISR
+            gpioInfoAddr);            // GPIO information address
 
         if (ret >= 0)
         {

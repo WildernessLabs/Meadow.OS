@@ -44,7 +44,7 @@
 #include "espcp/espcp_encoders.h"
 #include "hcom_nx/hcom_nx_config_manager.h"
 
-#if defined(CONFIG_MEADOW_HCOM)
+#ifdef CONFIG_MEADOW_HCOM
     // Needed by the HCOM_NX_UPD_* commands merged in from hcom_nx_upd.c
     #include <inttypes.h>
     #include "stm32_gpio.h"
@@ -136,22 +136,22 @@ static int upd_open(struct file *filep);
 static int upd_close(struct file *filep);
 static int upd_read(FAR struct file *filep, FAR char *buffer, size_t buflen);
 
-#if defined(CONFIG_MEADOW_HCOM)
+#ifdef CONFIG_MEADOW_HCOM
 static int upd_hcom_get_mcu_ser_numb(unsigned long arg);
 static int upd_hcom_restore_uart_reconfig(unsigned long arg);
 #endif
 
-static int upd_handle_i2c(int cmd, struct upd_i2c_cmd *);
-static int upd_handle_i2c_locked(int cmd, struct upd_i2c_cmd *);
+static int upd_handle_i2c(int cmd, struct upd_i2c_cmd *data);
+static int upd_handle_i2c_locked(int cmd, struct upd_i2c_cmd *data);
 static struct spi_dev_s *get_spi_bus(int busNumber);
-static int upd_handle_spi_data(int cmd, struct upd_spi_data_cmd *);
-static int upd_handle_spi_speed(int cmd, struct upd_spi_speed_cmd *);
-static int upd_handle_spi_mode(int cmd, struct upd_spi_mode_cmd *);
+static int upd_handle_spi_data(int cmd, struct upd_spi_data_cmd *data);
+static int upd_handle_spi_speed(int cmd, struct upd_spi_speed_cmd *data);
+static int upd_handle_spi_mode(int cmd, struct upd_spi_mode_cmd *data);
 static int upd_handle_spi_bits(int cmd, struct upd_spi_bits_cmd *data);
-static int upd_handle_dir_enum(struct upd_dir_enum_cmd *);
+static int upd_handle_dir_enum(struct upd_dir_enum_cmd *cmd);
 static int upd_handle_sleep_command(struct upd_sleep_cmd *cmd);
 
-static int upd_get_set_configuration_value(upd_get_set_configuration_value_t *);
+static int upd_get_set_configuration_value(upd_get_set_configuration_value_t *data);
 
 /****************************************************************************
  * Private Data
@@ -184,7 +184,7 @@ static int upd_ioctl(FAR struct file *filep, int cmd, unsigned long arg)
     struct upd_register_update *register_update;
     struct mint_gpio_int_config *interrupt_cfg;
 
-#if defined(CONFIG_MEADOW_HCOM)
+#ifdef CONFIG_MEADOW_HCOM
     int ret = -1;
     struct hcom_nx_upd_bbr_value *bbr_val;
     struct hcom_nx_upd_bbr_update *bbr_update;
@@ -194,7 +194,7 @@ static int upd_ioctl(FAR struct file *filep, int cmd, unsigned long arg)
 
     hcom_nx_upd_get_hw_ver_t *hardwareVer;
 
-    #if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+    #ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
     hcom_nx_upd_rtc_set_time_t *rtcSetTime;
     #endif
     #if HCOM_INCLUDE_ISO8601_SUPPORT > 0
@@ -264,7 +264,7 @@ static int upd_ioctl(FAR struct file *filep, int cmd, unsigned long arg)
         case MUPD_PWR_SLEEP2:
             return upd_handle_sleep_command((struct upd_sleep_cmd *) arg);
 
-#if defined(CONFIG_MEADOW_HCOM)
+#ifdef CONFIG_MEADOW_HCOM
             //=========================================================================
             // HCOM command set. These were the ioctl commands of the separate HCOM UPD
             // driver (/dev/nxupd, hcom_nx/hcom_nx_upd.c) before the two drivers were
@@ -304,7 +304,7 @@ static int upd_ioctl(FAR struct file *filep, int cmd, unsigned long arg)
             return OK;
 
         case HCOM_NX_UPD_MONO_HAS_STARTED:
-    #if defined(CONFIG_RAMLOG_SYSLOG)
+    #ifdef CONFIG_RAMLOG_SYSLOG
             return hcom_nx_trace_msg_mono_started();
     #else
             return OK;
@@ -330,7 +330,7 @@ static int upd_ioctl(FAR struct file *filep, int cmd, unsigned long arg)
             *((unsigned long *) MEADOW_ENTER_DFU_MODE_MEMORY_ADDR) = MEADOW_ENTER_DFU_MODE_MAGIC_NUMB;
             return OK;
 
-    #if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+    #ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
         case HCOM_NX_UPD_RTC_SET_TIME:
             // Set the time in the RTC hardware from mono
             rtcSetTime = (hcom_nx_upd_rtc_set_time_t *) arg;
@@ -366,7 +366,7 @@ static int upd_ioctl(FAR struct file *filep, int cmd, unsigned long arg)
                 return hcom_nx_exec_ex_flash_copy_blocks_to_memory(0, (void *) HCOM_NX_MONO_RUNTIME_SDRAM_ADDR, number_of_blocks);
             }
 
-    #if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+    #ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
         case HCOM_NX_UPD_REG_PWR_MGMT_CB:
             {
                 pwr_mgmt_notify_callback *callback = (pwr_mgmt_notify_callback *) arg;
@@ -406,7 +406,9 @@ static int upd_handle_dir_enum(struct upd_dir_enum_cmd *cmd)
 
     d = opendir(cmd->root);
     if (!d)
+    {
         return ENOTDIR;
+    }
     while ((dir = readdir(d)) != NULL)
     {
         if (len + strlen(dir->d_name) + 1 > cmd->resultLength)
@@ -500,7 +502,7 @@ static int upd_handle_spi_data(int cmd, struct upd_spi_data_cmd *data)
         return ENODEV;
     }
 
-#if defined(CONFIG_STM32_SPI_DMA)
+#ifdef CONFIG_STM32_SPI_DMA
     // The STM32F777 used in Meadow has a DMA transfer size limit of 65535
     // bytes. For more information see Ref Man section 8.3.6 and 8.3.16 the
     // last bullet,"...This means that a maximum of 65535 data items can be
@@ -525,9 +527,13 @@ static int upd_handle_spi_data(int cmd, struct upd_spi_data_cmd *data)
                 //           numbToSend, txTempBuf, rxTempBuf);
                 SPI_EXCHANGE(target, txTempBuf, rxTempBuf, 65532);
                 if (txTempBuf)
+                {
                     txTempBuf += 65532;
+                }
                 if (rxTempBuf)
+                {
                     rxTempBuf += 65532;
+                }
                 numbToSend -= 65532;
             }
 
@@ -889,7 +895,7 @@ static int upd_read(FAR struct file *filep, FAR char *buffer, size_t buflen)
     return OK;
 }
 
-#if defined(CONFIG_MEADOW_HCOM)
+#ifdef CONFIG_MEADOW_HCOM
 // ====================================================================
 // This is also called to add serial number to USB
 static int upd_hcom_get_mcu_ser_numb(unsigned long arg)
@@ -926,9 +932,13 @@ static int upd_hcom_restore_uart_reconfig(unsigned long arg)
         case MEADOW_RECONFIG_MISCONFIGURED_UART5:
             // F7v2 and CCMv2 use the same user GPIO pins
             if (meadow_hw_version_get() == MEADOW_F7_HW_VERSION_NUMB_F7V1)
+            {
                 stm32_configgpio(GPIO_UART5_TX_V1); // PB13
+            }
             else
+            {
                 stm32_configgpio(GPIO_UART5_TX_V2); // PC12
+            }
             stm32_configgpio(GPIO_UART5_RX);        // PD2
             break;
 

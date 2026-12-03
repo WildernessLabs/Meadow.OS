@@ -58,7 +58,6 @@
 
 #include <nuttx/board.h>
 #include <nuttx/mm/mm.h>
-#include <nuttx/config.h>
 #include <limits.h>
 
 #include <nuttx/arch.h>
@@ -92,7 +91,7 @@
 
 //---------------------------------------------------------------------
 // Select the approprate UART for meadow NSH
-#if defined(CONFIG_SYSTEM_NSH)
+#ifdef CONFIG_SYSTEM_NSH
     // #define HCOM_DIAG_NSH_SERIAL_DEVICE "/dev/ttyS0"  // This is UART1
     // #define HCOM_DIAG_NSH_SERIAL_DEVICE "/dev/ttyS1"  // This is UART4
     // Note: /dev/ttyS2 is UART5 used to download to ESP32
@@ -189,13 +188,13 @@ extern "C"
     int hcom_host_process_setup(void);
     void hcom_host_process_shutdown(void);
 
-    int hcom_host_watchdog_dnld_timer_set_delay(time_t sec);
+    int hcom_host_watchdog_dnld_timer_set_delay(time_t delayInSeconds);
     void hcom_host_watchdog_dnld_timer_cancel(void);
     void hcom_host_watchdog_dnld_cleanup_wdog(void);
 
-    int hcom_esp32_exec_flash_file(uint8_t *, uint32_t, uint32_t, char *);
+    int hcom_esp32_exec_flash_file(uint8_t *file, uint32_t amount, uint32_t address, char *md5Hash);
 
-    int hcom_host_route_request_by_cmd_type(const HcomProtoHdrMsg_t *hcomMsg, const size_t packetSize, const uint32_t userData, const uint16_t requestType, hcom_dnld_shared_t *dnldShared);
+    int hcom_host_route_request_by_cmd_type(const HcomProtoHdrMsg_t *hdrMsg, const size_t packetSize, const uint32_t userData, const uint16_t requestType, hcom_dnld_shared_t *dnldShared);
     int hcom_host_route_setup(void);
     void hcom_host_route_shutdown(void);
 
@@ -214,7 +213,7 @@ extern "C"
     void hcom_file_dnld_esp32_abort_active_download(void);
     void hcom_file_dnld_esp32_file_begin(const HcomProtoHdrMsg_t *hdrMsg);
     void hcom_file_dnld_esp32_recvd_file_data(const HcomProtoDataMsg_t *dataMsg, const size_t packetSize);
-    void hcom_file_dnld_esp32_file_end(uint32_t user_data);
+    void hcom_file_dnld_esp32_file_end(uint32_t userData);
 
     // -----------------------------------------------
     // Execute Request for uploading a file
@@ -261,7 +260,7 @@ extern "C"
     void hcom_mono_ctrl_report_mono_enabled_state(uint32_t userData);
 
     // mono stdout & stderr to host
-    #if defined(CONFIG_HCOM_MONO_STDERR_STDOUT)
+    #ifdef CONFIG_HCOM_MONO_STDERR_STDOUT
     void hcom_mono_stdxxx_read_shutdown(void);
     int hcom_mono_stdxxx_read_setup(void);
     int hcom_mono_stdxxx_redirect(void);
@@ -272,14 +271,14 @@ extern "C"
     void hcom_mono_remote_dbg_shutdown(void);
     bool hcom_mono_remote_dbg_is_active(void);
 
-    #if defined(CONFIG_HCOM_MONO_REMOTE_DEBUGGING)
+    #ifdef CONFIG_HCOM_MONO_REMOTE_DEBUGGING
     void hcom_mono_remote_dbg_recv_host_sending_to_mono(const HcomProtoHdrMsg_t *hdrMsg, size_t packetSize, uint32_t userData);
     void hcom_mono_remote_dbg_enable(uint32_t userData);
     #endif
 
     // -----------------------------------------------
     // Comms support, COBS encode and receive circular buffer
-    size_t hcom_host_cobs_encoder(uint8_t source[], size_t startingOffset, size_t length, uint8_t encoded[]);
+    size_t hcom_host_cobs_encoder(const uint8_t source[], size_t startingOffset, size_t length, uint8_t encoded[]);
     size_t hcom_host_cobs_decoder(uint8_t encoded[], size_t length, uint8_t decoded[]);
 
     // common utils
@@ -293,7 +292,7 @@ extern "C"
     int hcom_misc_rqst_setup(void);
     void hcom_misc_rqst_get_device_info(uint32_t userData);
     void hcom_misc_rqst_get_device_name(uint32_t userData);
-    void hcom_misc_rqst_enter_dfu_mode(uint32_t user_data);
+    void hcom_misc_rqst_enter_dfu_mode(uint32_t userData);
 
     // -----------------------------------------------
     // Access to battery backed registers
@@ -302,7 +301,7 @@ extern "C"
     void hcom_bbreg_write_bbr(uint32_t value);
     void hcom_bbreg_set_bbr_bits(uint32_t value);
     void hcom_bbreg_clear_bbr_bits(uint32_t value);
-    void hcom_bbreg_clear_bbr_bits_alt(int alt_access_fd, uint32_t value);
+    void hcom_bbreg_clear_bbr_bits_alt(int nx_access_fd, uint32_t value);
     void hcom_bbreg_clear_then_set_bbr_bits(uint32_t clearBits, uint32_t setBits);
     bool hcom_bbreg_is_bbr_bits_set_n_clear(uint32_t value);
     bool hcom_bbreg_is_bbr_bit_set(uint32_t value);
@@ -325,7 +324,7 @@ extern "C"
     uint32_t hcom_via_nx_get_hw_version(void);
     uint32_t hcom_via_nx_get_hw_version_alt(int alt_access_fd);
     void hcom_via_nx_mono_has_started_alt(int alt_access_fd);
-    int hcom_via_nx_execute_espcp_tests(uint32_t);
+    int hcom_via_nx_execute_espcp_tests(uint32_t userData);
     int hcom_via_nx_copy_mono_runtime_to_ram(void);
 
     void hcom_via_nx_forward_cli_cmd_to_nx(uint16_t hcomCmd, uint32_t userData);
@@ -357,7 +356,7 @@ extern "C"
 
     //-------------------------------------------------------
     // Ramlog to host
-    #if defined(CONFIG_RAMLOG_SYSLOG)
+    #ifdef CONFIG_RAMLOG_SYSLOG
     int hcom_diag_trace_to_cli_setup(void);
     void hcom_diag_trace_to_cli_shutdown(void);
     #endif
@@ -369,7 +368,7 @@ extern "C"
     int hcom_diag_nsh_support_setup(void);
     void hcom_diag_misc_launch_nsh(uint32_t userData);
 
-    void hcom_diag_print_buffer(const uint8_t packetBuffer[], const int bufLen, uint8_t logPriority);
+    void hcom_diag_print_buffer(const uint8_t packetBuffer[], const int bufLen, uint8_t msgPriority);
     void hcom_diag_print_buffer_x(const uint8_t buffer[], const int bufLen, uint8_t msgPriority, void (*logger)(int priority, const char *string, ...));
 
     void hcom_diag_misc_build_info_from_recvd_msg(uint8_t buffer[], const int bufLen, bool isEncoded);
@@ -383,11 +382,11 @@ extern "C"
 
     //-------------------------------------------------------
     // Testing utilities
-    void hcom_developer_tests_developer(uint16_t level, uint32_t value);
+    void hcom_developer_tests_developer(uint16_t param, uint32_t value);
 
     int MonoVsRemoteDebugTestSetup(int argc, char *argv[]);
 
-    void hcom_bbr_tests(uint32_t);
+    void hcom_bbr_tests(uint32_t userData);
 
     void diag_misc_tests_snprintf_on_nuttx(uint32_t userData);
     void diag_misc_tests_verify_usrwork(uint32_t userData);
@@ -425,7 +424,7 @@ extern "C"
 #endif // __ASSEMBLY__
 
 #undef EXTERN
-#if defined(__cplusplus)
+#ifdef __cplusplus
 }
 #endif
 

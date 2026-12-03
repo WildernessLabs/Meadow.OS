@@ -44,7 +44,7 @@
 #include <meadow/hcom_protocol.h>
 #include <meadow/hcom_shared_common.h>
 
-#if defined(CONFIG_HCOM_ESP32_COMMS)
+#ifdef CONFIG_HCOM_ESP32_COMMS
     #include "../esp32/hcom_esp32_comms.h"
 #endif
 
@@ -59,7 +59,7 @@
  ****************************************************************************/
 
 /* Configuration ************************************************************/
-#if defined(CONFIG_HCOM_ESP32_COMMS)
+#ifdef CONFIG_HCOM_ESP32_COMMS
 
     // Display via syslog the time spent
     #define HCOM_FILE_DNLD_ESP32_DEBUG_TIMING 0 // Enables the display of time spent
@@ -288,7 +288,7 @@ void hcom_file_dnld_esp32_file_end(uint32_t userData)
     int ret;
     int flashEndResult = 0;
     char hostMsg[HCOM_MED_SHORT_HOST_STRING_BUFF_LENGTH];
-    bool lastFile = userData == 1 ? true : false;
+    bool lastFile = (userData == 1);
 
     // Since we're about to finish the data download, stop and cleanup
     // watchdog as it's no longer needed.
@@ -398,7 +398,9 @@ int hcom_nx_exec_ex_update_ESP32()
 
     DIR *dir = opendir(UPDATE_FIRMWARE_DIR);
     if (!dir)
+    {
         return 0;
+    }
     closedir(dir);
 
     for (i = 0; i < filecount; i++)
@@ -508,18 +510,30 @@ int hcom_nx_exec_ex_update_ESP32()
 
 cleanup:
         if (firmware)
+        {
             fclose(firmware);
+        }
         if (file_buf)
+        {
             free(file_buf);
+        }
         if (firmware_md5)
+        {
             fclose(firmware_md5);
+        }
         if (md5_hash_buf)
+        {
             free(md5_hash_buf);
+        }
         if (result < 0)
+        {
             break;
+        }
     }
     if (result > 0)
+    {
         hcom_esp32_exec_add_flash_end();
+    }
     return (result < 0) ? (result * (i + 1)) : (result * i);
 }
 #endif

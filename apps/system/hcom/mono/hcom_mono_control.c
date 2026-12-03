@@ -58,7 +58,7 @@
 
 #include "../diag/hcom_diag_gpio.h"
 
-#if defined(CONFIG_HCOM_MONO_REMOTE_DEBUGGING)
+#ifdef CONFIG_HCOM_MONO_REMOTE_DEBUGGING
     #include <sys/socket.h>
     #include <sys/un.h>
 #endif
@@ -109,7 +109,7 @@ static bool hcom_mono_ctrl_are_needed_files_here(void);
 static bool hcom_mono_ctrl_should_mono_run(void);
 static bool hcom_mono_ctrl_did_mono_run_last_time(void);
 static bool hcom_mono_ctrl_do_versions_matched(void);
-#if defined(CONFIG_HCOM_MONO_REMOTE_DEBUGGING)
+#ifdef CONFIG_HCOM_MONO_REMOTE_DEBUGGING
 static int hcom_mono_remote_dbg_open_mono_sock(void);
 static int mono_main_proxy(int argcX, char *argvX[]);
 #endif
@@ -132,8 +132,10 @@ static int stricmp(FAR const char *cs, FAR const char *ct)
     register int result;
     for (;;)
     {
-        if ((result = (int) tolower(*cs) - (int) tolower(*ct++)) != 0 || !*cs++)
+        if ((result = tolower(*cs) - tolower(*ct++)) != 0 || !*cs++)
+        {
             break;
+        }
     }
 
     return result;
@@ -144,7 +146,7 @@ int strnicmp(const char *cs, const char *ct, size_t nb)
     int result = 0;
     for (; nb > 0; nb--)
     {
-        if ((result = (int) tolower(*cs) - (int) tolower(*ct++)) != 0 || !*cs++)
+        if ((result = tolower(*cs) - tolower(*ct++)) != 0 || !*cs++)
         {
             break;
         }
@@ -433,9 +435,13 @@ int hcom_mono_ctrl_start_mono_main()
     uint32_t blueLedPinDefn;
 
     if (hcom_via_nx_get_hw_version() == MEADOW_F7_HW_VERSION_NUMB_F7V1)
+    {
         blueLedPinDefn = DEBUG_PIN_V1_BLUE_LED;
+    }
     else
+    {
         blueLedPinDefn = DEBUG_PIN_V2_BLUE_LED;
+    }
 
     // Config blue LED.
     ret = stm32_configgpio(blueLedPinDefn);
@@ -481,7 +487,7 @@ int hcom_mono_ctrl_start_mono_main()
     // up the nuttx "task group" in the documentaion for details.
     mono_pid = task_create(
         MONO_TASK_NAME, MONO_TASK_PRIORITY, MONO_TASK_STACKSIZE,
-#if defined(CONFIG_HCOM_MONO_REMOTE_DEBUGGING)
+#ifdef CONFIG_HCOM_MONO_REMOTE_DEBUGGING
         (main_t) mono_main_proxy,
 #elif defined(CONFIG_SYSTEM_MONO)
         (main_t) meadow_mono_main,
@@ -605,7 +611,9 @@ bool hcom_mono_ctrl_are_needed_files_here()
     }
 
     if (offset == 0)
+    {
         return true;
+    }
 
     // Some file(s) is missing
     char *errReason = zalloc(HCOM_LARGE_HOST_STRING_BUFF_LENGTH);
@@ -738,9 +746,13 @@ void hcom_mono_ctrl_report_mono_enabled_state(uint32_t userData)
     char *monoStartupMsg;
 
     if (hcom_mono_ctrl_is_mono_enabled())
+    {
         monoStartupMsg = "Mono is enabled";
+    }
     else
+    {
         monoStartupMsg = "Mono is disabled";
+    }
 
     hcom_host_send_simple_string_msg(HCOM_HOST_REQUEST_TEXT_INFORMATION, 0, monoStartupMsg, __FILE__, __LINE__);
 }
@@ -757,7 +769,7 @@ int hcom_mono_ctrl_mono_appears_to_be_running()
     int nx_access_fd;
     uint32_t blueLedPinDefn;
 
-#if defined(CONFIG_HCOM_MONO_STDERR_STDOUT)
+#ifdef CONFIG_HCOM_MONO_STDERR_STDOUT
     // For Mono apps to forward Console.WriteLine text etc., we must redirect
     // the Mono task's stdout and stderr to fifos which are read by hcom and
     // routes the text to the host PC/CLI and if configured to syslog.
@@ -780,11 +792,15 @@ int hcom_mono_ctrl_mono_appears_to_be_running()
     }
 
     if (hcom_via_nx_get_hw_version_alt(nx_access_fd) == MEADOW_F7_HW_VERSION_NUMB_F7V1)
+    {
         blueLedPinDefn = DEBUG_PIN_V1_BLUE_LED;
+    }
     else
+    {
         blueLedPinDefn = DEBUG_PIN_V2_BLUE_LED;
+    }
 
-#if defined(CONFIG_RAMLOG_SYSLOG)
+#ifdef CONFIG_RAMLOG_SYSLOG
     // Sets flag so ramlog can restore UART1's proper configuration since
     // mono's internal initialization reconfigured as digital output
     hcom_via_nx_mono_has_started_alt(nx_access_fd);
@@ -812,7 +828,7 @@ int hcom_mono_ctrl_mono_appears_to_be_running()
     return OK;
 }
 
-#if defined(CONFIG_HCOM_MONO_REMOTE_DEBUGGING)
+#ifdef CONFIG_HCOM_MONO_REMOTE_DEBUGGING
 //==================================================================
 // Mono debugging requires a socket connection. To save mono from needing
 // to open the socket we'll do it here.
@@ -834,7 +850,9 @@ int hcom_mono_remote_dbg_open_mono_sock()
     // Connect the socket to the server
     addrlen = strlen(HCOM_MONO_REMOTE_DBG_SOCKET_NAME);
     if (addrlen > UNIX_PATH_MAX - 1)
+    {
         addrlen = UNIX_PATH_MAX - 1;
+    }
 
     myaddr.sun_family = AF_LOCAL;
     strncpy(myaddr.sun_path, HCOM_MONO_REMOTE_DBG_SOCKET_NAME, addrlen);
@@ -846,7 +864,9 @@ int hcom_mono_remote_dbg_open_mono_sock()
     {
         attemptCnt++;
         if (attemptCnt > 5)
+        {
             break;
+        }
 
         ret = connect(vsSockFd, (struct sockaddr *) &myaddr, addrlen);
         if (ret < 0)
@@ -934,7 +954,7 @@ int mono_main_proxy(int argcX, char *argvX[])
     #if HCOM_VS_DEBUGGING_TESTS_INCLUDE_IN_BUILD > 0
     MonoVsRemoteDebugTestSetup(argc, argv);
     #else
-        #if defined(CONFIG_SYSTEM_MONO)
+        #ifdef CONFIG_SYSTEM_MONO
     meadow_mono_main(argc, argv);
         #endif
     #endif

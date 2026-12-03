@@ -64,7 +64,7 @@ static uint8_t *_encodedMsgBuffer;
  * Private Function Prototypes
  ****************************************************************************/
 
-static ssize_t hcom_esp32_xmit_slip_encoder(uint8_t *unencodedMsg, ssize_t unencodedMsgLen, uint8_t *encodedMsg, ssize_t encodedOffset);
+static ssize_t hcom_esp32_xmit_slip_encoder(const uint8_t *unencodedMsg, ssize_t unencodedMsgLen, uint8_t *encodedMsg, ssize_t encodedOffset);
 static int hcom_esp32_xmit_wait_for_response(struct HcomEsp32MqRecvdData_s *mqRecvdData, long milliSecDelay, uint8_t espCommand);
 static int hcom_esp32_xmit_send_complete_msg(uint8_t *completeMsg, ssize_t completeMsgLen, uint8_t espCommand, long millisecDelay, struct HcomEsp32MqRecvdData_s *mqRecvdData);
 
@@ -107,11 +107,13 @@ void hcom_esp32_xmit_shutdown()
 }
 
 //====================================================================
-static uint8_t hcom_esp32_xmit_calculate_checksum(uint8_t *msgBuffer, int length)
+static uint8_t hcom_esp32_xmit_calculate_checksum(const uint8_t *msgBuffer, int length)
 {
     uint8_t check = 0xef;
     for (int i = 0; i < length; i++)
+    {
         check ^= msgBuffer[i];
+    }
 
     return check;
 }
@@ -187,7 +189,9 @@ int hcom_esp32_xmit_build_and_send_msg(uint8_t *msgBody, ssize_t msgBodyLen, uin
         // Timeout is assumed to mean nothing received from ESP32
         // not really an error
         if (ret != -ETIMEDOUT) // ETIMEDOUT = 116
+        {
             syslog(LOG_ERR, "%s@%d-Sending to ESP failed:%d\n", __FILE__, __LINE__, ret);
+        }
 
         return ret;
     }
@@ -355,7 +359,7 @@ int hcom_esp32_xmit_wait_for_response(struct HcomEsp32MqRecvdData_s *mqRecvdData
 
 //====================================================================
 // Returns the new offset
-ssize_t hcom_esp32_xmit_slip_encoder(uint8_t *unencodedMsg, ssize_t unencodedMsgLen, uint8_t *encodedMsg, ssize_t encodedOffset)
+ssize_t hcom_esp32_xmit_slip_encoder(const uint8_t *unencodedMsg, ssize_t unencodedMsgLen, uint8_t *encodedMsg, ssize_t encodedOffset)
 {
     // SLIP - Within the packet, all occurrences of 0xC0 are replaced with '0xDB 0xDC'
     //  and 0xDB replaced with with '0xDB 0xDD'

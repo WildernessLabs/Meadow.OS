@@ -40,7 +40,7 @@
 
 #include <nuttx/config.h>
 
-#if defined(CONFIG_MEADOW_CLOUD)
+#ifdef CONFIG_MEADOW_CLOUD
 
     #include "../hcom_common.h"
     #include <meadow/hcom_protocol.h>
@@ -78,13 +78,17 @@ static int update_file(const char *srcpath, const char *destpath, const char *ro
         {
             ret = update_file(destpath, rollbackpath, NULL);
             if (ret != 0)
+            {
                 return ret;
+            }
         }
         else
         {
             ret = unlink(destpath);
             if (ret != 0)
+            {
                 return ret;
+            }
         }
     }
     ret = rename(srcpath, destpath);
@@ -98,7 +102,9 @@ static int deltree(const char *path)
     struct dirent *entry;
 
     if (!dir)
+    {
         return 0;
+    }
 
     bool error = false;
 
@@ -134,7 +140,9 @@ int app_update(void)
     struct dirent *entry;
 
     if (!update_dir)
+    {
         return 0;
+    }
 
     bool error = false;
     int __attribute__((unused)) ret;
@@ -171,7 +179,9 @@ int app_update(void)
         DIR *rollback_dir = opendir(ROLLBACK_DIR);
 
         if (!rollback_dir)
+        {
             return 0;
+        }
 
         // TODO: Recursive copying
         while (((entry = readdir(rollback_dir)) != NULL) && !error)
@@ -295,7 +305,6 @@ int firmware_update(void)
     #include "mbedtls/pk.h"
     #include "mbedtls/ecdsa.h"
     #include "mbedtls/rsa.h"
-    #include "mbedtls/error.h"
     #include "mbedtls/entropy.h"
     #include "mbedtls/ctr_drbg.h"
     #include "mbedtls/platform_util.h"
