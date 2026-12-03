@@ -1,6 +1,6 @@
 #include <nuttx/config.h>
 
-#if defined(CONFIG_MEADOW_CLOUD)
+#ifdef CONFIG_MEADOW_CLOUD
 
     #include <stdlib.h>
     #include <stdio.h>

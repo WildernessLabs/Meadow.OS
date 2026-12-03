@@ -137,7 +137,7 @@ bool meadow_hw_version_ethernet_supported(void)
     // Note: at the current time (20 Feb 2022) this can only detect if the
     // Core-Compute module is being used, not that it is used within hardware
     // than supports the Ethernet hardware.
-#if defined(CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD)
+#ifdef CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD
     switch (meadow_hw_version_get())
     {
         case MEADOW_F7_HW_VERSION_NUMB_CCMV2:
@@ -155,7 +155,7 @@ bool meadow_hw_version_ethernet_supported(void)
 // Returns true if hardware and software support SD card storage
 bool meadow_hw_version_sdcard_supported(void)
 {
-#if defined(CONFIG_STM32_SDMMC2)
+#ifdef CONFIG_STM32_SDMMC2
     switch (meadow_hw_version_get())
     {
         case MEADOW_F7_HW_VERSION_NUMB_CCMV2:

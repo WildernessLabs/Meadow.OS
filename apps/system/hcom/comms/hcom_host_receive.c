@@ -122,7 +122,7 @@ int hcom_host_recv_setup()
     // HCOM_COMMUNICATIONS_DEVICE_NAME
     deviceName = CONFIG_HCOM_COMMS_DEVICE_NAME;
 
-#if defined CONFIG_MEADOW_PWR_MGMT_SUPPORT
+#ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
     // Register with power management so we can properly shutdown before entering
     // a low-power mode.
     ret = hcom_via_nx_register_pwr_mgmt_callback(hcom_host_recv_low_power_notification);

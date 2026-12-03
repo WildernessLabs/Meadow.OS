@@ -63,7 +63,7 @@
  ****************************************************************************/
 
 // Is Ethernet included in build?
-#if defined(CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD)
+#ifdef CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD
 
     #define MEADOW_ETHNET_DHCP_CONNECTION_RETRY_COUNT (5)
 

@@ -77,7 +77,7 @@
 #include <meadow/meadow_debug_helpers.h>
 
 // Is Ethernet included?
-#if defined(CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD)
+#ifdef CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD
 
     /****************************************************************************
      * Pre-processor Definitions

@@ -69,14 +69,14 @@
 #include <meadow/meadow_debug_helpers.h>
 // #pragma GCC optimize "Og"
 
-#if defined CONFIG_ADC_TESTS
+#ifdef CONFIG_ADC_TESTS
     #pragma message "(--) meadow_adc.c includes CONFIG_ADC_TESTS"
 #endif
 
 /************************************************************************************
  * Pre-processor Definitions
  ************************************************************************************/
-#if defined CONFIG_ADC_TESTS
+#ifdef CONFIG_ADC_TESTS
     // Of these PA4 and PA5 are available for DAC
     #define GPIO_V2_A00_IN4_PA4 (GPIO_ANALOG | GPIO_PORTA | GPIO_PIN4)
     #define GPIO_V2_A01_IN5_PA5 (GPIO_ANALOG | GPIO_PORTA | GPIO_PIN5)
@@ -129,7 +129,7 @@
 // With a 12-bit ADC this is the maximum count that can be read is 4095
 #define MEADOW_ADC_MAX_ADC_COUNT_DOUBLE (4095.0)
 
-#if defined CONFIG_ADC_TESTS
+#ifdef CONFIG_ADC_TESTS
     // This define is only used for specific testing
     #define MEADOW_ADC_TEST_TOGGLE_ADC_INPUT (0)
 #else
@@ -251,7 +251,7 @@ static void meadow_adc_dma_isr(DMA_HANDLE handle, uint8_t status, FAR void *arg)
     // The interrupt values are in the 8 bit 'status' field. The fields can be
     // found in: nuttx/arch/arm/src/stm32f7/chip/stm32f76xx77xx_dma.h
 
-#if defined CONFIG_ADC_TESTS
+#ifdef CONFIG_ADC_TESTS
     if (status == 0)
     {
         syslog(LOG_MTEST, "DMA ISR No Interrupts\n");
@@ -288,7 +288,7 @@ static void meadow_adc_dma_isr(DMA_HANDLE handle, uint8_t status, FAR void *arg)
     // Stream Transfer Complete flag
     if ((status & DMA_STREAM_TCIF_BIT) != 0)
     {
-#if defined CONFIG_ADC_TESTS
+#ifdef CONFIG_ADC_TESTS
         syslog(LOG_MTEST, "DMA ISR reason:Transfer Complete\n");
 #endif
 
@@ -377,7 +377,7 @@ static int meadow_adc_conversion_isr(int irq, FAR void *context, FAR void *arg)
 
     adcStatusReg = getreg32(baseADCAddr + STM32_ADC_SR_OFFSET);
 
-#if defined CONFIG_ADC_TESTS
+#ifdef CONFIG_ADC_TESTS
     if (adcStatusReg == 0)
     {
         syslog(LOG_MTEST, "-- ADC ISR-NO Interrupts --\n");
@@ -433,7 +433,7 @@ static void meadow_adc_buffer_takesem(sem_t *semaphore)
 }
 
 //==========================================================================
-#if defined CONFIG_ADC_TESTS
+#ifdef CONFIG_ADC_TESTS
 // Only for TESTING
 static void adc_test_display_basic_adc_regs(uint32_t baseADCAddr)
 {
@@ -940,7 +940,7 @@ static int meadow_adc_hardware_initialize(void)
 {
     int ret;
 
-#if defined CONFIG_ADC_TESTS
+#ifdef CONFIG_ADC_TESTS
     syslog(LOG_MTEST, "Entered meadow_adc_hardware_initialize()\n");
 #endif
 
@@ -983,7 +983,7 @@ static int meadow_adc_hardware_initialize(void)
         return ret;
     }
 
-#if defined CONFIG_ADC_TESTS
+#ifdef CONFIG_ADC_TESTS
     // syslog(LOG_MTEST, "Post hardware configuration register values:\n");
     // adc_test_display_basic_adc_regs(STM32_ADC1_BASE);
     // adc_test_display_basic_dma_regs();
@@ -1088,7 +1088,7 @@ int meadow_adc_configure(uint8_t *gpioList, uint32_t gpioCount, double *resultBu
     uint32_t gpioListOff;
     uint32_t mapOff = 0;
 
-#if defined CONFIG_ADC_TESTS
+#ifdef CONFIG_ADC_TESTS
     syslog(LOG_MTEST, "Entry meadow_adc_configure() gpioCount:%lu, resultBuffer:%p\n", gpioCount, resultBuffer);
 
     // Show register values
@@ -1190,7 +1190,7 @@ int meadow_adc_configure(uint8_t *gpioList, uint32_t gpioCount, double *resultBu
 
     _isMeadowAdcInitialized = true;
 
-#if defined CONFIG_ADC_TESTS
+#ifdef CONFIG_ADC_TESTS
     syslog(LOG_MTEST, "Exit meadow_adc_configure()\n");
     adc_test_display_basic_adc_regs(STM32_ADC1_BASE);
     adc_test_display_basic_dma_regs();

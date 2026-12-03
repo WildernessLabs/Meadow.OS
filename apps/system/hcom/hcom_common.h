@@ -91,7 +91,7 @@
 
 //---------------------------------------------------------------------
 // Select the approprate UART for meadow NSH
-#if defined(CONFIG_SYSTEM_NSH)
+#ifdef CONFIG_SYSTEM_NSH
     // #define HCOM_DIAG_NSH_SERIAL_DEVICE "/dev/ttyS0"  // This is UART1
     // #define HCOM_DIAG_NSH_SERIAL_DEVICE "/dev/ttyS1"  // This is UART4
     // Note: /dev/ttyS2 is UART5 used to download to ESP32
@@ -260,7 +260,7 @@ extern "C"
     void hcom_mono_ctrl_report_mono_enabled_state(uint32_t userData);
 
     // mono stdout & stderr to host
-    #if defined(CONFIG_HCOM_MONO_STDERR_STDOUT)
+    #ifdef CONFIG_HCOM_MONO_STDERR_STDOUT
     void hcom_mono_stdxxx_read_shutdown(void);
     int hcom_mono_stdxxx_read_setup(void);
     int hcom_mono_stdxxx_redirect(void);
@@ -271,7 +271,7 @@ extern "C"
     void hcom_mono_remote_dbg_shutdown(void);
     bool hcom_mono_remote_dbg_is_active(void);
 
-    #if defined(CONFIG_HCOM_MONO_REMOTE_DEBUGGING)
+    #ifdef CONFIG_HCOM_MONO_REMOTE_DEBUGGING
     void hcom_mono_remote_dbg_recv_host_sending_to_mono(const HcomProtoHdrMsg_t *hdrMsg, size_t packetSize, uint32_t userData);
     void hcom_mono_remote_dbg_enable(uint32_t userData);
     #endif
@@ -356,7 +356,7 @@ extern "C"
 
     //-------------------------------------------------------
     // Ramlog to host
-    #if defined(CONFIG_RAMLOG_SYSLOG)
+    #ifdef CONFIG_RAMLOG_SYSLOG
     int hcom_diag_trace_to_cli_setup(void);
     void hcom_diag_trace_to_cli_shutdown(void);
     #endif
@@ -424,7 +424,7 @@ extern "C"
 #endif // __ASSEMBLY__
 
 #undef EXTERN
-#if defined(__cplusplus)
+#ifdef __cplusplus
 }
 #endif
 

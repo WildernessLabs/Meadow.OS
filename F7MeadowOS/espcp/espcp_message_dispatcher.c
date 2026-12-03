@@ -488,7 +488,7 @@ int espcp_send_packet(espcp_configuration_t *configuration, espcp_message_t *mes
     uint8_t *tx_buffer = configuration->spi_tx_buffer;
     espcp_config_unlock();
 
-#if defined(USE_MEADOW_DEBUG_HELPERS)
+#ifdef USE_MEADOW_DEBUG_HELPERS
     espcp_dump_message(message);
 #endif
     uint32_t encoded_header_size = 0;
@@ -647,7 +647,7 @@ void espcp_send_message(espcp_configuration_t *configuration, espcp_message_t *m
     }
     else
     {
-#if defined(USE_MEADOW_DEBUG_HELPERS)
+#ifdef USE_MEADOW_DEBUG_HELPERS
         espcp_dump_message(message);
 #endif
         espcp_config_lock();
@@ -783,7 +783,7 @@ static void espcp_process_response(espcp_configuration_t *configuration, espcp_m
 
     if (message != NULL)
     {
-#if defined(USE_MEADOW_DEBUG_HELPERS)
+#ifdef USE_MEADOW_DEBUG_HELPERS
         espcp_dump_message(message);
 #endif
 
@@ -1156,7 +1156,7 @@ void espcp_get_message(espcp_configuration_t *configuration, espcp_message_t *me
         }
     }
 
-#if defined(USE_MEADOW_DEBUG_HELPERS)
+#ifdef USE_MEADOW_DEBUG_HELPERS
     espcp_dump_message(message);
 #endif
 

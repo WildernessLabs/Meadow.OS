@@ -767,7 +767,7 @@ void espcp_pass_to_managed_event_handler(espcp_message_t *message)
         eventData.function = message->function;
         eventData.status_code = message->status_code;
 
-#if defined(USE_MEADOW_DEBUG_HELPERS)
+#ifdef USE_MEADOW_DEBUG_HELPERS
         espcp_dump_message(message);
 #endif
 

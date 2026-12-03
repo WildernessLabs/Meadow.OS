@@ -91,7 +91,7 @@
     }                                                                                                                                                                                                                                                                                                      \
     while (0);
 
-#if defined(MEADOW_DEBUG_HELPERS)
+#ifdef MEADOW_DEBUG_HELPERS
     //
     //  Output information messages when debugging.
     //

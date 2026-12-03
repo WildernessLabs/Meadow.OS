@@ -67,7 +67,7 @@
 
 #include "hcom_nx/hcom_nx_common.h"
 
-#if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+#ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
 
     // #pragma message "(--) pwrmgmt_config_wakeup_alarm.c"
 

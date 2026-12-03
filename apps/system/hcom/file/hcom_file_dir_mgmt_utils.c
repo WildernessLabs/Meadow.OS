@@ -73,7 +73,7 @@
 #include <nuttx/fs/fs.h>
 #include <syslog.h>
 
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
     #pragma message "(--) dir_mgmt_utils.c"
 #endif
 
@@ -133,7 +133,7 @@ static uint32_t find_pathname_element_count(const char *pathName, size_t strLen)
     return elementCount;
 }
 
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
 //============================================================================
 // This function will check the received path/file name and categorize it and
 char *hcom_file_dir_mgmt_find_category(enum hcom_file_msg_cat_e cat)
@@ -219,14 +219,14 @@ static enum hcom_file_msg_cat_e hcom_dir_mgmt_categorize_pathname(const char *pa
         }
 
         *pathNameElements = find_pathname_element_count(pathName, strLen);
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
 
         syslog(2, "%s@%d-Directory-pathname for Meadow found, path name:'%s'\n", __FILE__, __LINE__, pathName);
 #endif
         return pathnameMeadow;
     }
 
-#if defined(CONFIG_STM32_SDMMC2)
+#ifdef CONFIG_STM32_SDMMC2
     else if (memcmp(MEADOW_FILE_SUBDIR_PREPEND_SDCARD_STR, pathName, MEADOW_FILE_SUBDIR_PREPEND_SDCARD_LEN) == 0)
     {
         meadow_configuration_t *config = meadow_os_deep_copy_config();
@@ -256,14 +256,14 @@ static enum hcom_file_msg_cat_e hcom_dir_mgmt_categorize_pathname(const char *pa
             }
 
             *pathNameElements = find_pathname_element_count(pathName, strLen);
-    #if defined(CONFIG_DIR_MGMT_TESTS)
+    #ifdef CONFIG_DIR_MGMT_TESTS
             syslog(2, "-->%s@%d-Directory-pathname for SDCard found at path name:'%s'\n", __FILE__, __LINE__, pathName);
     #endif
             return pathnameSdcard;
         }
         else
         {
-    #if defined(CONFIG_DIR_MGMT_TESTS)
+    #ifdef CONFIG_DIR_MGMT_TESTS
             syslog(LOG_MTEST, "SDCard not configured for use\n");
     #endif
             return pathnameSdcardNoConfig;
@@ -278,7 +278,7 @@ static enum hcom_file_msg_cat_e hcom_dir_mgmt_categorize_pathname(const char *pa
     else if (strLen == 1 && pathName[0] == '/')
     {
         // At this time this is considered an error.
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
         syslog(2, "-->%s@%d-Directory-invalid path name:'%s'\n", __FILE__, __LINE__, pathName);
 #endif
         return pathnameSingleSlash; // Starts with '/' or '/dev'
@@ -299,7 +299,7 @@ static enum hcom_file_msg_cat_e hcom_dir_mgmt_categorize_pathname(const char *pa
     {
         // Not /meadow0/ or /sdcard/ but starts with '/' and ends with '/'
         // At this time this is considered an error.
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
         syslog(2, "-->%s@%d-Directory-invalid path name:'%s'\n", __FILE__, __LINE__, pathName);
 #endif
         return pathnameSlashSlash; // Starts with '/anytext/'
@@ -318,7 +318,7 @@ static enum hcom_file_msg_cat_e hcom_dir_mgmt_categorize_pathname(const char *pa
     }
     else
     {
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
         syslog(2, "-->%s@%d-Directory-invalid path name:'%s'\n", __FILE__, __LINE__, pathName);
 #endif
         return pathnameInvalid;
@@ -326,7 +326,7 @@ static enum hcom_file_msg_cat_e hcom_dir_mgmt_categorize_pathname(const char *pa
 
     // Lots of other reasons, upper/lower case, spelling.... Wish I knew them
     // all above mostly looking for the positive reasons to allow processing.
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
     syslog(1, "-->%s@%d-Directory-invalid path name:'%s'\n", __FILE__, __LINE__, pathName);
 #endif
     // Lots of reasons, upper/lower case, spelling.... Wish I knew them all
@@ -546,7 +546,7 @@ int hcom_host_process_init_hcom_dnld_share(hcom_dnld_shared_t *dnldShared, const
     // Ensure any unremoved information is gone
     hcom_dir_mgmt_free_file_info(dnldShared);
 
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
     syslog(LOG_MTEST, "===> %s@%d-Populating dnldShared information\n", __FILE__, __LINE__);
 #endif
 
@@ -582,7 +582,7 @@ int hcom_host_process_init_hcom_dnld_share(hcom_dnld_shared_t *dnldShared, const
 
     pathName[pathNameLength] = '\0'; // Make into C string
 
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
     if (isFileMsgType)
         syslog(2, "===> %s@%d-Populating dnldShared, FileType? Yes, FileName:%s\n", __FILE__, __LINE__, pathName);
     else
@@ -727,7 +727,7 @@ int hcom_dir_mgmt_check_and_add_subdir(hcom_dnld_shared_t *dnldShared)
             return -ENOTDIR;
         }
 
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
         syslog(LOG_MTEST, "===> %s@%d- Searching FS found '%s' which is:\n", __FILE__, __LINE__, fullFileNamePath);
 
         if (S_ISREG(statBuf.st_mode))

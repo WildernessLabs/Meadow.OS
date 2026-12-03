@@ -53,7 +53,7 @@
 #include <chip.h>
 #include <stm32_ethernet.h>
 
-#if defined(CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD)
+#ifdef CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD
     #include <meadow/meadow_ethnet_common.h>
     #include "meadow_ethnet_local.h"
 

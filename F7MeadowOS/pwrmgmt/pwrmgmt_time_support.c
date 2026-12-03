@@ -63,7 +63,7 @@
 // #define USE_MEADOW_DEBUG_HELPERS
 #include <meadow/meadow_debug_helpers.h>
 
-#if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+#ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
 
     /************************************************************************************
      * Pre-processor Definitions
@@ -282,7 +282,7 @@ int pwrmgmt_mono_cmd_time_read_clock(struct hcom_nx_cmd_data *cmdData)
     int ret;
     struct tm tmNow;
 
-    #if defined(USE_MEADOW_DEBUG_HELPERS)
+    #ifdef USE_MEADOW_DEBUG_HELPERS
     // There are 2 ways to get time either clock_gettime or up_rtc_getdatetimer
     // Both were tested here.
     // Get broken-out time from Nuttx. If RTC is enabled this will come from

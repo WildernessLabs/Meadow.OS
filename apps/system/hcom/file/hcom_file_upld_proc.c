@@ -48,7 +48,7 @@
 #include <limits.h>
 #include <sys/stat.h>
 
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
     #pragma message "(--) hcom_file_upld_proc.c"
 #endif
 

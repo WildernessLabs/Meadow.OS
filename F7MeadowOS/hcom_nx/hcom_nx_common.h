@@ -73,7 +73,7 @@
 
 // #include "../../bootloader/Core/Inc/ota_data.h"
 
-#if defined(CONFIG_ARCH_CHIP_STM32F7)
+#ifdef CONFIG_ARCH_CHIP_STM32F7
     #include "hardware/stm32f76xx77xx_memorymap.h"
     #include "hardware/stm32_rtcc.h" // battery backed registers and ram
 #else
@@ -162,7 +162,7 @@ extern "C"
     int hcom_nx_exec_trace_do_send_to_host(struct hcom_nx_cmd_data *cmdData);
     int hcom_nx_exec_trace_do_not_send_to_uart(struct hcom_nx_cmd_data *cmdData);
     int hcom_nx_exec_trace_forward_to_uart(struct hcom_nx_cmd_data *cmdData);
-    #if defined(CONFIG_RAMLOG_SYSLOG)
+    #ifdef CONFIG_RAMLOG_SYSLOG
     int hcom_nx_trace_msg_proc_setup(void);
     int hcom_nx_trace_msg_mono_started(void);
     void hcom_nx_trace_insure_correct_config(bool uartTracing, bool cliTracing, bool uartProfiling);
@@ -188,7 +188,7 @@ static inline bool hcom_nx_trace_msg_is_shutting_down(void)
     int hcom_nx_create_littlefs_mount_format_file_dev(uint32_t partitionId, const char *mountPoint);
     #endif
 
-    #if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+    #ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
         // This functions allow mono to access power management
 
         // Distinct informational return from pwrmgmt_enter_stm32f7_stop_mode() when
@@ -268,7 +268,7 @@ static inline bool hcom_nx_trace_msg_is_shutting_down(void)
 #endif // __ASSEMBLY__
 
 #undef EXTERN
-#if defined(__cplusplus)
+#ifdef __cplusplus
 }
 #endif
 

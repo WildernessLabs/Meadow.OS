@@ -121,7 +121,7 @@ int hcom_esp32_util_init_comms_enter_boot_mode()
     hcom_esp32_recv_expect_command_type(Esp32CommandUndefined);
 
     // Reset the ESP32 and enter programming mode.
-#if defined(CONFIG_MEADOW_ESPCP_MANAGER)
+#ifdef CONFIG_MEADOW_ESPCP_MANAGER
     meadow_os_espcp_enter_programming_mode();
 #endif
     _connectionActive = false;
@@ -231,7 +231,7 @@ void hcom_esp32_util_restart_esp32(uint32_t userData)
     // startup reset, so the "reset at startup" setting does not apply. Only
     // tell the host it happened if it did.
     bool restarted = false;
-#if defined(CONFIG_MEADOW_ESPCP_MANAGER)
+#ifdef CONFIG_MEADOW_ESPCP_MANAGER
     restarted = (meadow_os_espcp_reset(false) != 0);
 #endif
 
@@ -312,7 +312,7 @@ void hcom_esp32_util_read_esp32_mac(uint32_t userData)
     hcom_host_send_simple_string_msg(HCOM_HOST_REQUEST_TEXT_INFORMATION, 0, macAddr, __FILE__, __LINE__);
 
     // Restart the ESP32 via GPIO lines (on demand, not the startup reset)
-#if defined(CONFIG_MEADOW_ESPCP_MANAGER)
+#ifdef CONFIG_MEADOW_ESPCP_MANAGER
     meadow_os_espcp_reset(false);
 #endif
     hcom_esp32_stop_and_prep_for_restart();

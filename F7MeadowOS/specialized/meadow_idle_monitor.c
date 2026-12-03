@@ -108,7 +108,7 @@ static void *meadow_idle_mon_test_thread_proc(int argc, char *argv[]);
  * Private Data
  ****************************************************************************/
 
-#if defined(CONFIG_ARCH_IDLE_CUSTOM)
+#ifdef CONFIG_ARCH_IDLE_CUSTOM
 // All times are in SysTick counts (HCLK/8 = 27 MHz on Meadow).
 static uint64_t _sleepStart;     // Set by meadow_idle_mon_before_sleep()
 static clock_t _sleepStartTick;  // The system tick _sleepStart falls in
@@ -121,7 +121,7 @@ static int _idlePercent;         // Result for the last complete second
  * Private Functions
  ****************************************************************************/
 
-#if defined(CONFIG_ARCH_IDLE_CUSTOM)
+#ifdef CONFIG_ARCH_IDLE_CUSTOM
 //================================================================
 // SysTick counts in one system tick
 static uint32_t meadow_idle_mon_counts_per_tick(void)
@@ -188,7 +188,7 @@ int meadow_idle_monitor_setup(void)
 {
     MEADOW_TRACE_INFORMATION("Entered meadow_idle_monitor_setup at startup\n");
 
-#if defined(CONFIG_ARCH_IDLE_CUSTOM)
+#ifdef CONFIG_ARCH_IDLE_CUSTOM
     irqstate_t flags = enter_critical_section();
     _sleepStart = 0;
     _sleepStartTick = 0;
@@ -216,7 +216,7 @@ int meadow_idle_monitor_get_value(void)
 {
     int idlePercent = 0;
 
-#if defined(CONFIG_ARCH_IDLE_CUSTOM)
+#ifdef CONFIG_ARCH_IDLE_CUSTOM
     irqstate_t flags = enter_critical_section();
     meadow_idle_mon_end_second_if_due(clock_systime_ticks());
     idlePercent = _idlePercent;
@@ -226,7 +226,7 @@ int meadow_idle_monitor_get_value(void)
     return idlePercent;
 }
 
-#if defined(CONFIG_ARCH_IDLE_CUSTOM)
+#ifdef CONFIG_ARCH_IDLE_CUSTOM
 //================================================================
 // Called by up_idle() in stm32_idle.c just before its wfi. Only called by
 // the idle thread.

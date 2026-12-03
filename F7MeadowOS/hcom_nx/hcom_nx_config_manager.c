@@ -2015,7 +2015,7 @@ static meadow_configuration_t *hcom_nx_config_process_meadow_config_file(void)
             }
         }
     }
-#if defined(USE_MEADOW_DEBUG_HELPERS)
+#ifdef USE_MEADOW_DEBUG_HELPERS
     //
     //  The diagnostics read the configuration so they run with the lock held.
     //
@@ -3354,7 +3354,7 @@ void hcom_nx_config_init(void)
  *
  *******************************************************************************************************************************************************/
 
-#if defined(CONFIG_KERNEL_TESTS_SYSCALL)
+#ifdef CONFIG_KERNEL_TESTS_SYSCALL
 
 /****************************************************************************
  * Name: process_unit_tests_configuration_file

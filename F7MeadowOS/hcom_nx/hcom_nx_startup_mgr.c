@@ -53,7 +53,7 @@
 #include <meadow/hcom_traverse_ku.h>
 #include <meadow/stm32f777zit6-meadow.h>
 
-#if defined(CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD)
+#ifdef CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD
     #include <meadow/meadow_hw_version.h>
     #include "stm32_ethernet.h"
 #endif
@@ -167,7 +167,7 @@ int hcom_nx_setup_mgr(FAR struct mtd_dev_s *mtd)
     usleep(5 * 1000);
 #endif
 
-#if defined(CONFIG_RAMLOG_SYSLOG)
+#ifdef CONFIG_RAMLOG_SYSLOG
     #if HCOM_DIAG_INCLUDE_NX_STARTUP_SYSLOG > 0
     syslog(LOG_MDIAG, "Kernel startup manager 6\n");
     usleep(5 * 1000);
@@ -223,7 +223,7 @@ int hcom_nx_setup_mgr(FAR struct mtd_dev_s *mtd)
     //  performed before the configuration file is read incase the config
     //  file contains errors that need to be reported to core.
     //
-#if defined(CONFIG_MEADOW_ESPCP_MANAGER)
+#ifdef CONFIG_MEADOW_ESPCP_MANAGER
     espcp_early_init();
 #endif
 
@@ -255,7 +255,7 @@ int hcom_nx_setup_mgr(FAR struct mtd_dev_s *mtd)
     usleep(5 * 1000);
 #endif
 
-#if defined(CONFIG_MEADOW_ESPCP_MANAGER)
+#ifdef CONFIG_MEADOW_ESPCP_MANAGER
     bool reset_esp32 = config->reset_esp32_at_startup;
 #endif
 
@@ -272,7 +272,7 @@ int hcom_nx_setup_mgr(FAR struct mtd_dev_s *mtd)
     // in vsyslog() applies regardless of which syslog channel is compiled in.
     hcom_nx_utils_apply_config_trace_level(config->trace_level);
 
-#if defined(CONFIG_RAMLOG_SYSLOG)
+#ifdef CONFIG_RAMLOG_SYSLOG
     // Start trace messaging if so configured
     hcom_nx_trace_insure_correct_config((config->use_uart1_for_trace ? true : false), false, (config->use_uart1_for_profiling ? true : false));
 #endif
@@ -360,7 +360,7 @@ int hcom_nx_setup_mgr(FAR struct mtd_dev_s *mtd)
     usleep(5 * 1000);
 #endif
 
-#if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+#ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
     // Initialize the power management code
     ret = meadow_power_mgmt_initialize();
     if (ret != OK)
@@ -374,7 +374,7 @@ int hcom_nx_setup_mgr(FAR struct mtd_dev_s *mtd)
     usleep(5 * 1000);
 #endif
 
-#if defined(CONFIG_STM32_SDMMC2)
+#ifdef CONFIG_STM32_SDMMC2
     if (meadow_hw_version_sdcard_supported())
     {
         hcom_nx_config_lock();
@@ -468,7 +468,7 @@ int hcom_nx_setup_mgr(FAR struct mtd_dev_s *mtd)
     usleep(5 * 1000);
 #endif
 
-#if defined(CONFIG_MEADOW_CELL_INCLUDE_IN_BUILD)
+#ifdef CONFIG_MEADOW_CELL_INCLUDE_IN_BUILD
     hcom_nx_config_lock();
     config = hcom_nx_config_get_pointer();
     if (config->default_interface->interface_type == MEADOW_IFT_CELL)
@@ -498,7 +498,7 @@ int hcom_nx_setup_mgr(FAR struct mtd_dev_s *mtd)
     #endif
 #endif
 
-#if defined(CONFIG_ARCH_IDLE_CUSTOM)
+#ifdef CONFIG_ARCH_IDLE_CUSTOM
     ret = meadow_idle_monitor_setup();
     if (ret < 0)
     {
@@ -513,7 +513,7 @@ int hcom_nx_setup_mgr(FAR struct mtd_dev_s *mtd)
     usleep(5 * 1000);
 #endif
 
-#if defined(CONFIG_MEADOW_ESPCP_MANAGER)
+#ifdef CONFIG_MEADOW_ESPCP_MANAGER
     if (reset_esp32)
     {
         ret = espcp_late_init();

@@ -78,7 +78,7 @@ struct hcom_file_lists_stack_frame_s
  * Private Data
  ****************************************************************************/
 
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
     #pragma message "(--) hcom_file_lists.c"
 #endif
 

@@ -109,7 +109,7 @@ int hcom_nx_route_in_bound_cli_command(struct hcom_nx_cmd_data *cmdData)
             ret = hcom_nx_exec_profiler_forward_to_uart(cmdData);
             return ret;
 
-#if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+#ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
         case HCOM_MDOW_REQUEST_RTC_READ_TIME_CMD:
             ret = pwrmgmt_mono_cmd_time_read_clock(cmdData);
             return ret;

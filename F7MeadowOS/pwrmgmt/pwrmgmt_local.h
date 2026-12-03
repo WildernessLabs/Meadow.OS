@@ -44,7 +44,7 @@
 #include <meadow/hcom_shared_common.h>
 #include <meadow/meadow_thread_config.h>
 
-#if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+#ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
 
     // This test provides a means to know, and display on syslog, when the clock
     // feeding the RTC (HSE or LSI) has changed. Currently disabled: enabling it
@@ -107,7 +107,7 @@ void pwrmgmt_disable_rtc_alarm_wakeup(void);
 int meadow_pwr_mgmt_use_hse_for_rtc(void);
 int meadow_pwr_mgmt_use_lsi_for_rtc(void);
 
-    #if defined(CONFIG_MEADOW_ESPCP_MANAGER)
+    #ifdef CONFIG_MEADOW_ESPCP_MANAGER
 // Developer test support (test 60): hold the ESP32 in reset in Stop mode?
 void pwrmgmt_set_esp32_reset_in_stop(bool holdInReset);
     #endif

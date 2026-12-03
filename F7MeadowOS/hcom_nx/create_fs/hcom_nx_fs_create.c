@@ -48,7 +48,7 @@
 #include <meadow/meadow_hw_version.h>
 #include <meadow/meadow_partition_share.h>
 
-#if !defined CONFIG_FS_LITTLEFS
+#ifndef CONFIG_FS_LITTLEFS
     #warning "LittleFS is not configured. No file system can exist"
 #endif
 
@@ -138,7 +138,7 @@ int hcom_nx_create_fs_initialize(FAR struct mtd_dev_s *mtd)
     }
 #endif
 
-#if !defined(CONFIG_HCOM_MTD_STRESS_TEST)
+#ifndef CONFIG_HCOM_MTD_STRESS_TEST
     ret = hcom_fs_create_partitions_initialize_and_mount_fs(mtd);
     if (ret < 0)
     {
@@ -173,7 +173,7 @@ int hcom_fs_create_partitions_initialize_and_mount_fs(FAR struct mtd_dev_s *mtd)
     // syslog(LOG_DEBUG, "Partitioning complete. Init file system\n");
 
     // Initialize the file system
-#if defined CONFIG_FS_LITTLEFS
+#ifdef CONFIG_FS_LITTLEFS
 
     // File System only takes one partition. This call will create the Meadow
     // file system on partition MEADOW_FLASH_PART_OFFSET_FILE_SYS as '/meadow0'.
@@ -188,7 +188,7 @@ int hcom_fs_create_partitions_initialize_and_mount_fs(FAR struct mtd_dev_s *mtd)
     //------------------------------------------------------------------------
     // syslog(LOG_DEBUG, "F/S Part Init complete, mount & format if needed\n");
 
-#if defined(CONFIG_FS_LITTLEFS)
+#ifdef CONFIG_FS_LITTLEFS
     // Mount the file system from partition 6 to /meadow0
     ret = hcom_nx_create_littlefs_mount_format_file_dev(MEADOW_FLASH_PART_OFFSET_FILE_SYS, MONO_MEADOW_FILE_SYSTEM_MOUNTED_NAME);
     if (ret < 0)

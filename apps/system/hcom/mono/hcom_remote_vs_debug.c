@@ -81,7 +81,7 @@
 /****************************************************************************
  * Private Data
  ****************************************************************************/
-#if defined(CONFIG_HCOM_MONO_REMOTE_DEBUGGING)
+#ifdef CONFIG_HCOM_MONO_REMOTE_DEBUGGING
 
 static volatile bool _shutting_down;
 static int _transmit_sd;
@@ -114,7 +114,7 @@ static void hcom_mono_remote_dbg_read_mono_send_to_host_loop(struct remote_dbg_s
  * Public Functions
  ****************************************************************************/
 
-#if defined(CONFIG_HCOM_MONO_REMOTE_DEBUGGING)
+#ifdef CONFIG_HCOM_MONO_REMOTE_DEBUGGING
 int hcom_mono_remote_dbg_setup()
 {
     _shutting_down = false;

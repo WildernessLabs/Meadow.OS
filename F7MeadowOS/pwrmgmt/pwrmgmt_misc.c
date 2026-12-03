@@ -56,7 +56,7 @@
 #include "../hcom_nx/hcom_nx_common.h"
 #include "pwrmgmt_local.h"
 
-#if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+#ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
 
     // Diagnostic only
     // #define USE_MEADOW_DEBUG_HELPERS

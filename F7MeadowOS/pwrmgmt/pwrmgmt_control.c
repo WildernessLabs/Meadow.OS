@@ -75,9 +75,9 @@
 
 #include "stm32_alarm.h"
 
-#if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+#ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
 
-    #if !defined(CONFIG_ARCH_IDLE_CUSTOM)
+    #ifndef CONFIG_ARCH_IDLE_CUSTOM
         #error "CONFIG_MEADOW_PWR_MGMT_SUPPORT requires CONFIG_ARCH_IDLE_CUSTOM"
     #endif
 
@@ -117,7 +117,7 @@ static volatile bool _lowPwrRequestPending = false;
 static uint32_t _lowPwrRequestedWakeupPeriod;
 static int _lowPwrRequestResult;
 
-    #if defined(CONFIG_MEADOW_ESPCP_MANAGER)
+    #ifdef CONFIG_MEADOW_ESPCP_MANAGER
 // Hold the ESP32 in reset while in Stop mode (Issue #680). Only developer
 // test 60 clears this, to measure Stop current with the ESP32 left running.
 static bool _holdEsp32InResetInStop = true;
@@ -333,7 +333,7 @@ int meadow_power_mgmt_initialize(void)
     return ret;
 }
 
-    #if defined(CONFIG_MEADOW_ESPCP_MANAGER)
+    #ifdef CONFIG_MEADOW_ESPCP_MANAGER
 //=======================================================================
 // Developer test support: choose whether the ESP32 is held in reset during
 // the next Stop mode. Normally true; test 60 sets it false for one sleep.
@@ -398,7 +398,7 @@ int pwrmgmt_enter_stm32f7_stop_mode(uint32_t wakeupPeriod)
         return -EBUSY;
     }
 
-    #if defined(CONFIG_MEADOW_ESPCP_MANAGER)
+    #ifdef CONFIG_MEADOW_ESPCP_MANAGER
     // Hold the ESP32 in reset (EN low) while in Stop mode. Left running it
     // draws about 18 mA, more than half of Meadow's Stop current (Issue #680).
     // The F7 keeps driving the pin low in Stop mode. Skipped when a debugger is
@@ -427,7 +427,7 @@ int pwrmgmt_enter_stm32f7_stop_mode(uint32_t wakeupPeriod)
     nxsem_wait_uninterruptible(&_lowPwrRequestComplete);
     ret = _lowPwrRequestResult;
 
-    #if defined(CONFIG_MEADOW_ESPCP_MANAGER)
+    #ifdef CONFIG_MEADOW_ESPCP_MANAGER
     // Release the ESP32 from reset. It reboots, and espcp_reset() marks the
     // reset as expected so it isn't reported as an ESP32 fault.
     if (esp32HeldInReset)

@@ -68,7 +68,7 @@
 #include <meadow/meadow_apps_core_share.h>
 #include "hcom_nx/hcom_nx_common.h"
 
-#if defined(CONFIG_MEADOW_INTERRUPT_TESTS)
+#ifdef CONFIG_MEADOW_INTERRUPT_TESTS
     #pragma message "(--) meadow_interrupt.c"
 #endif
 

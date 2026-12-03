@@ -538,7 +538,7 @@ static const cyaml_schema_value_t cell_settings_schema = {CYAML_VALUE_MAPPING(CY
  *
  *******************************************************************************************************************************************************/
 
-#if defined(CONFIG_KERNEL_TESTS_SYSCALL)
+#ifdef CONFIG_KERNEL_TESTS_SYSCALL
 
 /**
  *  Test parameters from the YAML file.

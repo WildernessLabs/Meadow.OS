@@ -90,12 +90,12 @@
 
 #include <meadow/meadow_iwdg.h>
 
-#if defined(CONFIG_POWER_MANAGEMENT_TESTS)
+#ifdef CONFIG_POWER_MANAGEMENT_TESTS
     #pragma message "(--) pwrmgmt_enter_stop_mode.c"
 #endif
 
 // This controls the entire modules code built
-#if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+#ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
 
     // Diagnostic only
     // #define USE_MEADOW_DEBUG_HELPERS

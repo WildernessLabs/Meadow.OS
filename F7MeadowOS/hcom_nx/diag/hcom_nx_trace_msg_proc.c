@@ -65,7 +65,7 @@
 
 // #pragma GCC optimize("O0")    // Prevent compiler from changing the code
 
-#if defined(CONFIG_RAMLOG_SYSLOG)
+#ifdef CONFIG_RAMLOG_SYSLOG
     /****************************************************************************
      * Pre-processor Definitions
      ****************************************************************************/
@@ -88,7 +88,7 @@
 #endif
 
 // This covers most of this file
-#if defined(CONFIG_RAMLOG_SYSLOG)
+#ifdef CONFIG_RAMLOG_SYSLOG
 
 static bool _haltingMsgProcessing;
 // This buffer receives complete syslog lines from fgets().
@@ -743,7 +743,7 @@ static void hcom_nx_trace_msg_wait_sem(sem_t *semaphore)
 int hcom_nx_exec_trace_do_send_to_host(struct hcom_nx_cmd_data *cmdData)
 {
     char *sendMsgToHost;
-#if defined(CONFIG_RAMLOG_SYSLOG)
+#ifdef CONFIG_RAMLOG_SYSLOG
     int ret;
 #endif
 
@@ -752,7 +752,7 @@ int hcom_nx_exec_trace_do_send_to_host(struct hcom_nx_cmd_data *cmdData)
 
     // If ramlog configured, need to init ramlog now. This insures
     // that Meadow.CLI is listening
-#if defined(CONFIG_RAMLOG_SYSLOG)
+#ifdef CONFIG_RAMLOG_SYSLOG
     if (_trace_log_to_host)
     {
         sendMsgToHost = "No change. Trace logs already sent to CLI";
@@ -794,7 +794,7 @@ int hcom_nx_exec_trace_do_not_send_to_host(struct hcom_nx_cmd_data *cmdData)
     // Clear the appropriate battery backed register bit
     modifyreg32(HCOM_NX_MEADOW_BATTERY_BACKED_REGISTER, HCOM_BBREG_ROUTE_TRACE_MSG_TO_HOST_BIT, 0);
 
-#if defined(CONFIG_RAMLOG_SYSLOG)
+#ifdef CONFIG_RAMLOG_SYSLOG
     if (_trace_log_to_host)
     {
         // Disable ramlogs to host
@@ -830,7 +830,7 @@ int hcom_nx_exec_trace_do_not_send_to_host(struct hcom_nx_cmd_data *cmdData)
 int hcom_nx_exec_trace_forward_to_uart(struct hcom_nx_cmd_data *cmdData)
 {
     char *sendMsgToHost;
-#if defined(CONFIG_RAMLOG_SYSLOG)
+#ifdef CONFIG_RAMLOG_SYSLOG
     int ret;
 #endif
 
@@ -839,7 +839,7 @@ int hcom_nx_exec_trace_forward_to_uart(struct hcom_nx_cmd_data *cmdData)
 
     // If ramlog configured, need to init ramlog now. This insures
     // that Meadow.CLI is listening
-#if defined(CONFIG_RAMLOG_SYSLOG)
+#ifdef CONFIG_RAMLOG_SYSLOG
     if (_trace_log_to_uart)
     {
         sendMsgToHost = "No change. Trace logs already sent to UART";
@@ -882,7 +882,7 @@ int hcom_nx_exec_trace_do_not_send_to_uart(struct hcom_nx_cmd_data *cmdData)
     // Clear the appropriate battery backed register bit
     modifyreg32(HCOM_NX_MEADOW_BATTERY_BACKED_REGISTER, HCOM_BBREG_ROUTE_TRACE_MSG_TO_UART_BIT, 0);
 
-#if defined(CONFIG_RAMLOG_SYSLOG)
+#ifdef CONFIG_RAMLOG_SYSLOG
     if (_trace_log_to_uart)
     {
         _trace_log_to_uart = false;
@@ -923,7 +923,7 @@ int hcom_nx_exec_profiler_forward_to_uart(struct hcom_nx_cmd_data *cmdData)
 
     // If ramlog configured, need to init ramlog now. This insures
     // that Meadow.CLI is listening
-#if defined(CONFIG_RAMLOG_SYSLOG)
+#ifdef CONFIG_RAMLOG_SYSLOG
     if (_profiler_log_to_uart)
     {
         sendMsgToHost = "No change. UART is still exclusive for profiling data";
@@ -951,7 +951,7 @@ int hcom_nx_exec_profiler_do_not_send_to_uart(struct hcom_nx_cmd_data *cmdData)
     // Clear the appropriate battery backed register bit
     modifyreg32(HCOM_NX_MEADOW_BATTERY_BACKED_REGISTER, HCOM_BBREG_ROUTE_PROFILER_BINS_TO_UART_BIT, 0);
 
-#if defined(CONFIG_RAMLOG_SYSLOG)
+#ifdef CONFIG_RAMLOG_SYSLOG
     if (_profiler_log_to_uart)
     {
         _profiler_log_to_uart = false;
@@ -969,7 +969,7 @@ int hcom_nx_exec_profiler_do_not_send_to_uart(struct hcom_nx_cmd_data *cmdData)
     return OK;
 }
 
-#if defined(CONFIG_RAMLOG_SYSLOG)
+#ifdef CONFIG_RAMLOG_SYSLOG
 //======================================================================================
 // Called by meadow configuration after it has started. Once the meadow configuration
 // has been parsed this method is called if it determines tracing should be enabled.

@@ -40,7 +40,7 @@
 
 #include <nuttx/config.h>
 
-#if defined(CONFIG_MEADOW_CLOUD)
+#ifdef CONFIG_MEADOW_CLOUD
 
     #include "../hcom_common.h"
     #include <meadow/hcom_protocol.h>

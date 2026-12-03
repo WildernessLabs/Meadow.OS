@@ -88,7 +88,7 @@
 
 #include "hardware/stm32f76xx77xx_rcc.h"
 
-#if defined(CONFIG_MEADOW_PWR_MGMT_SUPPORT)
+#ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
 
     // Diagnostic only
     // #define USE_MEADOW_DEBUG_HELPERS
@@ -301,7 +301,7 @@ static void *pwrmgmt_lsi_calc_prep_thread_func(int argc, char *argv[])
         pwrmgmt_rtc_wprlock();
     }
 
-    #if defined(USE_MEADOW_DEBUG_HELPERS)
+    #ifdef USE_MEADOW_DEBUG_HELPERS
     uint32_t clkSrc = getreg32(STM32_RCC_BDCR) & RCC_BDCR_RTCSEL_MASK;
     uint32_t rtcPRER = getreg32(STM32_RTC_PRER);
     uint32_t rtcPrerDBG = (uint32_t) PWRMGMT_CLK_HSE_DIV_S_FACTOR_FOR_1_MHZ << RTC_PRER_PREDIV_S_SHIFT | (uint32_t) PWRMGMT_CLK_HSE_DIV_A_FACTOR_FOR_1_MHZ << RTC_PRER_PREDIV_A_SHIFT;

@@ -111,7 +111,7 @@ void hcom_nx_common_utils_only_restart_meadow()
 // setlogmask() call; there's no single call that could cover both.
 int hcom_nx_utils_startup_handling_of_trace_level()
 {
-#if defined(CONFIG_STM32_PWR)
+#ifdef CONFIG_STM32_PWR
     // Check if this is a reboot or a power-on restart. The MCU at
     // Power-on (unless there's a coin cell) clears all 32 battery
     // backed registers to 0.

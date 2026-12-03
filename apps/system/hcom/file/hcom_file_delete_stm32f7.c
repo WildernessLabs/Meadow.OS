@@ -47,7 +47,7 @@
 #include <nuttx/fs/fs.h>
 #include <dirent.h>
 
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
     #pragma message "(--) hcom_file_delete_stm32f7.c"
 #endif
 
@@ -83,7 +83,7 @@ int hcom_file_delete_stm32f7_file_by_name_internal(hcom_dnld_shared_t *dnldShare
         return ret;
     }
 
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
     syslog(LOG_MTEST, "%s@%d-DIAG-File:'%s' deleted\n", __FILE__, __LINE__, dnldShared->dnldFullPathName);
 #endif
 
@@ -126,7 +126,7 @@ int hcom_file_delete_stm32f7_file_by_name_internal(hcom_dnld_shared_t *dnldShare
                 }
                 else
                 {
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
                     syslog(LOG_MTEST, "%s@%d-DIAG-Directory '%s' not empty\n", __FILE__, __LINE__, pathNameTemp);
 #endif
                     // Directory empty is not an error and a file delete failure has
@@ -138,7 +138,7 @@ int hcom_file_delete_stm32f7_file_by_name_internal(hcom_dnld_shared_t *dnldShare
 
             // Prep for next loop
             dnldShared->dnldPathNameEleCount--;
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
             syslog(LOG_MTEST, "%s@%d-DIAG-Path Name:'%s' last element removed, elements left:%lu.\n", __FILE__, __LINE__, pathNameTemp, dnldShared->dnldPathNameEleCount);
 #endif
             slashPtr = strrchr(pathNameTemp, '/');

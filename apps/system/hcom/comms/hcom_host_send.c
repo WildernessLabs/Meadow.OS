@@ -227,7 +227,7 @@ int hcom_host_send_low_power_notification(bool lpStart)
 //=====================================================================
 // Is CLI to be receiving text messages?  Only used when the syslog goes to
 // the RAMLOG.
-#if defined CONFIG_RAMLOG_SYSLOG
+#ifdef CONFIG_RAMLOG_SYSLOG
 static bool hcom_trace_is_sending_to_cli(void)
 {
     if (hcom_bbreg_is_bbr_bit_set(HCOM_BBREG_ROUTE_TRACE_MSG_TO_HOST_BIT))
@@ -844,7 +844,7 @@ int hcom_host_send_transmit_to_host(FAR uint8_t xmitBuffer[], size_t xmitLength,
 // cycle.
 void syslog_if_safe(int priority, FAR const IPTR char *fmt, ...)
 {
-#if defined CONFIG_RAMLOG_SYSLOG
+#ifdef CONFIG_RAMLOG_SYSLOG
     // If not sending to CLI we can send via syslog
     if (!hcom_trace_is_sending_to_cli())
     {

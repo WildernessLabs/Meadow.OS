@@ -44,7 +44,7 @@
 #include <meadow/hcom_protocol.h>
 #include <meadow/hcom_shared_common.h>
 
-#if defined(CONFIG_HCOM_ESP32_COMMS)
+#ifdef CONFIG_HCOM_ESP32_COMMS
     #include "../esp32/hcom_esp32_comms.h"
 #endif
 
@@ -59,7 +59,7 @@
  ****************************************************************************/
 
 /* Configuration ************************************************************/
-#if defined(CONFIG_HCOM_ESP32_COMMS)
+#ifdef CONFIG_HCOM_ESP32_COMMS
 
     // Display via syslog the time spent
     #define HCOM_FILE_DNLD_ESP32_DEBUG_TIMING 0 // Enables the display of time spent

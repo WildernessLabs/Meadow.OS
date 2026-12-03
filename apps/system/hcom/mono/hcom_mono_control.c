@@ -58,7 +58,7 @@
 
 #include "../diag/hcom_diag_gpio.h"
 
-#if defined(CONFIG_HCOM_MONO_REMOTE_DEBUGGING)
+#ifdef CONFIG_HCOM_MONO_REMOTE_DEBUGGING
     #include <sys/socket.h>
     #include <sys/un.h>
 #endif
@@ -109,7 +109,7 @@ static bool hcom_mono_ctrl_are_needed_files_here(void);
 static bool hcom_mono_ctrl_should_mono_run(void);
 static bool hcom_mono_ctrl_did_mono_run_last_time(void);
 static bool hcom_mono_ctrl_do_versions_matched(void);
-#if defined(CONFIG_HCOM_MONO_REMOTE_DEBUGGING)
+#ifdef CONFIG_HCOM_MONO_REMOTE_DEBUGGING
 static int hcom_mono_remote_dbg_open_mono_sock(void);
 static int mono_main_proxy(int argcX, char *argvX[]);
 #endif
@@ -487,7 +487,7 @@ int hcom_mono_ctrl_start_mono_main()
     // up the nuttx "task group" in the documentaion for details.
     mono_pid = task_create(
         MONO_TASK_NAME, MONO_TASK_PRIORITY, MONO_TASK_STACKSIZE,
-#if defined(CONFIG_HCOM_MONO_REMOTE_DEBUGGING)
+#ifdef CONFIG_HCOM_MONO_REMOTE_DEBUGGING
         (main_t) mono_main_proxy,
 #elif defined(CONFIG_SYSTEM_MONO)
         (main_t) meadow_mono_main,
@@ -769,7 +769,7 @@ int hcom_mono_ctrl_mono_appears_to_be_running()
     int nx_access_fd;
     uint32_t blueLedPinDefn;
 
-#if defined(CONFIG_HCOM_MONO_STDERR_STDOUT)
+#ifdef CONFIG_HCOM_MONO_STDERR_STDOUT
     // For Mono apps to forward Console.WriteLine text etc., we must redirect
     // the Mono task's stdout and stderr to fifos which are read by hcom and
     // routes the text to the host PC/CLI and if configured to syslog.
@@ -800,7 +800,7 @@ int hcom_mono_ctrl_mono_appears_to_be_running()
         blueLedPinDefn = DEBUG_PIN_V2_BLUE_LED;
     }
 
-#if defined(CONFIG_RAMLOG_SYSLOG)
+#ifdef CONFIG_RAMLOG_SYSLOG
     // Sets flag so ramlog can restore UART1's proper configuration since
     // mono's internal initialization reconfigured as digital output
     hcom_via_nx_mono_has_started_alt(nx_access_fd);
@@ -828,7 +828,7 @@ int hcom_mono_ctrl_mono_appears_to_be_running()
     return OK;
 }
 
-#if defined(CONFIG_HCOM_MONO_REMOTE_DEBUGGING)
+#ifdef CONFIG_HCOM_MONO_REMOTE_DEBUGGING
 //==================================================================
 // Mono debugging requires a socket connection. To save mono from needing
 // to open the socket we'll do it here.
@@ -954,7 +954,7 @@ int mono_main_proxy(int argcX, char *argvX[])
     #if HCOM_VS_DEBUGGING_TESTS_INCLUDE_IN_BUILD > 0
     MonoVsRemoteDebugTestSetup(argc, argv);
     #else
-        #if defined(CONFIG_SYSTEM_MONO)
+        #ifdef CONFIG_SYSTEM_MONO
     meadow_mono_main(argc, argv);
         #endif
     #endif

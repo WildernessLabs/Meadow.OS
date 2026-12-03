@@ -45,7 +45,7 @@
 #include <meadow/meadow_partition_share.h>
 #include <meadow/meadow_extended_errno.h>
 #include <meadow/meadow_hw_version.h>
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
     #pragma message "(--) hcom_host_preprocess.c"
 #endif
 
@@ -205,7 +205,7 @@ int hcom_dir_mgmt_free_file_info(hcom_dnld_shared_t *dnldShared)
 {
     int ret;
 
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
     // To help insure all removed
     if (dnldShared->dnldFullPathName != NULL)
     {
@@ -364,7 +364,7 @@ static int hcom_host_process_init_write_or_del(hcom_dnld_shared_t *dnldShared, c
     }
 
     // Initialize the shared download struct
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
     syslog(2, "===> %s@%d-Download/delete. Calling hcom_host_process_init_hcom_dnld_share() true,true\n", __FILE__, __LINE__);
     usleep(20 * 1000);
 #endif
@@ -387,7 +387,7 @@ static int hcom_host_process_init_write_or_del(hcom_dnld_shared_t *dnldShared, c
     // SD-Card file activity needs the card to be mounted
     if (dnldShared->dnldRqstCat == pathnameSdcard)
     {
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
         syslog(LOG_MTEST, "===> %s@%d-Must have SDCard for file:%s\n", __FILE__, __LINE__, dnldShared->dnldFullPathName);
         usleep(20 * 1000);
 #endif
@@ -700,7 +700,7 @@ int hcom_host_handle_packet(hcom_dnld_shared_t *dnldShared, const uint8_t *decod
 // Need to get the information associated with these list requests. It
 // could be empty or include 1 or more subdirectories, from which a file
 // list may be generated.
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
         syslog(2, "===> %s@%d-File list. Calling hcom_host_process_init_hcom_dnld_share() false,false\n", __FILE__, __LINE__);
         usleep(20 * 1000);
 #endif
@@ -718,7 +718,7 @@ int hcom_host_handle_packet(hcom_dnld_shared_t *dnldShared, const uint8_t *decod
         // not check the SD-Card.
         if (dnldShared->dnldRqstCat == pathnameSdcard)
         {
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
             syslog(LOG_MTEST, "===> %s@%d-Must have SDCard for file:%s\n", __FILE__, __LINE__, dnldShared->dnldFullPathName);
             usleep(20 * 1000);
 #endif
@@ -732,7 +732,7 @@ int hcom_host_handle_packet(hcom_dnld_shared_t *dnldShared, const uint8_t *decod
     // File Read initialization or initial?
     else if (requestType == HCOM_MDOW_REQUEST_UPLOAD_FILE_INIT || requestType == HCOM_MDOW_REQUEST_GET_INITIAL_FILE_BYTES)
     {
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
         syslog(LOG_MTEST, "===> %s@%d-Upload. Calling hcom_host_process_init_hcom_dnld_share() false,true\n", __FILE__, __LINE__);
         usleep(20 * 1000);
 #endif
@@ -748,7 +748,7 @@ int hcom_host_handle_packet(hcom_dnld_shared_t *dnldShared, const uint8_t *decod
         // SD-Card file read needs the card to be mounted
         if (dnldShared->dnldRqstCat == pathnameSdcard)
         {
-#if defined(CONFIG_DIR_MGMT_TESTS)
+#ifdef CONFIG_DIR_MGMT_TESTS
             syslog(LOG_MTEST, "===> %s@%d-Must have SDCard for file:%s\n", __FILE__, __LINE__, dnldShared->dnldFullPathName);
             usleep(20 * 1000);
 #endif

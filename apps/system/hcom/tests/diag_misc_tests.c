@@ -41,7 +41,7 @@
 #include <meadow/hcom_shared_common.h>
 #include <sched.h>
 
-#if defined(CONFIG_USR_WORK_TESTS)
+#ifdef CONFIG_USR_WORK_TESTS
     #include <nuttx/wqueue.h>
 
 // #pragma GCC optimize("O0")    // Prevent compiler from changing the code
@@ -66,7 +66,7 @@
 /****************************************************************************
  * Private Data
  ****************************************************************************/
-#if defined(CONFIG_MCU_OVERLOAD_TESTS)
+#ifdef CONFIG_MCU_OVERLOAD_TESTS
 static bool _firstTime = true;
 static bool _keepRunning = true;
 static int _overload_pid;
@@ -79,13 +79,13 @@ static int _nx_access_fd;
 static int overload_main(int argc, char *argv[]);
 #endif
 
-#if defined(CONFIG_USR_WORK_TESTS)
+#ifdef CONFIG_USR_WORK_TESTS
 static struct work_s qtest_work_queue;
 static FAR void *diag_misc_tests_verify_thread(FAR void *arg);
 
 #endif
 
-#if defined(CONFIG_MCU_OVERLOAD_TESTS)
+#ifdef CONFIG_MCU_OVERLOAD_TESTS
 /****************************************************************************
  * Public Functions
  ****************************************************************************/
@@ -279,7 +279,7 @@ void diag_misc_tests_snprintf_on_nuttx(uint32_t userData)
 #endif
 
 //============================================================
-#if defined(CONFIG_USR_WORK_TESTS)
+#ifdef CONFIG_USR_WORK_TESTS
 // This code allows the USRWORK worker queue to be called from the apps side
 // of nuttx. On the kernel side of Nuttx we have the low-priority worker
 // queue (LPWORK) and the high-priority worker queue (HPWORK). This tests
