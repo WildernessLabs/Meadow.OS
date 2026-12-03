@@ -2354,7 +2354,7 @@ int hcom_nx_config_get_serial_number(meadow_configuration_t *config, uint8_t *bu
  *  None.
  *
  ****************************************************************************/
-static int hcom_nx_config_set_maximum_retry_count(meadow_configuration_t *config, uint8_t *buffer, int buffer_length)
+static int hcom_nx_config_set_maximum_retry_count(meadow_configuration_t *config, const uint8_t *buffer, int buffer_length)
 {
     int result = ERROR;
 
@@ -2388,7 +2388,7 @@ static int hcom_nx_config_set_maximum_retry_count(meadow_configuration_t *config
  *  None.
  *
  ****************************************************************************/
-static int hcom_nx_config_set_automatically_reconnect(meadow_configuration_t *config, uint8_t *buffer, int buffer_length)
+static int hcom_nx_config_set_automatically_reconnect(meadow_configuration_t *config, const uint8_t *buffer, int buffer_length)
 {
     int result = ERROR;
 

@@ -133,7 +133,7 @@ static void meadow_rotary_encoder_read_now(rotaryEncoderInfo_t *rotaryEncoderInf
 static int rotenc_config_interrupt_remove(uint32_t encoderNumb);
 static rotaryEncoderInfo_t *rotenc_acquire(uint32_t encoderNumb);
 static void rotenc_release(rotaryEncoderInfo_t *rotaryEncoderInfo);
-static bool rotenc_read_gpio_bit(volatile uint32_t *idrAddress, uint8_t pinInfo);
+static bool rotenc_read_gpio_bit(const volatile uint32_t *idrAddress, uint8_t pinInfo);
 static int rotenc_config_gpio_arm(uint32_t cfgset, xcpt_t isr, rotaryEncoderInfo_t *rotaryEncoderInfo, uint32_t encoderNumb, char pinLetter);
 
 /****************************************************************************
@@ -190,7 +190,7 @@ static void rotenc_calc_dir_count(rotaryEncoderInfo_t *rotaryEncoderInfo, uint32
 //========================================================================
 // Static - Read one GPIO pin's current level from its cached IDR pointer.
 // Shared by both ISRs below.
-static bool rotenc_read_gpio_bit(volatile uint32_t *idrAddress, uint8_t pinInfo)
+static bool rotenc_read_gpio_bit(const volatile uint32_t *idrAddress, uint8_t pinInfo)
 {
     uint8_t pinNumb = pinInfo & 0x0f;
     return (*idrAddress & (1 << pinNumb)) != 0;

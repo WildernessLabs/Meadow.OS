@@ -650,11 +650,11 @@ typedef struct espcp_core_dump_fragment_response_s espcp_core_dump_fragment_resp
 
 uint32_t espcp_calculate_spi_buffer_size(uint32_t);
 uint32_t espcp_encoded_packet_size(espcp_message_t *, bool);
-uint16_t espcp_extract_uint16(uint8_t *);
+uint16_t espcp_extract_uint16(const uint8_t *);
 void espcp_encode_uint16(uint16_t, uint8_t *);
-uint32_t espcp_extract_uint32(uint8_t *);
+uint32_t espcp_extract_uint32(const uint8_t *);
 void espcp_encode_uint32(uint32_t, uint8_t *);
-int32_t espcp_extract_int32(uint8_t *);
+int32_t espcp_extract_int32(const uint8_t *);
 void espcp_encode_int32(int32_t, uint8_t *);
 char *espcp_extract_string(uint8_t *, uint32_t);
 void espcp_encode_string(char *, uint8_t *);

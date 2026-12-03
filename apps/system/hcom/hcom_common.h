@@ -278,7 +278,7 @@ extern "C"
 
     // -----------------------------------------------
     // Comms support, COBS encode and receive circular buffer
-    size_t hcom_host_cobs_encoder(uint8_t source[], size_t startingOffset, size_t length, uint8_t encoded[]);
+    size_t hcom_host_cobs_encoder(const uint8_t source[], size_t startingOffset, size_t length, uint8_t encoded[]);
     size_t hcom_host_cobs_decoder(uint8_t encoded[], size_t length, uint8_t decoded[]);
 
     // common utils

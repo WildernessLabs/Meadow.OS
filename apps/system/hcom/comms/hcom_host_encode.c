@@ -68,7 +68,7 @@
 // message by the caller. Also, while not always needed it can also be preceeded by
 // the delimiter.
 
-size_t hcom_host_cobs_encoder(uint8_t source[], size_t startingOffset, size_t length, uint8_t encoded[])
+size_t hcom_host_cobs_encoder(const uint8_t source[], size_t startingOffset, size_t length, uint8_t encoded[])
 {
     size_t sourceOffset = startingOffset; // Offset to pre-encoded data buffer
     size_t encodedOffset = 1;             // Offset to encoded data buffer
