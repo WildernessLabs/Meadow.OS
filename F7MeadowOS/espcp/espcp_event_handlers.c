@@ -403,7 +403,7 @@ espcp_message_t *espcp_get_event_data(uint32_t message_id)
         }
     }
     while ((event_data == NULL) && (retry_count < 10));
-    return ((espcp_message_t *) event_data);
+    return (event_data);
 }
 
 /****************************************************************************

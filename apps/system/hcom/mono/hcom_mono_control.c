@@ -132,7 +132,7 @@ static int stricmp(FAR const char *cs, FAR const char *ct)
     register int result;
     for (;;)
     {
-        if ((result = (int) tolower(*cs) - (int) tolower(*ct++)) != 0 || !*cs++)
+        if ((result = tolower(*cs) - tolower(*ct++)) != 0 || !*cs++)
         {
             break;
         }
@@ -146,7 +146,7 @@ int strnicmp(const char *cs, const char *ct, size_t nb)
     int result = 0;
     for (; nb > 0; nb--)
     {
-        if ((result = (int) tolower(*cs) - (int) tolower(*ct++)) != 0 || !*cs++)
+        if ((result = tolower(*cs) - tolower(*ct++)) != 0 || !*cs++)
         {
             break;
         }

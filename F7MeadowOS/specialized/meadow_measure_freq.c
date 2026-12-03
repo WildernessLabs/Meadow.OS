@@ -1350,7 +1350,7 @@ int meadow_measure_freq_return_freq_info(mdwFreqReturnData_t *returnData)
     // update for this call rather than propagate a bogus reading.
     if (dblTotalCaptureTime > 0.0)
     {
-        dblAvgFreq = ((double) dblTotalInputCount) / dblTotalCaptureTime;
+        dblAvgFreq = dblTotalInputCount / dblTotalCaptureTime;
     }
     else
     {

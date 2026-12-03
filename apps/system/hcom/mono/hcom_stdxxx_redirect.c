@@ -627,7 +627,7 @@ void hcom_mono_stdxxx_to_syslog(int useableBufSize, const uint8_t fifo_read_buff
             _stdxxx_syslog_buffer[syslog_buffer_index + 1] = '\0';
             syslog_buffer_index = 0;
 
-            syslog(LOG_INFO, "%s", (char *) _stdxxx_syslog_buffer);
+            syslog(LOG_INFO, "%s", _stdxxx_syslog_buffer);
         }
     }
 }

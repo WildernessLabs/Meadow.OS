@@ -403,7 +403,7 @@ void espcp_encode_string(char *source, uint8_t *buffer)
     }
     else
     {
-        strcpy((char *) buffer, (char *) source);
+        strcpy((char *) buffer, source);
     }
 }
 
@@ -528,7 +528,7 @@ uint32_t espcp_progressive_crc32(uint32_t currentChecksum, uint8_t byte)
     crc ^= byte;
     for (uint32_t index = 0; index < 8; index++)
     {
-        uint32_t mask = (uint32_t) -(crc & 0x01);
+        uint32_t mask = -(crc & 0x01);
         crc = (crc >> 1) ^ (0xedb88320 & mask);
     }
     return (crc);

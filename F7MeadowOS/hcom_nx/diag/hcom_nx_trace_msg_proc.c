@@ -585,7 +585,7 @@ int hcom_nx_trace_msg_route_trace_text(char *syslogMsg, size_t syslogMsgLen)
     if (_trace_log_to_uart && !_profiler_log_to_uart)
     {
         // Route to uart
-        ret = hcom_nx_trace_msg_send_msg_to_uart((char *) syslogMsg, syslogMsgLen);
+        ret = hcom_nx_trace_msg_send_msg_to_uart(syslogMsg, syslogMsgLen);
         if (ret < 0)
         {
             return ret;
@@ -596,7 +596,7 @@ int hcom_nx_trace_msg_route_trace_text(char *syslogMsg, size_t syslogMsgLen)
     if (_trace_log_to_host)
     {
         // This will block till pipe reader opens the read end
-        ret = hcom_traverse_ku_syslog_to_host((char *) syslogMsg, syslogMsgLen);
+        ret = hcom_traverse_ku_syslog_to_host(syslogMsg, syslogMsgLen);
         if (ret < 0)
         {
             return ret;

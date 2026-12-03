@@ -611,7 +611,7 @@ static int pwrmgmt_lsi_calc_rtc_prescaler_values(double lsiMeasuredFreq, uint8_t
     MEADOW_TRACE_DEBUG("Entered Find Pre-scaler value() lsiMeasuredFreq:%.3f as uint32:%lu\n", lsiMeasuredFreq, lsiTargetFreq);
 
     // LSI frequency already perfect?
-    if (lsiMeasuredFreq == (double) PWRMGMT_CLK_CAL_TARGET_FREQUENCY)
+    if (lsiMeasuredFreq == PWRMGMT_CLK_CAL_TARGET_FREQUENCY)
     {
         // Use the default values
         MEADOW_TRACE_DEBUG("**Perfect:%.3f**\n", lsiMeasuredFreq);
@@ -669,8 +669,8 @@ static int pwrmgmt_lsi_calc_rtc_prescaler_values(double lsiMeasuredFreq, uint8_t
     // Per STM documents a DivA of 0x7f and a DevS of 0xff is perfect for 32,768
     // HZ. And the product of 128 * 256 = 32768. Therefore, 1 must be subtracted
     // from both of the below factors to compensate for the hardware adding 1.
-    *PreDivA = (uint8_t) smallestDivA - 1;
-    *PreDivS = (uint16_t) smallestDivS - 1;
+    *PreDivA = smallestDivA - 1;
+    *PreDivS = smallestDivS - 1;
     return OK;
 }
 

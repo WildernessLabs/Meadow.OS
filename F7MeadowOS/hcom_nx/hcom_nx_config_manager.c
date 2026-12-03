@@ -922,7 +922,7 @@ int hcom_nx_config_set_esp_integer_value(espcp_configuration_items_t item, uint3
  ****************************************************************************/
 int hcom_nx_config_set_esp_boolean_value(espcp_configuration_items_t item, uint8_t value)
 {
-    return (hcom_nx_config_set_esp_value(item, (uint8_t *) &value, 1));
+    return (hcom_nx_config_set_esp_value(item, &value, 1));
 }
 
 /****************************************************************************
@@ -3267,7 +3267,7 @@ void hcom_nx_config_refresh_mono_version(meadow_configuration_t *config)
                 config->mono_version.minute = mono_signature->minute;
                 config->mono_version.second = mono_signature->second;
                 config->mono_version.hash = mono_signature->hash;
-                config->mono_version.branch_name = kmm_strdup((char *) &mono_signature->start_of_branch_string);
+                config->mono_version.branch_name = kmm_strdup(&mono_signature->start_of_branch_string);
                 config->mono_version.short_string = hcom_nx_config_get_short_version_string(&config->mono_version);
                 config->mono_version.long_string = hcom_nx_config_get_long_version_string(&config->mono_version);
             }
