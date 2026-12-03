@@ -133,7 +133,9 @@ static int stricmp(FAR const char *cs, FAR const char *ct)
     for (;;)
     {
         if ((result = (int) tolower(*cs) - (int) tolower(*ct++)) != 0 || !*cs++)
+        {
             break;
+        }
     }
 
     return result;
@@ -433,9 +435,13 @@ int hcom_mono_ctrl_start_mono_main()
     uint32_t blueLedPinDefn;
 
     if (hcom_via_nx_get_hw_version() == MEADOW_F7_HW_VERSION_NUMB_F7V1)
+    {
         blueLedPinDefn = DEBUG_PIN_V1_BLUE_LED;
+    }
     else
+    {
         blueLedPinDefn = DEBUG_PIN_V2_BLUE_LED;
+    }
 
     // Config blue LED.
     ret = stm32_configgpio(blueLedPinDefn);
@@ -605,7 +611,9 @@ bool hcom_mono_ctrl_are_needed_files_here()
     }
 
     if (offset == 0)
+    {
         return true;
+    }
 
     // Some file(s) is missing
     char *errReason = zalloc(HCOM_LARGE_HOST_STRING_BUFF_LENGTH);
@@ -738,9 +746,13 @@ void hcom_mono_ctrl_report_mono_enabled_state(uint32_t userData)
     char *monoStartupMsg;
 
     if (hcom_mono_ctrl_is_mono_enabled())
+    {
         monoStartupMsg = "Mono is enabled";
+    }
     else
+    {
         monoStartupMsg = "Mono is disabled";
+    }
 
     hcom_host_send_simple_string_msg(HCOM_HOST_REQUEST_TEXT_INFORMATION, 0, monoStartupMsg, __FILE__, __LINE__);
 }
@@ -780,9 +792,13 @@ int hcom_mono_ctrl_mono_appears_to_be_running()
     }
 
     if (hcom_via_nx_get_hw_version_alt(nx_access_fd) == MEADOW_F7_HW_VERSION_NUMB_F7V1)
+    {
         blueLedPinDefn = DEBUG_PIN_V1_BLUE_LED;
+    }
     else
+    {
         blueLedPinDefn = DEBUG_PIN_V2_BLUE_LED;
+    }
 
 #if defined(CONFIG_RAMLOG_SYSLOG)
     // Sets flag so ramlog can restore UART1's proper configuration since
@@ -834,7 +850,9 @@ int hcom_mono_remote_dbg_open_mono_sock()
     // Connect the socket to the server
     addrlen = strlen(HCOM_MONO_REMOTE_DBG_SOCKET_NAME);
     if (addrlen > UNIX_PATH_MAX - 1)
+    {
         addrlen = UNIX_PATH_MAX - 1;
+    }
 
     myaddr.sun_family = AF_LOCAL;
     strncpy(myaddr.sun_path, HCOM_MONO_REMOTE_DBG_SOCKET_NAME, addrlen);
@@ -846,7 +864,9 @@ int hcom_mono_remote_dbg_open_mono_sock()
     {
         attemptCnt++;
         if (attemptCnt > 5)
+        {
             break;
+        }
 
         ret = connect(vsSockFd, (struct sockaddr *) &myaddr, addrlen);
         if (ret < 0)

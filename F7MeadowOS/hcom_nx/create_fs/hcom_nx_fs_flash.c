@@ -405,7 +405,9 @@ int hcom_nx_exec_ex_flash_verify_ex_flash(struct hcom_nx_cmd_data *cmdData)
         }
 
         if (pagesRead == 0)
+        {
             break; // End of data
+        }
 
         cmdData->logLevel = LOG_ERR;
         // Don't use snprintf_chk here
@@ -1077,7 +1079,9 @@ int hcom_nx_exec_ex_flash_OS_update_flash1(void)
     OTAState state = {0};
     ret = flash_file(UPDATE_OS_DIR HCOM_NX_FS_NUTTX_UPDATE_FILENAME, MEADOW_FLASH_PART_SIZE_OS_UPDATE, MEADOW_FLASH_PART_SIZE_MONO_RUNTIME);
     if (ret)
+    {
         return ret;
+    }
 
 #if (MEADOW_INCLUDE_CODE_FOR_TESTING_5MB_OF_FLASH > 0)
     // At boot-up this is called. For this testing disable.
@@ -1094,10 +1098,14 @@ int hcom_nx_exec_ex_flash_OS_update_flash1(void)
         // (--) CONSOLIDATE THESE TWO INTO MEADOW_PART_ADDR_OFFSET_OTA_SPACE
         HCOM_NX_FS_MONO_RAW_PARTITION_SIZE + HCOM_NX_FS_NUTTX_UPDATE_SIZE);
     if (ret)
+    {
         return ret;
+    }
     ret = unlink(UPDATE_OS_DIR HCOM_NX_FS_NUTTX_UPDATE_FILENAME);
     if (ret)
+    {
         return ret;
+    }
     hcom_nx_common_utils_host_restart_meadow();
     return 0; // restarts; never actually returns
 }
@@ -1123,7 +1131,9 @@ int hcom_nx_exec_ex_flash_OS_update_flash2(void)
     int ret;
     ret = flash_file(UPDATE_OS_DIR HCOM_NX_FS_MONO_RUNTIME_FILENAME, MEADOW_FLASH_PART_SIZE_MONO_RUNTIME, 0x0);
     if (ret)
+    {
         return ret;
+    }
 
 #if (MEADOW_INCLUDE_CODE_FOR_TESTING_5MB_OF_FLASH > 0)
     // At boot-up this is called. For this testing disable.
@@ -1133,7 +1143,9 @@ int hcom_nx_exec_ex_flash_OS_update_flash2(void)
 
     ret = unlink(UPDATE_OS_DIR HCOM_NX_FS_MONO_RUNTIME_FILENAME);
     if (ret)
+    {
         return ret;
+    }
     hcom_nx_common_utils_host_restart_meadow();
     return 0; // restarts; never actually returns
 }

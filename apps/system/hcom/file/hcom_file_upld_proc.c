@@ -128,7 +128,9 @@ static int hcom_file_upld_proc_check_regular_file(hcom_dnld_shared_t *dnldShared
     struct stat fileStat;
 
     if (fstat(dnldShared->dnldFileFD, &fileStat) == 0 && S_ISREG(fileStat.st_mode))
+    {
         return OK;
+    }
 
     snprintf_chk(hostMsg, HCOM_SHORT_HOST_STRING_BUFF_LENGTH, "'%s' is a directory, not a file", dnldShared->dnldFullPathName);
     hcom_file_upld_proc_report_fail(dnldShared, hostMsg);
@@ -150,7 +152,9 @@ void hcom_file_upld_proc_initial_bytes_in_file(hcom_dnld_shared_t *dnldShared)
     char hostMsg[HCOM_SHORT_HOST_STRING_BUFF_LENGTH]; // 128 bytes
 
     if (hcom_file_upld_proc_check_name(dnldShared) < 0)
+    {
         return;
+    }
 
     // Open the file to upload
     set_errno(0);
@@ -183,7 +187,9 @@ void hcom_file_upld_proc_initial_bytes_in_file(hcom_dnld_shared_t *dnldShared)
     }
 
     if (hcom_file_upld_proc_check_regular_file(dnldShared) < 0)
+    {
         return;
+    }
 
     // Seek to beginning
     off_t offset = lseek(dnldShared->dnldFileFD, 0, SEEK_SET);
@@ -317,7 +323,9 @@ int hcom_file_upld_proc_start_file_upload(hcom_dnld_shared_t *dnldShared)
 
     ret = hcom_file_upld_proc_check_name(dnldShared);
     if (ret < 0)
+    {
         return ret;
+    }
 
     // Open the file to upload
     set_errno(0);
@@ -351,7 +359,9 @@ int hcom_file_upld_proc_start_file_upload(hcom_dnld_shared_t *dnldShared)
 
     ret = hcom_file_upld_proc_check_regular_file(dnldShared);
     if (ret < 0)
+    {
         return ret;
+    }
 
     // Calculate the CRC checksum
     crc32Checksum = hcom_file_misc_calc_crc_for_file_fd(dnldShared->dnldFileFD, dnldShared->dnldFullPathName, &fileSize, &blockSizeKB, &detectError);

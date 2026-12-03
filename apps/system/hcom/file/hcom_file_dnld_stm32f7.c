@@ -719,9 +719,13 @@ int hcom_file_dnld_stm32f7_file_end(hcom_dnld_shared_t *dnldShared)
 #endif
 
     if (dnldSuccess)
+    {
         syslog(LOG_MDIAG, downloadSuccess);
+    }
     else
+    {
         syslog(LOG_MDIAG, downloadFailure);
+    }
 
     dnldShared->dnldCurrentState = HcomStm32F7DnldStateNone;
 

@@ -147,7 +147,9 @@ int hcom_nx_trace_msg_proc_setup()
 
     // Follow through with initialization if needed
     if ((_trace_log_to_host || _trace_log_to_uart) && !_profiler_log_to_uart)
+    {
         hcom_nx_trace_msg_lazy_initialization();
+    }
     return OK;
 }
 
@@ -162,23 +164,35 @@ void hcom_nx_trace_read_bbreg_config()
     // backed registers as it could have been long ago.
     bbrRegValue = getreg32(HCOM_NX_MEADOW_BATTERY_BACKED_REGISTER);
     if ((HCOM_BBREG_ROUTE_TRACE_MSG_TO_UART_BIT & bbrRegValue) > 0)
+    {
         _trace_log_to_uart = true;
+    }
     else
+    {
         _trace_log_to_uart = false;
+    }
 
     #if HCOM_FORCE_SYSLOG_MASK_AND_OUTPUT_TO_UART > 0
     _trace_log_to_uart = true;
     #endif
 
     if ((HCOM_BBREG_ROUTE_TRACE_MSG_TO_HOST_BIT & bbrRegValue) > 0)
+    {
         _trace_log_to_host = true;
+    }
     else
+    {
         _trace_log_to_host = false;
+    }
 
     if ((HCOM_BBREG_ROUTE_PROFILER_BINS_TO_UART_BIT & bbrRegValue) > 0)
+    {
         _profiler_log_to_uart = true;
+    }
     else
+    {
         _profiler_log_to_uart = false;
+    }
 }
 
 //==========================================================================
@@ -317,7 +331,9 @@ void *hcom_nx_trace_msg_kthread(int argc, char *argv[])
         // Must have ramlog, it's the source of all trace info
         ret = hcom_nx_trace_msg_open_ramlog();
         if (_haltingMsgProcessing)
+        {
             break;
+        }
         if (ret < 0)
         {
             hcom_nx_trace_msg_close_and_delay(false);
@@ -329,7 +345,9 @@ void *hcom_nx_trace_msg_kthread(int argc, char *argv[])
         {
             ret = hcom_nx_trace_msg_open_uart_serial_port();
             if (_haltingMsgProcessing)
+            {
                 break;
+            }
             if (ret < 0)
             {
                 hcom_nx_trace_msg_close_and_delay(false);
@@ -340,7 +358,9 @@ void *hcom_nx_trace_msg_kthread(int argc, char *argv[])
         // Attempt to read from the ramlog buffer and don't return
         ret = hcom_nx_trace_msg_read_ramlog_loop();
         if (_haltingMsgProcessing)
+        {
             break;
+        }
         if (ret < 0)
         {
             hcom_nx_trace_msg_close_and_delay(true);
@@ -443,7 +463,9 @@ void hcom_nx_trace_msg_close_and_delay(bool ramLogClose)
 
     // Wait and try again
     if (!_haltingMsgProcessing)
+    {
         sleep(1); // Not a special value, just prevent hard infinite looping
+    }
 }
 
 //=================================================================
@@ -457,7 +479,9 @@ int hcom_nx_trace_msg_open_ramlog()
 
     _ramlog_fp = fopen(HCOM_TRACE_RAMLOG_DEVICE_NAME, "r");
     if (_haltingMsgProcessing)
+    {
         return OK;
+    }
     if (_ramlog_fp == NULL)
     {
         hcom_nx_uart_direct(LOG_ERR, "%s@%d-fopen %s, errno:%d\n", __FILE__, __LINE__, HCOM_TRACE_RAMLOG_DEVICE_NAME, errno);
@@ -487,7 +511,9 @@ int hcom_nx_trace_msg_open_uart_serial_port()
     #endif
 
     if (_haltingMsgProcessing)
+    {
         return OK;
+    }
     if (_uart_fd < 0)
     {
         _uart_fd = -1;
@@ -510,18 +536,24 @@ int hcom_nx_trace_msg_read_ramlog_loop(void)
         if (fgets((char *) _syslogMsgBuf, HCOM_TRACE_RAMLOG_ASSUME_LARGEST_SYSLOG, _ramlog_fp) == NULL)
         {
             if (_haltingMsgProcessing)
+            {
                 break;
+            }
 
             hcom_nx_uart_direct(LOG_ERR, "%s@%d ramlog fgets failed, errno:%d\n", __FILE__, __LINE__, errno);
             return -errno; // Close connection, wait and try again
         }
 
         if (_haltingMsgProcessing)
+        {
             break;
+        }
 
         // Skip if all logging was disabled while blocked in fgets()
         if (!_trace_log_to_host && !_trace_log_to_uart)
+        {
             continue;
+        }
 
         msgLen = strlen((char *) _syslogMsgBuf);
 
@@ -609,7 +641,9 @@ void hcom_nx_uart_direct(int priority, const char *fmt, ...)
 
     // We need the actual length. So if truncated we'll use the buffer's length
     if (stringLen > HCOM_NX_UART_DIRECT_BUF_LEN)
+    {
         stringLen = HCOM_NX_UART_DIRECT_BUF_LEN;
+    }
 
     hcom_nx_trace_msg_send_msg_to_uart(completeStr, stringLen);
 
@@ -678,7 +712,9 @@ int hcom_nx_trace_msg_send_msg_to_uart(const char *toUartBuf, size_t numbBytes)
         if (nbytes < 0)
         {
             if (errno == EINTR)
+            {
                 continue;
+            }
 
             return nbytes;
         }
@@ -733,9 +769,13 @@ int hcom_nx_exec_trace_do_send_to_host(struct hcom_nx_cmd_data *cmdData)
             sendMsgToHost = "Trace logging failed to initialize";
         }
         else if (_trace_log_to_uart)
+        {
             sendMsgToHost = "Trace logs now sent to CLI and UART";
+        }
         else
+        {
             sendMsgToHost = "Trace logs now sent to CLI";
+        }
     }
 #else
     sendMsgToHost = "Trace logging not available";
@@ -816,9 +856,13 @@ int hcom_nx_exec_trace_forward_to_uart(struct hcom_nx_cmd_data *cmdData)
             sendMsgToHost = "Trace logging failed to initialize";
         }
         else if (_trace_log_to_host)
+        {
             sendMsgToHost = "Trace logs now sent to UART and CLI";
+        }
         else
+        {
             sendMsgToHost = "Trace logs now sent to UART";
+        }
     }
 #else
     sendMsgToHost = "Trace logging not available";

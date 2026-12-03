@@ -147,7 +147,9 @@ int hcom_mono_remote_dbg_startup(void)
     int ret;
 
     if (_hcom_mono_remote_dbg_running)
+    {
         return OK;
+    }
 
     // Create a thread to read and forward the debug data
     ret = hcom_mono_remote_dbg_create_thread();
@@ -180,7 +182,9 @@ static void hcom_mono_remote_dbg_close_and_delay(void)
 {
     // Wait and try again
     if (!_shutting_down)
+    {
         usleep(500 * 1000); // Not a special value, just to prevent hard infinite loop
+    }
 }
 
 //=============================================================
@@ -278,7 +282,9 @@ int hcom_mono_remote_dbg_create_server_socket(struct remote_dbg_session *dbgSock
 
     dbgSock->addrlen = strlen(HCOM_MONO_REMOTE_DBG_SOCKET_NAME);
     if (dbgSock->addrlen > UNIX_PATH_MAX - 1)
+    {
         dbgSock->addrlen = UNIX_PATH_MAX - 1;
+    }
 
     // Note: the letters 'SC0' & 'CS0' will be appended to the 2 sockets.
     //  SC = server to client and CS = client to server
@@ -322,7 +328,9 @@ int hcom_mono_remote_dbg_connect_and_receive(struct remote_dbg_session *dbgSock,
         int ret = hcom_mono_remote_dbg_accept_connection(dbgSock);
 
         if (_shutting_down)
+        {
             return OK;
+        }
 
         if (ret < 0)
         {
@@ -340,7 +348,9 @@ int hcom_mono_remote_dbg_connect_and_receive(struct remote_dbg_session *dbgSock,
         _transmit_sd = -1;
 
         if (_shutting_down)
+        {
             return OK;
+        }
 
         hcom_mono_remote_dbg_close_and_delay();
     }
@@ -407,10 +417,14 @@ void hcom_mono_remote_dbg_read_mono_send_to_host_loop(struct remote_dbg_session 
         if (nBytesRead < 0)
         {
             if (errno == ECONNRESET)
+            {
                 // Note: ECONNRESET indicates that mono has dropped the connection
                 syslog(LOG_WARNING, "%s@%d-Mono dropped connection\n", __FILE__, __LINE__);
+            }
             else
+            {
                 syslog(LOG_ERR, "%s@%d-Recv, nBytesRead:%d, errno:%d\n", __FILE__, __LINE__, nBytesRead, errno);
+            }
             return;
         }
         else if (nBytesRead == 0)

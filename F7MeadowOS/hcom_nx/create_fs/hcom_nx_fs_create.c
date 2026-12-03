@@ -291,7 +291,9 @@ int hcom_fs_init_partitions(FAR struct mtd_dev_s *mtd)
     {
 
         if (partitionNumber == MEADOW_FLASH_PART_OFFSET_FILE_SYS)
+        {
             continue; // Can't use partition of file system
+        }
 
         // Verify that each partition's size is valid
         if (partitionSizes[partitionNumber] % geo.erasesize != 0)

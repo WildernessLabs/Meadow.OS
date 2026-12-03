@@ -537,7 +537,9 @@ static int pwrmgmt_lsi_init_timer_5_for_measuring(void)
     // systems for years. A hardware failure here isn't something a software
     // timeout can meaningfully recover from.
     while ((getreg32(STM32_RCC_CSR) & RCC_CSR_LSIRDY) == 0)
+    {
         ;
+    }
 
     return OK;
 }
@@ -648,14 +650,18 @@ static int pwrmgmt_lsi_calc_rtc_prescaler_values(double lsiMeasuredFreq, uint8_t
 
                 // Did we find a perfect combination (i.e. prime factors)?
                 if (smallestDiff == 0)
+                {
                     break;
+                }
             }
 
             initialPreDivS--; // Move down for this PREDIVA
         }
 
         if (smallestDiff == 0)
+        {
             break;
+        }
     }
 
     MEADOW_TRACE_DEBUG("Final PreDivA:%u, PreDivS:%u, (product:%u), target:%.3f\n", smallestDivA, smallestDivS, smallestDivA * smallestDivS, lsiMeasuredFreq);

@@ -163,7 +163,9 @@ int meadow_eth_monitor_link_status_isr(int irq, void *context, void *arg)
     // Note: We combine the 2 PHY Link Status values into single combined link
     // status. This is because, Nuttx and Meadow only support 1 link status.
     if (currStatusPhy1 || currStatusPhy2)
+    {
         linkNowUp = true;
+    }
 
     // Did the combined link status change?
     if (linkNowUp == _prevLinkStatus)

@@ -186,9 +186,13 @@ static enum hcom_file_msg_cat_e hcom_dir_mgmt_categorize_pathname(const char *pa
         // No '/' in file name, this is like original file naming scheme for
         // download
         if (endExpectFileName)
+        {
             *pathNameElements = 2; // 2 includes '/meadow0' and file name
+        }
         else
+        {
             *pathNameElements = 0; // For file list there's no file name
+        }
 
         return pathnameOriginal;
     }
@@ -201,13 +205,17 @@ static enum hcom_file_msg_cat_e hcom_dir_mgmt_categorize_pathname(const char *pa
         {
             // Ends without file name
             if (pathName[strLen - 1] == '/')
+            {
                 return pathnameInvalidSlash;
+            }
         }
         else
         {
             // Ends with something beside '/'
             if (pathName[strLen - 1] != '/')
+            {
                 return pathnameInvalidNoSlash;
+            }
         }
 
         *pathNameElements = find_pathname_element_count(pathName, strLen);
@@ -234,13 +242,17 @@ static enum hcom_file_msg_cat_e hcom_dir_mgmt_categorize_pathname(const char *pa
             {
                 // Ends without file name
                 if (pathName[strLen - 1] == '/')
+                {
                     return pathnameInvalidSlash;
+                }
             }
             else
             {
                 // Ends with something beside '/'
                 if (pathName[strLen - 1] != '/')
+                {
                     return pathnameInvalidNoSlash;
+                }
             }
 
             *pathNameElements = find_pathname_element_count(pathName, strLen);

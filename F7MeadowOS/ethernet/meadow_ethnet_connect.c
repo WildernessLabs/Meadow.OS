@@ -225,7 +225,9 @@ void *meadow_ethnet_connect_kthread(int argc, char *argv[])
             if (ret == -ETIMEDOUT)
             {
                 if (!_configUseDhcp)
+                {
                     continue; // Nothing to do
+                }
 
                 syslog(LOG_INFO, "%s@%d-Time to Renew Lease\n", __FILE__, __LINE__);
                 irqstate_t flags = enter_critical_section();

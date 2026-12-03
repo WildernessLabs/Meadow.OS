@@ -486,7 +486,9 @@ static int meadow_adc_fill_seq_chan(uint32_t *regval, uint32_t seqRegGpios, uint
         // For entry Pin/Port what 'ADC input' channel
         ret = meadow_adc_chan_from_pinid(userGpioList[regCnt], &adcInputChan);
         if (ret < 0)
+        {
             return ret; // Error
+        }
 
         // Each entry takes 5 bits of register value
         *regval |= (adcInputChan << (initRegShift + (regCnt * 5)));
@@ -535,7 +537,9 @@ static int meadow_adc_config_sequence_regs(uint32_t userGpioXferCount, uint8_t *
 
         ret = meadow_adc_fill_seq_chan(&regval, regCount, ADC_SQR3_SQ1_SHIFT, userGpioList);
         if (ret < 0)
+        {
             return ret; // Error
+        }
     }
     putreg32(regval, STM32_ADC1_BASE + STM32_ADC_SQR3_OFFSET);
 
@@ -557,7 +561,9 @@ static int meadow_adc_config_sequence_regs(uint32_t userGpioXferCount, uint8_t *
 
         ret = meadow_adc_fill_seq_chan(&regval, regCount, ADC_SQR3_SQ1_SHIFT, userGpioList + MEADOW_ADC_SEQ_3_REGISTER_TOTAL);
         if (ret < 0)
+        {
             return ret; // Error
+        }
     }
     putreg32(regval, STM32_ADC1_BASE + STM32_ADC_SQR2_OFFSET);
 
@@ -579,7 +585,9 @@ static int meadow_adc_config_sequence_regs(uint32_t userGpioXferCount, uint8_t *
 
         ret = meadow_adc_fill_seq_chan(&regval, regCount, ADC_SQR3_SQ1_SHIFT, userGpioList + MEADOW_ADC_SEQ_3_REGISTER_TOTAL + MEADOW_ADC_SEQ_2_REGISTER_TOTAL);
         if (ret < 0)
+        {
             return ret; // Error
+        }
     }
 
     // Last set the total number of transfers, also in TM32_ADC1_SQR1
@@ -648,10 +656,14 @@ static int meadow_adc_read_injected_temp_vref(uint16_t *adcTempReading, uint16_t
     }
 
     if (adcTempReading != NULL)
+    {
         *adcTempReading = tempAnaIn18;
+    }
 
     if (adcVrefInCal != NULL)
+    {
         *adcVrefInCal = vrefAnaIn17;
+    }
 
     // Set or refresh the calibration reference
     _doubVrefInCal = (double) vrefAnaIn17;
@@ -1117,7 +1129,9 @@ int meadow_adc_configure(uint8_t *gpioList, uint32_t gpioCount, double *resultBu
         for (mapOff = 0; mapOff < MEADOW_ADC_GPIO_CHAN_MAP_LENGTH; mapOff++)
         {
             if (gpioList[gpioListOff] == _gpioAdcChanMap[mapOff])
+            {
                 break; // Found-it's connected to the ADC
+            }
         }
 
         // Did we go through the entire list and not find a match?
@@ -1359,9 +1373,13 @@ int meadow_adc_read_temp_vbat(double *batteryVoltage, double *tempValue)
 
     // Per Data Sheet 2.17, any voltage below 1.65 is not allowed
     if (vbat < 1.0)
+    {
         *batteryVoltage = 0.0;
+    }
     else
+    {
         *batteryVoltage = vbat;
+    }
 
     ret = OK;
 

@@ -119,7 +119,9 @@ size_t hcom_host_cobs_decoder(uint8_t encoded[], size_t length, uint8_t decoded[
     {
         replacement = encoded[encodedOffset]; // Grab next byte
         if (((encodedOffset + replacement) > length) && (replacement != 1))
+        {
             return 0;
+        }
 
         encodedOffset++; // Point to next source
 
@@ -136,7 +138,9 @@ size_t hcom_host_cobs_decoder(uint8_t encoded[], size_t length, uint8_t decoded[
 
         // Sometimes don't need a trailing delimiter added
         if (replacement < 0xff && encodedOffset != length)
+        {
             decoded[decodedOffset++] = HCOM_PROTOCOL_COBS_DELIMITER;
+        }
     }
 
     return decodedOffset;

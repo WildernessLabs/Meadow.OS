@@ -275,7 +275,9 @@ FAR void *hcom_host_recv_pthread(FAR void *arg)
             hcom_host_recv_open_connection();
 
             if (_lowPowerSoon)
+            {
                 continue; // Execute the top of loop, assuming no connection
+            }
         }
 
         if (_firstTimeToConnect)
@@ -305,7 +307,9 @@ FAR void *hcom_host_recv_pthread(FAR void *arg)
 
         // Should we wait a bit before attempting to reconnect?
         if (delayBeforeRetry)
+        {
             sleep(1); // Delay so recurring errors don't waste MCU cycles
+        }
     }
 
     // Thread dies if we get here
@@ -343,7 +347,9 @@ void hcom_host_recv_open_connection()
     while (!_shutting_down)
     {
         if (_lowPowerSoon)
+        {
             break; // Exit here and go to top of receive loop
+        }
 
         // open() itself isn't guarded -- only the assignment to the shared fd is,
         // since open() can block for a while and this loop must not hold
@@ -368,7 +374,9 @@ void hcom_host_recv_open_connection()
         // full power was restored the open failed.
 
         if (_lowPowerSoon)
+        {
             break;
+        }
 
         // Encountered an error
 

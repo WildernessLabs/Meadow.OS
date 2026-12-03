@@ -252,7 +252,9 @@ int hcom_nx_flash_block_offset_to_part_offset(uint32_t startByteAddr, struct mtd
 #endif
 
     if (partNumb != NULL)
+    {
         *partNumb = activePart;
+    }
 
     return OK;
 }

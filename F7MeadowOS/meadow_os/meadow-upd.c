@@ -406,7 +406,9 @@ static int upd_handle_dir_enum(struct upd_dir_enum_cmd *cmd)
 
     d = opendir(cmd->root);
     if (!d)
+    {
         return ENOTDIR;
+    }
     while ((dir = readdir(d)) != NULL)
     {
         if (len + strlen(dir->d_name) + 1 > cmd->resultLength)
@@ -525,9 +527,13 @@ static int upd_handle_spi_data(int cmd, struct upd_spi_data_cmd *data)
                 //           numbToSend, txTempBuf, rxTempBuf);
                 SPI_EXCHANGE(target, txTempBuf, rxTempBuf, 65532);
                 if (txTempBuf)
+                {
                     txTempBuf += 65532;
+                }
                 if (rxTempBuf)
+                {
                     rxTempBuf += 65532;
+                }
                 numbToSend -= 65532;
             }
 
@@ -926,9 +932,13 @@ static int upd_hcom_restore_uart_reconfig(unsigned long arg)
         case MEADOW_RECONFIG_MISCONFIGURED_UART5:
             // F7v2 and CCMv2 use the same user GPIO pins
             if (meadow_hw_version_get() == MEADOW_F7_HW_VERSION_NUMB_F7V1)
+            {
                 stm32_configgpio(GPIO_UART5_TX_V1); // PB13
+            }
             else
+            {
                 stm32_configgpio(GPIO_UART5_TX_V2); // PC12
+            }
             stm32_configgpio(GPIO_UART5_RX);        // PD2
             break;
 

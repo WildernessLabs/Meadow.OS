@@ -93,7 +93,9 @@ int hcom_esp32_util_init_comms_enter_boot_mode()
     int currentNumbAttempts = HCOM_ESP32_MAX_NUMB_CONNECT_ATTEMPTS;
 
     if (_connectionActive)
+    {
         return OK;
+    }
 
     //
     //  We need to stop the UART monitor used to send control signals between the STM & ESP

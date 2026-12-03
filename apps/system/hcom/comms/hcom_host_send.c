@@ -231,9 +231,13 @@ int hcom_host_send_low_power_notification(bool lpStart)
 static bool hcom_trace_is_sending_to_cli(void)
 {
     if (hcom_bbreg_is_bbr_bit_set(HCOM_BBREG_ROUTE_TRACE_MSG_TO_HOST_BIT))
+    {
         return true;
+    }
     else
+    {
         return false;
+    }
 }
 #endif
 
@@ -272,7 +276,9 @@ int hcom_host_send_std_header_msg(HcomProtoHdrMsg_t *hdrMsg, size_t totalMsgLen,
     // EAGAIN is not an error it means the message was blocked
     ret = hcom_host_send_standard_msg(hdrMsg, totalMsgLen, HCOM_XMIT_MAX_BLOCKED_MSEC_NORMAL);
     if (ret < 0 && ret != -EAGAIN)
+    {
         syslog_if_safe(LOG_ERR, "%s@%d-Host xmit err:%d\n", sourceFileName, sourceLineNumber, ret);
+    }
 
     return ret;
 }
@@ -298,7 +304,9 @@ int hcom_host_send_std_data_msg_long_wait(HcomProtoHdrMsg_t *hdrMsg, size_t tota
     // EAGAIN is not an error it means the message was blocked
     ret = hcom_host_send_standard_msg(hdrMsg, totalMsgLen, HCOM_XMIT_MAX_BLOCKED_MSEC_LONG);
     if (ret < 0 && ret != -EAGAIN)
+    {
         syslog_if_safe(LOG_ERR, "%s@%d-Host xmit err:%d\n", sourceFileName, sourceLineNumber, ret);
+    }
 
     return ret;
 }
@@ -324,7 +332,9 @@ int hcom_host_send_std_data_msg(HcomProtoHdrMsg_t *hdrMsg, size_t totalMsgLen, c
     // EAGAIN is not an error it means the message was blocked
     ret = hcom_host_send_standard_msg(hdrMsg, totalMsgLen, HCOM_XMIT_MAX_BLOCKED_MSEC_NORMAL);
     if (ret < 0 && ret != -EAGAIN)
+    {
         syslog_if_safe(LOG_ERR, "%s@%d-Host xmit err:%d\n", sourceFileName, sourceLineNumber, ret);
+    }
 
     return ret;
 }
@@ -340,7 +350,9 @@ int hcom_host_send_standard_msg(HcomProtoHdrMsg_t *hdrMsg, size_t totalLength, u
     int ret;
 
     if (_notInitialized)
+    {
         return -EAGAIN;
+    }
 
     // Only one thread / message at a time can be sent to host
     hcom_host_send_transmit_takesem(&_hostXmitSem);
@@ -373,7 +385,9 @@ void hcom_host_send_header_msg(uint16_t requestType, uint32_t userData, char *so
 {
     int ret = hcom_host_send_buffered_msg(requestType, 0, userData, NULL, 0);
     if (ret < 0 && ret != -EAGAIN) // EAGAIN is not an error it means the message was blocked
+    {
         syslog_if_safe(LOG_ERR, "%s@%d-Host xmit err:%d\n", sourceFileName, sourceLineNumber, ret);
+    }
 }
 
 //=====================================================================
@@ -385,7 +399,9 @@ void hcom_host_send_binary_data_msg(uint16_t requestType, uint32_t userData, uin
 {
     int ret = hcom_host_send_buffered_msg(requestType, 0, userData, bytes, msgLength);
     if (ret < 0 && ret != -EAGAIN) // EAGAIN is not an error it means the message was blocked
+    {
         syslog_if_safe(LOG_ERR, "%s@%d-Host xmit err:%d\n", sourceFileName, sourceLineNumber, ret);
+    }
 }
 
 //=====================================================================
@@ -401,7 +417,9 @@ void hcom_host_send_simple_string_msg(uint16_t requestType, uint32_t userData, c
 
     int ret = hcom_host_send_buffered_msg(requestType, 0, userData, (uint8_t *) shortText, trueStrLen);
     if (ret < 0 && ret != -EAGAIN) // EAGAIN is not an error it means the message was blocked
+    {
         syslog_if_safe(LOG_ERR, "%s@%d-Host xmit err:%d\n", sourceFileName, sourceLineNumber, ret);
+    }
 }
 
 //=====================================================================
@@ -438,10 +456,14 @@ int hcom_host_send_buffered_msg(uint16_t requestType, uint16_t extraData, uint32
     // The current request is answered, even if this send fails (a retry
     // wouldn't fare better)
     if (requestType == HCOM_HOST_REQUEST_TEXT_CONCLUDED)
+    {
         _concludePending = false;
+    }
 
     if (_notInitialized)
+    {
         return -EAGAIN;
+    }
 
     // Only one thread / message at a time can be sent to host
     hcom_host_send_transmit_takesem(&_hostXmitSem);
@@ -536,7 +558,9 @@ void hcom_host_send_build_msg_header(uint16_t requestType, uint16_t extraData, u
 int hcom_host_send_open_transmit_connection()
 {
     if (_comms_write_fd > 1)
+    {
         return OK;
+    }
 
     int openAttempts;
 
@@ -787,7 +811,9 @@ int hcom_host_send_transmit_to_host(FAR uint8_t xmitBuffer[], size_t xmitLength,
         // the message was sent. The next message a caller sends will be handled
         // like any other message.
         if (errno == ENOTCONN)
+        {
             return OK; // Return with _lastXmitBlocked = true
+        }
 
         return -errno;
     } // while (remainingBytes > 0)
@@ -872,7 +898,9 @@ void hcom_host_send_conclude_pending_set(uint16_t rqstType)
 bool hcom_host_send_conclude_is_pending(uint16_t *rqstType)
 {
     if (rqstType != NULL)
+    {
         *rqstType = _concludePendingRqstType;
+    }
     return _concludePending;
 }
 

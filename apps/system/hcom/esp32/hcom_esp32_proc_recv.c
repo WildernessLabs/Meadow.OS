@@ -154,7 +154,9 @@ int hcom_esp32_recv_handle_data(uint8_t *esp32_read_buffer, ssize_t bytesToAdd)
     int ret;
 
     if (_shutting_down)
+    {
         return OK;
+    }
 
     // When first put into programming mode there's a flood of text. This needs
     // to be ignored until the slip data is seen. Slip encoded data from the
@@ -194,7 +196,9 @@ int hcom_esp32_recv_handle_data(uint8_t *esp32_read_buffer, ssize_t bytesToAdd)
             // process a few packets and then retry to add this data
             ret = hcom_esp32_recv_pull_and_process();
             if (ret == HCOM_CIR_BUF_GET_NONE_FOUND)
+            {
                 continue; // There should be room now for the failed add
+            }
 
             if (ret < 0)
             {
@@ -243,7 +247,9 @@ int hcom_esp32_recv_pull_and_process()
         ret = hcom_cirbuf_get_next_packet(_esp_cir_buf, packetBuffer, HCOM_ESP_COMMS_MAX_ESP_PACKET_SIZE, &packetLength);
 
         if (ret == HCOM_CIR_BUF_GET_NONE_FOUND)
+        {
             break; // We've emptied buffer of all full packets
+        }
 
         if (ret == HCOM_CIR_BUF_GET_FOUND_MSG)
         {
@@ -383,9 +389,13 @@ int hcom_esp32_recv_handle_bin_packet(uint8_t *binRecvdData, ssize_t binRecvdLen
     // The 'value' field (4-7) is only used by READ_REG, ESP32 docs say,
     // "Read data as 32-bit word in value field."
     if (mqRecvdData.espMqHdr.command == Esp32CommandReadRegister)
+    {
         mqRecvdData.espMqHdr.value = (uint32_t) decodedMsg[4] + ((uint32_t) decodedMsg[5] << 8) + ((uint32_t) decodedMsg[6] << 16) + ((uint32_t) decodedMsg[7] << 24);
+    }
     else
+    {
         mqRecvdData.espMqHdr.value = 0;
+    }
 
 #if (HCOM_DIAG_INCLUDE_LOG_DEBUG_IN_BUILD > 0)
     syslog(LOG_DEBUG, "%s@%d-Recvd cmd:0x%02x, size:%d, value:0x%08x\n", __FILE__, __LINE__, mqRecvdData.espMqHdr.command, mqRecvdData.espMqHdr.size, mqRecvdData.espMqHdr.value);

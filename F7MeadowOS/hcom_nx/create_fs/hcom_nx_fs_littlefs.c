@@ -166,7 +166,9 @@ int hcom_nx_create_littlefs_mount_format_file_dev(uint32_t partNumb, const char 
     // again but provide the 'force mount' command.
     ret = hcom_nx_create_littlefs_low_level_mount(HCOM_NX_FILE_MOUNT_POINT_SOURCE, targetDevice, HCOM_NX_FILE_MOUNT_FILE_SYS_TYPE, partNumb, NULL);
     if (ret >= 0)
+    {
         return OK; // Mount successful, exit
+    }
 
     // In Legacy Meadow the return value for a corrupt file system
     // was LFS_ERR_CORRUPT, which had a value of -52. A function has been added

@@ -398,7 +398,9 @@ int hcom_nx_exec_ex_update_ESP32()
 
     DIR *dir = opendir(UPDATE_FIRMWARE_DIR);
     if (!dir)
+    {
         return 0;
+    }
     closedir(dir);
 
     for (i = 0; i < filecount; i++)
@@ -508,18 +510,30 @@ int hcom_nx_exec_ex_update_ESP32()
 
 cleanup:
         if (firmware)
+        {
             fclose(firmware);
+        }
         if (file_buf)
+        {
             free(file_buf);
+        }
         if (firmware_md5)
+        {
             fclose(firmware_md5);
+        }
         if (md5_hash_buf)
+        {
             free(md5_hash_buf);
+        }
         if (result < 0)
+        {
             break;
+        }
     }
     if (result > 0)
+    {
         hcom_esp32_exec_add_flash_end();
+    }
     return (result < 0) ? (result * (i + 1)) : (result * i);
 }
 #endif

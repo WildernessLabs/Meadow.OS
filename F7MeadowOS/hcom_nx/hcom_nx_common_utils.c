@@ -257,10 +257,14 @@ void hcom_nx_common_utils_calc_f7_sn(uint8_t mcu6ByteSerialNumb[], char mcu12Cha
     serialNumb[5] = uniqueId[6];                    // 55-48
 
     if (mcu6ByteSerialNumb != NULL)
+    {
         memcpy(mcu6ByteSerialNumb, serialNumb, 6);
+    }
 
     if (mcu12CharSerialNumb == NULL)
+    {
         return;
+    }
 
     // Convert serial number to string. The result is 12 + NULL = 13 bytes
     snprintf_chk(mcu12CharSerialNumb, 16, "%02X%02X%02X%02X%02X%02X", serialNumb[0], serialNumb[1], serialNumb[2], serialNumb[3], serialNumb[4], serialNumb[5]);

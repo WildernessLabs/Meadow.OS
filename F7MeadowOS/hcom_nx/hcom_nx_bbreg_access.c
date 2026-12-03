@@ -59,11 +59,15 @@ uint32_t hcom_nx_bbreg_read_bbr_and_right_justify(uint32_t bitMask)
     uint32_t regValue;
 
     if (bitMask == 0)
+    {
         return 0;
+    }
 
     regValue = getreg32(HCOM_NX_MEADOW_BATTERY_BACKED_REGISTER);
     if (regValue == 0)
+    {
         return 0;
+    }
 
     regValue &= bitMask; // Save only bit in mask
 

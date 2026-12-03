@@ -355,7 +355,9 @@ int pwrmgmt_enter_stm32f7_stop_mode(uint32_t wakeupPeriod)
 
     // Don't sleep for less than 2 seconds
     if (wakeupPeriod < 2)
+    {
         return PWRMGMT_SLEEP_SKIPPED_TOO_SHORT;
+    }
 
     // The STM32F7's internal alarm clock uses day of month and HH:mm:ss but not
     // the month or year. Therefore, the worse case, maximum length, of a delay

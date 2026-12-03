@@ -168,11 +168,15 @@ int hcom_file_lists_all_dev_dir_and_files(const char *name, int indent, uint32_t
             // this directory: the rest of the walk continues, and a directory
             // named 'proc' deeper down (e.g. /meadow0/proc) is listed.
             if (userData == 0 && stackTop == 1 && strcmp(entry->d_name, "proc") == 0)
+            {
                 continue;
+            }
 
             // Don't display /. and /..
             if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
+            {
                 continue;
+            }
 
             snprintf_chk(hostMsg, HCOM_SHORT_HOST_STRING_BUFF_LENGTH, "%*s%s/\n", top->indent, "", entry->d_name);
             hcom_host_send_simple_string_msg(HCOM_HOST_REQUEST_TEXT_INFORMATION, 0, hostMsg, __FILE__, __LINE__);

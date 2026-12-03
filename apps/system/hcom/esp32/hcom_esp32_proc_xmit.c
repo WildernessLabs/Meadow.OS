@@ -111,7 +111,9 @@ static uint8_t hcom_esp32_xmit_calculate_checksum(uint8_t *msgBuffer, int length
 {
     uint8_t check = 0xef;
     for (int i = 0; i < length; i++)
+    {
         check ^= msgBuffer[i];
+    }
 
     return check;
 }
@@ -187,7 +189,9 @@ int hcom_esp32_xmit_build_and_send_msg(uint8_t *msgBody, ssize_t msgBodyLen, uin
         // Timeout is assumed to mean nothing received from ESP32
         // not really an error
         if (ret != -ETIMEDOUT) // ETIMEDOUT = 116
+        {
             syslog(LOG_ERR, "%s@%d-Sending to ESP failed:%d\n", __FILE__, __LINE__, ret);
+        }
 
         return ret;
     }

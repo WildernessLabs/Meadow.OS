@@ -186,7 +186,9 @@ int hcom_file_lists_all_files_in_subdirectories(const HcomProtoHdrMsg_t *hdrMsg,
         {
             // Ignore these directories, we only care about named directories
             if (strcmp(direntry->d_name, ".") == 0 || strcmp(direntry->d_name, "..") == 0)
+            {
                 continue;
+            }
 
             dirCount++;
 

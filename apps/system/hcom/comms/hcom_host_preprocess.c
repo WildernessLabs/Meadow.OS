@@ -279,7 +279,9 @@ static void hcom_host_conclude_if_pending(hcom_dnld_shared_t *dnldShared)
     uint16_t rqstType;
 
     if (!hcom_host_send_conclude_is_pending(&rqstType))
+    {
         return;
+    }
 
     switch (rqstType)
     {
@@ -463,7 +465,9 @@ int hcom_host_process_run_loop()
         // saving bytes. Once a full message detected route it for processing.
         size_t decodedPacketSize = hcom_host_cobs_decoder(_packet_dest_buf, --dataLength, _decode_dest_buf);
         if (decodedPacketSize == 0)
+        {
             continue;
+        }
 
         // Make sure the packet isn't too large
         if (decodedPacketSize > HCOM_PROTOCOL_CURRENT_PACKET_MAX_SIZE)
