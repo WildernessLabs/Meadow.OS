@@ -41,6 +41,8 @@
 #   modernize-return-braced-init-list      Turned off by choice; with the project's return (value);
 #                                          style the braced form reads as return ({...});.
 #   modernize-avoid-variadic-functions     Logging is printf-style, by design.
+#   readability-uppercase-literal-suffix   Turned off by choice; lower-case literal suffixes
+#                                          (10u, 1ul) are not reported.
 #
 #   readability-implicit-bool-conversion stays on, but allows if (pointer), which the code
 #   uses throughout.
@@ -67,7 +69,8 @@ Checks: >
   -readability-trailing-comma,
   -bugprone-signed-bitwise,
   -modernize-return-braced-init-list,
-  -modernize-avoid-variadic-functions
+  -modernize-avoid-variadic-functions,
+  -readability-uppercase-literal-suffix
 
 WarningsAsErrors: ''
 
