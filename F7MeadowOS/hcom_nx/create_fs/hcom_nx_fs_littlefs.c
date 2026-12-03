@@ -49,7 +49,6 @@
     #include <nuttx/mtd/mtd.h>
     #include <fs/littlefs/littlefs/lfs.h> // There must be a better way!
     #include <dirent.h>
-    #include <errno.h>
     #include <meadow/meadow_partition_share.h>
 
     #if (HCOM_NX_CREATE_FS_INCLUDE_DEBUG_LOGGING > 0)

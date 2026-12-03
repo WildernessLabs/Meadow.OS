@@ -58,8 +58,6 @@
 #include "../misc/meadow_logging.h"
 #include "stm32_uid.h" // stm32_get_uniqueid()
 
-#include "hcom_nx_common.h"
-
 #include "hcom_nx_config_manager.h"
 #include "hcom_nx_config_manager_yaml.h"
 

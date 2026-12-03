@@ -46,11 +46,9 @@
 #include <stdbool.h>
 #include <assert.h>
 #include <errno.h>
-#include <syslog.h>
 #include <debug.h>
 #include <net/if.h>
 #include <netinet/in.h>
-#include <sys/socket.h>
 #include <netinet/tcp.h>
 #include <nuttx/semaphore.h>
 #include <nuttx/net/net.h>
