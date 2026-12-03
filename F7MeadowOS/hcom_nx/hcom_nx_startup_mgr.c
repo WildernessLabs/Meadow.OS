@@ -256,7 +256,7 @@ int hcom_nx_setup_mgr(FAR struct mtd_dev_s *mtd)
 #endif
 
 #ifdef CONFIG_MEADOW_ESPCP_MANAGER
-    bool reset_esp32 = config->reset_esp32_at_startup;
+    bool reset_esp32 = (config->reset_esp32_at_startup != 0);
 #endif
 
 #if HCOM_DIAG_INCLUDE_NX_STARTUP_SYSLOG > 0
@@ -274,7 +274,7 @@ int hcom_nx_setup_mgr(FAR struct mtd_dev_s *mtd)
 
 #ifdef CONFIG_RAMLOG_SYSLOG
     // Start trace messaging if so configured
-    hcom_nx_trace_insure_correct_config((config->use_uart1_for_trace ? true : false), false, (config->use_uart1_for_profiling ? true : false));
+    hcom_nx_trace_insure_correct_config((config->use_uart1_for_trace != 0), false, (config->use_uart1_for_profiling != 0));
 #endif
     hcom_nx_config_unlock();
 

@@ -1224,7 +1224,7 @@ static int mint_config_interrupt_remove(struct mint_gpio_int_config *cfg, struct
 
     // Tell Nuttx to forget about this interrupt first, before touching the
     // timed list or process state below.
-    int gpioSetEventRet = stm32_gpiosetevent(gpioInfoAddr->PinId, 0, 0, 0, NULL, NULL);
+    int gpioSetEventRet = stm32_gpiosetevent(gpioInfoAddr->PinId, false, false, false, NULL, NULL);
     if (gpioSetEventRet < 0)
     {
         syslog(LOG_ERR, "%s@%d-stm32_gpiosetevent returned, ret:%d\n", __FILE__, __LINE__, gpioSetEventRet);
@@ -1330,9 +1330,9 @@ static int mint_config_interrupt_new(struct mint_gpio_int_config *cfg, struct in
         // This call also includes stm32_configgpio() to configure the GPIO
         ret = stm32_gpiosetevent(
             cfgset,                   // Nuttx cfgset
-            1,                        // risingEdge,
-            1,                        // fallingEdge,
-            0,                        // event
+            true,                     // risingEdge,
+            true,                     // fallingEdge,
+            false,                    // event
             mint_gpio_need_delay_isr, // Need delay GPIO ISR
             gpioInfoAddr);            // GPIO information address
 
@@ -1359,9 +1359,9 @@ static int mint_config_interrupt_new(struct mint_gpio_int_config *cfg, struct in
         // This call also includes stm32_configgpio() to configure the GPIO
         ret = stm32_gpiosetevent(
             cfgset,                   // Nuttx cfgset
-            cfg->risingEdge,          // risingEdge,
-            cfg->fallingEdge,         // fallingEdge,
-            0,                        // event
+            (cfg->risingEdge != 0u),  // risingEdge,
+            (cfg->fallingEdge != 0u), // fallingEdge,
+            false,                    // event
             mint_gpio_need_delay_isr, // Need delay GPIO ISR
             gpioInfoAddr);            // GPIO information address
 
@@ -1387,12 +1387,12 @@ static int mint_config_interrupt_new(struct mint_gpio_int_config *cfg, struct in
         // read the state and hope for the best.
         // This call also includes stm32_configgpio() to configure the GPIO
         ret = stm32_gpiosetevent(
-            cfgset,                 // Nuttx cfgset
-            cfg->risingEdge,        // risingEdge,
-            cfg->fallingEdge,       // fallingEdge,
-            0,                      // event
-            mint_gpio_no_delay_isr, // No delay GPIO ISR
-            gpioInfoAddr);          // GPIO information address
+            cfgset,                   // Nuttx cfgset
+            (cfg->risingEdge != 0u),  // risingEdge,
+            (cfg->fallingEdge != 0u), // fallingEdge,
+            false,                    // event
+            mint_gpio_no_delay_isr,   // No delay GPIO ISR
+            gpioInfoAddr);            // GPIO information address
 
         if (ret >= 0)
         {

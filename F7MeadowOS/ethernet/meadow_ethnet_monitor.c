@@ -269,9 +269,9 @@ int meadow_eth_mon_config_lan9355_irq()
     // status down
     ret = stm32_gpiosetevent(
         MEADOW_ETH_LAN9355_IRQ_PIN,         // Nuttx cfgset
-        1,                                  // Rising Edge,
-        0,                                  // Falling Edge,
-        0,                                  // Event
+        true,                               // Rising Edge,
+        false,                              // Falling Edge,
+        false,                              // Event
         meadow_eth_monitor_link_status_isr, // ISR
         NULL);
 
@@ -287,7 +287,7 @@ int meadow_eth_mon_config_lan9355_irq()
 // meadow_eth_mon_reenable_lan9355_irq().
 int meadow_eth_mon_disable_lan9355_irq(void)
 {
-    return stm32_gpiosetevent(MEADOW_ETH_LAN9355_IRQ_PIN, 0, 0, 0, NULL, NULL);
+    return stm32_gpiosetevent(MEADOW_ETH_LAN9355_IRQ_PIN, false, false, false, NULL, NULL);
 }
 
 //=============================================================
@@ -297,9 +297,9 @@ int meadow_eth_mon_reenable_lan9355_irq(void)
 {
     return stm32_gpiosetevent(
         MEADOW_ETH_LAN9355_IRQ_PIN,         // Nuttx cfgset
-        1,                                  // Rising Edge,
-        0,                                  // Falling Edge,
-        0,                                  // Event
+        true,                               // Rising Edge,
+        false,                              // Falling Edge,
+        false,                              // Event
         meadow_eth_monitor_link_status_isr, // ISR
         NULL);
 }

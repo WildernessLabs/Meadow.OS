@@ -659,7 +659,7 @@ void hcom_nx_config_manager_logger(cyaml_log_t level, void *context, const char 
  ****************************************************************************/
 int hcom_nx_config_is_valid_host_name(const char *host_name)
 {
-    bool result = 1;
+    bool result = true;
 
     if ((host_name != NULL) && (strlen(host_name) <= HOST_NAME_MAX) && (strlen(host_name) > 0) && isalpha(host_name[0]))
     {
@@ -667,17 +667,17 @@ int hcom_nx_config_is_valid_host_name(const char *host_name)
         {
             if (!(isalnum(*ch) || (*ch == '-') || (*ch == '_')))
             {
-                result = 0;
+                result = false;
                 break;
             }
         }
     }
     else
     {
-        result = 0;
+        result = false;
     }
 
-    return (result);
+    return (result ? 1 : 0);
 }
 
 /****************************************************************************
@@ -1942,7 +1942,7 @@ static meadow_configuration_t *hcom_nx_config_process_meadow_config_file(void)
                     meadow_configuration->automatically_start_network = hcom_nx_config_parse_boolean(configuration->coprocessor->automatically_start_network, false);
                     meadow_configuration->maximum_retry_count = hcom_nx_config_parse_unsigned_integer(configuration->coprocessor->maximum_retry_count, 3);
                     meadow_configuration->esp_log_destination = hcom_nx_config_esp_log_destination(configuration->coprocessor->log_destination);
-                    meadow_configuration->esp_retrieve_core_dump = hcom_nx_config_parse_boolean(configuration->coprocessor->retrieve_core_dump, false);
+                    meadow_configuration->esp_retrieve_core_dump = (hcom_nx_config_parse_boolean(configuration->coprocessor->retrieve_core_dump, false) != 0u);
                     if (configuration->coprocessor->log_components != NULL)
                     {
                         if (hcom_nx_validate_esp_log_components(configuration->coprocessor->log_components) == NULL)
@@ -2783,7 +2783,7 @@ void hcom_nx_config_process_wifi_credentials_file(void)
         {
             if (credentials->credentials != NULL)
             {
-                bool clear_credentials = hcom_nx_config_parse_boolean(credentials->credentials->clear_default_credentials, false);
+                bool clear_credentials = (hcom_nx_config_parse_boolean(credentials->credentials->clear_default_credentials, false) != 0u);
                 if (!clear_credentials)
                 {
                     if ((credentials->credentials->ssid != NULL) && (strlen(credentials->credentials->ssid) <= MAXIMUM_SSID_LENGTH) && (strlen(credentials->credentials->ssid) > 0))

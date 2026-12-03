@@ -106,7 +106,7 @@ void hcom_bbr_tests(uint32_t userData)
     // Test if expected bit is set
     hcom_bbreg_write_bbr(BBR_TEST_VALUE_0x00010000);
     bool bitsettest = hcom_bbreg_is_bbr_bit_set(BBR_TEST_VALUE_0x00010000);
-    syslog(LOG_MTEST, "Register Tests 3: Expected 1 and got %d\n", bitsettest);
+    syslog(LOG_MTEST, "Register Tests 3: Expected 1 and got %d\n", (int) bitsettest);
 
     // Clear bit and insure it's clear
     hcom_bbreg_write_bbr(BBR_TEST_VALUE_0x00010000);
@@ -118,7 +118,7 @@ void hcom_bbr_tests(uint32_t userData)
     hcom_bbreg_write_bbr(0);
     hcom_bbreg_set_bbr_bits(BBR_TEST_VALUE_0x00010000);
     bitsettest = hcom_bbreg_is_bbr_bits_set_n_clear(BBR_TEST_VALUE_0x00010000);
-    syslog(LOG_MTEST, "Register Tests 5: Expected 1 and got %d\n", bitsettest);
+    syslog(LOG_MTEST, "Register Tests 5: Expected 1 and got %d\n", (int) bitsettest);
 
     testValue = hcom_bbreg_read_bbr();
     syslog(LOG_MTEST, "Register Tests 6: Expected 0x%08x and got 0x%08lx\n", BBR_TEST_VALUE_0, testValue);

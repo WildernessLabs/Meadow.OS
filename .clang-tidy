@@ -45,7 +45,8 @@
 #                                          (10u, 1ul) are not reported.
 #
 #   readability-implicit-bool-conversion stays on, but allows if (pointer), which the code
-#   uses throughout.
+#   uses throughout, and the results of comparisons and logical operators (==, &&, ||, !),
+#   which are int in C: without this, bool ok = (a == b); is reported and its fix adds != 0.
 #
 Checks: >
   -*,
@@ -87,3 +88,4 @@ FormatStyle: file
 
 CheckOptions:
   readability-implicit-bool-conversion.AllowPointerConditions: true
+  readability-implicit-bool-conversion.AllowLogicalOperatorConversion: true

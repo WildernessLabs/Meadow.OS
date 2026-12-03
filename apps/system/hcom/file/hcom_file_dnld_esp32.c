@@ -288,7 +288,7 @@ void hcom_file_dnld_esp32_file_end(uint32_t userData)
     int ret;
     int flashEndResult = 0;
     char hostMsg[HCOM_MED_SHORT_HOST_STRING_BUFF_LENGTH];
-    bool lastFile = userData == 1 ? true : false;
+    bool lastFile = (userData == 1);
 
     // Since we're about to finish the data download, stop and cleanup
     // watchdog as it's no longer needed.

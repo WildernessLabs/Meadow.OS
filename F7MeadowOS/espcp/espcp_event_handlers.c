@@ -672,7 +672,7 @@ static void espcp_network_connected_event_handler(espcp_message_t *message)
         meadow_configuration_t *config = hcom_nx_config_get_pointer();
         if (config != NULL)
         {
-            get_time = config->get_network_time_at_startup;
+            get_time = (config->get_network_time_at_startup != 0u);
 
             if (message->payload != NULL)
             {
@@ -719,7 +719,7 @@ static void espcp_network_disconnected_event_handler(espcp_message_t *message)
         meadow_configuration_t *config = hcom_nx_config_get_pointer();
         if (config != NULL)
         {
-            get_time = config->get_network_time_at_startup;
+            get_time = (config->get_network_time_at_startup != 0u);
             if (config->default_interface != NULL)
             {
                 config->default_interface->gateway_changed = false;
