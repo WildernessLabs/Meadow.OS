@@ -120,7 +120,7 @@ static void hcom_nx_trace_msg_wait_sem(sem_t *semaphore);
 static void hcom_nx_trace_kthread_exit_initiate(void);
 static void hcom_nx_trace_kthread_exit_cleanup(void);
 static void hcom_nx_trace_msg_sig_recv(int signo, FAR siginfo_t *info, FAR void *context);
-static void hcom_nx_uart_direct(int priority, const char *outputMsg, ...);
+static void hcom_nx_uart_direct(int priority, const char *fmt, ...);
 
 //=========================================================================
 // Returns the current time as a 32-bit number representing millisec time.

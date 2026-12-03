@@ -124,7 +124,7 @@ uint16_t g_current_hcom_maximum_packet_size = HCOM_PROTOCOL_CURRENT_PACKET_MAX_S
  ****************************************************************************/
 
 static void hcom_host_send_build_msg_header(uint16_t requestType, uint16_t extraData, uint32_t userData, uint8_t *xmitBuffer);
-static int hcom_host_send_buffered_msg(uint16_t requestType, uint16_t extraData, uint32_t userData, uint8_t *msgBuffer, size_t msgLength);
+static int hcom_host_send_buffered_msg(uint16_t requestType, uint16_t extraData, uint32_t userData, uint8_t *origMsg, size_t msgLength);
 static int hcom_host_send_standard_msg(HcomProtoHdrMsg_t *hdrMsg, size_t totalLength, uint32_t maxBlockedMs);
 static int hcom_host_send_transmit_to_host(FAR uint8_t xmitBuffer[], size_t xmitLength, uint32_t maxBlockedMs);
 static bool hcom_host_send_is_host_xmit_blocked(void);

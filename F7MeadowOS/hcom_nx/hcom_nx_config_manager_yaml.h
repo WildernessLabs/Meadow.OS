@@ -1,6 +1,6 @@
 #include "../libcyaml/cyaml.h"
 
-extern void hcom_nx_config_manager_logger(cyaml_log_t, void *, const char *, va_list);
+extern void hcom_nx_config_manager_logger(cyaml_log_t level, void *context, const char *format, va_list args);
 
 /**
  *  Configuration for the CYAML library.

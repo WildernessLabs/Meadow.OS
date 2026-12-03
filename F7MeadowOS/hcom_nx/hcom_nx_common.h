@@ -136,7 +136,7 @@ extern "C"
 
     // External flash
     int hcom_nx_exec_ex_flash_setup(FAR struct mtd_dev_s *mtd);
-    int hcom_nx_exec_ex_flash_mono_flash(struct hcom_nx_cmd_data *cmd_data);
+    int hcom_nx_exec_ex_flash_mono_flash(struct hcom_nx_cmd_data *cmdData);
     int hcom_nx_exec_ex_flash_erase_ex_flash(struct hcom_nx_cmd_data *cmdData);
     int hcom_nx_exec_ex_flash_verify_ex_flash(struct hcom_nx_cmd_data *cmdData);
     int hcom_nx_exec_ex_flash_renew_file_system(struct hcom_nx_cmd_data *cmdData);
@@ -144,7 +144,7 @@ extern "C"
     int hcom_nx_exec_ex_flash_OS_update_flash2(void);
     uint32_t hcom_nx_exec_ex_flash_get_block_size(void);
     uint32_t hcom_nx_exec_ex_flash_get_erase_block_size(void);
-    int hcom_nx_exec_ex_flash_get_geometry(struct mtd_geometry_s *);
+    int hcom_nx_exec_ex_flash_get_geometry(struct mtd_geometry_s *geometry);
     int hcom_nx_exec_ex_flash_read_absolute_block(uint32_t blockNumber, void *destinationAddress);
     int hcom_nx_exec_ex_flash_write_buffer_to_flash(uint8_t *data_buf, off_t size, off_t offset);
     int hcom_nx_exec_ex_flash_copy_blocks_to_memory(uint32_t startBlock, void *destinationAddress, uint32_t numberOfBlocks);
@@ -181,11 +181,11 @@ static inline bool hcom_nx_trace_msg_is_shutting_down(void)
     // Low-level file system support
     int hcom_nx_create_fs_initialize(FAR struct mtd_dev_s *mtd);
     bool hcom_nx_fs_is_mounted(uint32_t partitionId);
-    int hcom_nx_fs_1st_erase_sector_of_partition(uint32_t partitionId);
+    int hcom_nx_fs_1st_erase_sector_of_partition(uint32_t partitionNumber);
 
     #ifdef CONFIG_FS_LITTLEFS
-    int hcom_nx_create_one_littlefs_file_dev(uint32_t partitionId, struct mtd_dev_s *partMtd);
-    int hcom_nx_create_littlefs_mount_format_file_dev(uint32_t partitionId, const char *mountPoint);
+    int hcom_nx_create_one_littlefs_file_dev(uint32_t partNumb, struct mtd_dev_s *partitionMtd);
+    int hcom_nx_create_littlefs_mount_format_file_dev(uint32_t partNumb, const char *targetDevice);
     #endif
 
     #ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT

@@ -122,15 +122,15 @@ char **hcom_nx_fs_get_partition_names(void);
 uint32_t *hcom_nx_fs_get_partition_offsets(void);
 
 // Expects absolute byte starting address
-int hcom_nx_flash_block_offset_to_part_offset(uint32_t flashBlockNum, struct mtd_dev_s **partMtd, uint32_t *partNumb, uint32_t *addrOfBlock);
+int hcom_nx_flash_block_offset_to_part_offset(uint32_t startByteAddr, struct mtd_dev_s **partMtd, uint32_t *partNumb, uint32_t *partBlockOff);
 
 // Partition aware MTD read function
-int partMtdBRead(uint32_t startBlock, uint32_t numberOfBlocks, uint8_t *destBuff);
+int partMtdBRead(uint32_t startBlock, uint32_t numbBlocks, uint8_t *destBuff);
 
 // Partition aware MTD write function
-int partMtdBWrite(uint32_t startBlock, uint32_t numberOfBlocks, uint8_t *sourceBuff);
+int partMtdBWrite(uint32_t startBlock, uint32_t numbBlocks, uint8_t *sourceBuff);
 
 // Partition aware MTD erase function
-int partMtdErase(uint32_t startBlock, uint32_t numberOfBlocks);
+int partMtdErase(uint32_t startBlock, uint32_t numbBlocks);
 
 #endif // __INCLUDE_MEADOWOS_PARTITION_SHARE_H

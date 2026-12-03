@@ -62,12 +62,12 @@ typedef enum { mfl_info, mfl_debug, mfl_warning, mfl_error } meadow_file_logging
  * Public Functions
  ****************************************************************************/
 
-void meadow_logging_write_to_file(const char *, meadow_file_logging_level_t, const char *);
-void meadow_logging_write(meadow_file_logging_level_t, const char *);
-void meadow_logging_clear_logfile(const char *);
+void meadow_logging_write_to_file(const char *filename, meadow_file_logging_level_t level, const char *message);
+void meadow_logging_write(meadow_file_logging_level_t level, const char *message);
+void meadow_logging_clear_logfile(const char *filename);
 void meadow_logging_clear_os_logfile(void);
 void meadow_logging_init_os_logging(void);
-void meadow_logging_send_log_file_to_syslog(const char *);
+void meadow_logging_send_log_file_to_syslog(const char *filename);
 void meadow_logging_send_os_log_file_to_syslog(void);
 
 #endif // __MEADOW_FILE_LOGGING_H__

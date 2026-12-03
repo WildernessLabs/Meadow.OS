@@ -312,7 +312,7 @@ typedef struct espcp_configuration_s espcp_configuration_t;
  ****************************************************************************/
 void espcp_early_init(void);
 int espcp_late_init(void);
-void espcp_send_data_over_spi(void *, void *, size_t);
+void espcp_send_data_over_spi(void *tx, void *rx, size_t buffer_length);
 espcp_configuration_t *espcp_get_configuration(void);
 bool espcp_is_ready(void);
 bool espcp_should_reset_at_startup(void);
@@ -326,6 +326,6 @@ void espcp_deep_sleep(void);
 void espcp_wakeup(void);
 int espcp_wait_for_spi_ready(void);
 void espcp_signal_spi_ready(void);
-void espcp_process_reset_control_signal(const char *);
+void espcp_process_reset_control_signal(const char *line);
 
 #endif /* __ESPCP_COPROCESSOR_H */

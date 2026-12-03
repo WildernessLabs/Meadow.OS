@@ -141,17 +141,17 @@ static int upd_hcom_get_mcu_ser_numb(unsigned long arg);
 static int upd_hcom_restore_uart_reconfig(unsigned long arg);
 #endif
 
-static int upd_handle_i2c(int cmd, struct upd_i2c_cmd *);
-static int upd_handle_i2c_locked(int cmd, struct upd_i2c_cmd *);
+static int upd_handle_i2c(int cmd, struct upd_i2c_cmd *data);
+static int upd_handle_i2c_locked(int cmd, struct upd_i2c_cmd *data);
 static struct spi_dev_s *get_spi_bus(int busNumber);
-static int upd_handle_spi_data(int cmd, struct upd_spi_data_cmd *);
-static int upd_handle_spi_speed(int cmd, struct upd_spi_speed_cmd *);
-static int upd_handle_spi_mode(int cmd, struct upd_spi_mode_cmd *);
+static int upd_handle_spi_data(int cmd, struct upd_spi_data_cmd *data);
+static int upd_handle_spi_speed(int cmd, struct upd_spi_speed_cmd *data);
+static int upd_handle_spi_mode(int cmd, struct upd_spi_mode_cmd *data);
 static int upd_handle_spi_bits(int cmd, struct upd_spi_bits_cmd *data);
-static int upd_handle_dir_enum(struct upd_dir_enum_cmd *);
+static int upd_handle_dir_enum(struct upd_dir_enum_cmd *cmd);
 static int upd_handle_sleep_command(struct upd_sleep_cmd *cmd);
 
-static int upd_get_set_configuration_value(upd_get_set_configuration_value_t *);
+static int upd_get_set_configuration_value(upd_get_set_configuration_value_t *data);
 
 /****************************************************************************
  * Private Data

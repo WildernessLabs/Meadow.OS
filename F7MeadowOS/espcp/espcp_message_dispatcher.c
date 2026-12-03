@@ -124,10 +124,10 @@ static uint32_t g_send_responses_pending = 0;
  * Private (static) Function Prototypes
  ****************************************************************************/
 
-static bool espcp_process_immediate_messages(espcp_message_t *);
-static int espcp_send_packet(espcp_configuration_t *, espcp_message_t *);
-static void espcp_send_acknowledgement(espcp_configuration_t *, espcp_message_t *, espcp_status_codes_t);
-static int espcp_get_message_header_acknowledgement(espcp_configuration_t *, espcp_message_t *);
+static bool espcp_process_immediate_messages(espcp_message_t *message);
+static int espcp_send_packet(espcp_configuration_t *configuration, espcp_message_t *message);
+static void espcp_send_acknowledgement(espcp_configuration_t *configuration, espcp_message_t *message, espcp_status_codes_t status_code);
+static int espcp_get_message_header_acknowledgement(espcp_configuration_t *configuration, espcp_message_t *sent);
 
 /****************************************************************************
  * Public Function Prototypes

@@ -75,7 +75,7 @@ static bool _lastPacketWasCommand;
  * Private Function Prototypes
  ****************************************************************************/
 
-static int hcom_host_handle_packet(hcom_dnld_shared_t *dnldShared, const uint8_t *packet, const size_t packetSize);
+static int hcom_host_handle_packet(hcom_dnld_shared_t *dnldShared, const uint8_t *packet, const size_t decodedSize);
 static int hcom_host_process_run_loop(void);
 static bool hcom_host_process_is_stm32f7_dnld_active(hcom_dnld_shared_t *dnldShared);
 static void hcom_host_conclude_if_pending(hcom_dnld_shared_t *dnldShared);
