@@ -380,7 +380,6 @@ void *hcom_nx_trace_msg_kthread(int argc, char *argv[])
 // Need a signal handler or the default Nuttx behavior kicks in
 void hcom_nx_trace_msg_sig_recv(int signo, FAR siginfo_t *info, FAR void *context)
 {
-    return;
 }
 
 //==========================================================================
