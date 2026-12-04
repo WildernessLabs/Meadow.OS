@@ -128,7 +128,7 @@ static uint32_t hcom_nx_trace_get_time_ms(void)
 {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (((uint32_t) ts.tv_sec * MSEC_PER_SEC) + ts.tv_nsec / NSEC_PER_MSEC);
+    return (((uint32_t) ts.tv_sec * MSEC_PER_SEC) + (ts.tv_nsec / NSEC_PER_MSEC));
 }
 
 /****************************************************************************

@@ -401,7 +401,7 @@ static void meadow_dac_player_drain(struct meadow_dac_player_s *pl)
         return; /* Stopped or replaced */
     }
 
-    tries = (MEADOW_DAC_STREAM_DEF_RING * 100) / pl->rate + 100;
+    tries = ((MEADOW_DAC_STREAM_DEF_RING * 100) / pl->rate) + 100;
 
     for (;;)
     {
