@@ -892,7 +892,8 @@ int hcom_mono_remote_dbg_open_mono_sock()
 int mono_main_proxy(int argcX, char *argvX[])
 {
     int dbgSD;
-    int argc, i;
+    int argc;
+    int i;
     char **argv;
 
     if (hcom_mono_remote_dbg_is_active())
