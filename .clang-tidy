@@ -43,6 +43,8 @@
 #   modernize-avoid-variadic-functions     Logging is printf-style, by design.
 #   readability-uppercase-literal-suffix   Turned off by choice; lower-case literal suffixes
 #                                          (10u, 1ul) are not reported.
+#   readability-redundant-nested-if        Turned off by choice; nested if statements are not
+#                                          merged into one condition.
 #
 #   readability-implicit-bool-conversion stays on, but allows if (pointer), which the code
 #   uses throughout, and the results of comparisons and logical operators (==, &&, ||, !),
@@ -71,7 +73,8 @@ Checks: >
   -bugprone-signed-bitwise,
   -modernize-return-braced-init-list,
   -modernize-avoid-variadic-functions,
-  -readability-uppercase-literal-suffix
+  -readability-uppercase-literal-suffix,
+  -readability-redundant-nested-if
 
 WarningsAsErrors: ''
 
