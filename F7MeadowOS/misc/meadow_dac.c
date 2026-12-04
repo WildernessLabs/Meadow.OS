@@ -608,7 +608,7 @@ static int meadow_dac_copy_oneshot(const uint16_t *samples, uint32_t count, uint
             return -EINVAL;
         }
 
-        pos = ((uint64_t) (count - 1) << 16) / step + 1;
+        pos = (((uint64_t) (count - 1) << 16) / step) + 1;
         if (pos > MEADOW_DAC_WAVE_MAX_SAMPLES)
         {
             return -EINVAL;

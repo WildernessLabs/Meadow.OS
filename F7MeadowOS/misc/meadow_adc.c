@@ -1349,7 +1349,7 @@ int meadow_adc_read_temp_vbat(double *batteryVoltage, double *tempValue)
     // a temperature value. To do the best conversion the information defined
     // in the Data Sheet needs to be incorporated.
     // The following equation came from http://efton.sk/STM32/STM32_VREF.pdf.
-    *tempValue = calAtDegC30_t1 + (calAtDegC110_t2 - calAtDegC30_t1) * ((double) adcTempReading * calRefVal_CAL - tempCal1_TEMP1 * _doubVrefInCal) / (_doubVrefInCal * (tempCal2_TEMP2 - tempCal1_TEMP1));
+    *tempValue = calAtDegC30_t1 + ((calAtDegC110_t2 - calAtDegC30_t1) * (((double) adcTempReading * calRefVal_CAL) - (tempCal1_TEMP1 * _doubVrefInCal)) / (_doubVrefInCal * (tempCal2_TEMP2 - tempCal1_TEMP1)));
 
     // Now do the same for the battery voltage
     uint16_t adcBatteryReading;

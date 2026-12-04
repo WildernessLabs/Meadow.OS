@@ -738,7 +738,7 @@ int hcom_host_send_transmit_to_host(FAR uint8_t xmitBuffer[], size_t xmitLength,
                 isBlocked = true;
             }
 
-            long blockedMs = (blockedNow.tv_sec - blockedSince.tv_sec) * 1000L + (blockedNow.tv_nsec - blockedSince.tv_nsec) / 1000000L;
+            long blockedMs = ((blockedNow.tv_sec - blockedSince.tv_sec) * 1000L) + ((blockedNow.tv_nsec - blockedSince.tv_nsec) / 1000000L);
 
             if (blockedMs < (long) maxBlockedMs)
             {

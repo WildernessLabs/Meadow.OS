@@ -918,7 +918,7 @@ static int meadow_measure_freq_cfg_timer_hardware(mdwFreqTimerInfo_t *mdwFreqTim
     // Must be between 0 and 0xffff. Setting the prescaler value to 0 to allow
     // highest speed.
     // Note: A prescaler value of 1 will divide the clock by 2.
-    uint16_t prescaler = (meadow_measure_freq_get_max_clock(mdwFreqTimerInfo) / (MEADOW_FREQ_CLOCK_FREQ) -1);
+    uint16_t prescaler = ((meadow_measure_freq_get_max_clock(mdwFreqTimerInfo) / (MEADOW_FREQ_CLOCK_FREQ)) - 1);
     putreg16(prescaler, timerBase + STM32_GTIM_PSC_OFFSET);
 #if (MEADOW_MEASURE_FREQ_INCLUDE_DIAG_OUTPUT > 0)
     syslog(LOG_MDIAG, "--->%s@%d prescaler value:%u\n", __FILE__, __LINE__, prescaler);
