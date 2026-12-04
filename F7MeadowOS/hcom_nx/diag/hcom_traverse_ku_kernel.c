@@ -431,7 +431,7 @@ int hcom_traverse_ku_send(enum HcomTraverseKUType traverseType, uint16_t request
                     nxmutex_unlock(&_sendPipeLock);
                 }
                 usleep(20 * 1000);
-                break;                   // Break out of inner loop
+                break;              // Break out of inner loop
             }
             if (written == -EAGAIN) // EAGAIN
             {
