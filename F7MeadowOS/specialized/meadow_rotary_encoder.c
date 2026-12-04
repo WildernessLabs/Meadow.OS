@@ -281,7 +281,6 @@ static void meadow_rotary_encoder_read_now(rotaryEncoderInfo_t *rotaryEncoderInf
     // Prep for next read
     rotaryEncoderInfo->prevCount = rotaryEncoderInfo->totalCount;
     leave_critical_section(flags);
-    return;
 }
 
 //========================================================================

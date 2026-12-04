@@ -436,7 +436,6 @@ static void ntp_worker(void *arg)
     {
         work_queue(LPWORK, &ntp_work_queue, ntp_worker, NULL, SEC2TICK(refresh_period));
     }
-    return;
 }
 
 /****************************************************************************

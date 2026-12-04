@@ -113,7 +113,6 @@ static void meadow_gpio_counter_read_now(gpioCounterInfo_t *gpioCounterInfo, gpi
 
     // How much did the count change?
     gpioCntReadData->gpioCountChange = countDiff;
-    return;
 }
 
 //========================================================================

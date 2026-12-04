@@ -855,7 +855,6 @@ void syslog_if_safe(int priority, FAR const IPTR char *fmt, ...)
     }
 
     // Can't send directly to the host because this would be recursive.
-    return;
 #else
     // If Nuttx is configured for outputting syslogs to the console via UART
     // then this works. But, obviously, these cannot be routed to the host PC.
