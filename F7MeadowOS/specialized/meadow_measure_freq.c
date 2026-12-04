@@ -1188,8 +1188,12 @@ int meadow_measure_freq_return_freq_info(mdwFreqReturnData_t *returnData)
     // fresh 'end', or lose a count increment that lands between the read and
     // the reset.
     bool useDutyCycle;
-    uint32_t bgnResultCnt, bgnResultOvr, midResultCnt, midResultOvr;
-    uint32_t endResultCnt, endResultOvr;
+    uint32_t bgnResultCnt;
+    uint32_t bgnResultOvr;
+    uint32_t midResultCnt;
+    uint32_t midResultOvr;
+    uint32_t endResultCnt;
+    uint32_t endResultOvr;
     uint64_t gpioCountForAvg;
     uint64_t startTimeForAvg;
 #if (MEADOW_MEASURE_FREQ_INCLUDE_DIAG_DUTY_CYCLE_TRACE > 0)

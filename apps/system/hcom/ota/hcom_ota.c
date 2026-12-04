@@ -327,7 +327,8 @@ static const int PEM_SIZE = 4096;
 static int dev_random_entropy_poll(void *data, unsigned char *output, size_t len, size_t *olen)
 {
     FILE *file;
-    size_t ret, left = len;
+    size_t ret;
+    size_t left = len;
     unsigned char *p = output;
     ((void) data);
 
@@ -362,7 +363,14 @@ static int dev_random_entropy_poll(void *data, unsigned char *output, size_t len
 static void ota_rsa_init(void)
 {
     int ret;
-    mbedtls_mpi N, P, Q, D, E, DP, DQ, QP;
+    mbedtls_mpi N;
+    mbedtls_mpi P;
+    mbedtls_mpi Q;
+    mbedtls_mpi D;
+    mbedtls_mpi E;
+    mbedtls_mpi DP;
+    mbedtls_mpi DQ;
+    mbedtls_mpi QP;
     mbedtls_mpi_init(&N);
     mbedtls_mpi_init(&P);
     mbedtls_mpi_init(&Q);
@@ -424,7 +432,8 @@ void hcom_ota_rqst_register_device(uint32_t userData)
 {
     unsigned char private_key_pem[PEM_SIZE];
     unsigned char public_key_pem[PEM_SIZE];
-    int private_key_len, public_key_len;
+    int private_key_len;
+    int public_key_len;
 
     ota_rsa_keygen(private_key_pem, public_key_pem);
     private_key_len = strlen((char *) private_key_pem);

@@ -289,7 +289,8 @@ int meadow_parse_iso8601_utc_offset(char *isoDateTime, size_t isoDateTimeLen, in
 
     // Look for the offsets components. No point looking for offset sign, we
     // already know where it is.
-    int utcOffsetHour, utcOffsetMin;
+    int utcOffsetHour;
+    int utcOffsetMin;
     int sscanfCnt = sscanf(offsetSign + 1, "%02d:%02d", &utcOffsetHour, &utcOffsetMin);
     if (sscanfCnt != 2)
     {
