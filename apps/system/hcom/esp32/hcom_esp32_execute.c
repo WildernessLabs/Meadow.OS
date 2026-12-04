@@ -265,7 +265,7 @@ int hcom_esp32_exec_add_flash_end()
         syslog(LOG_ERR, "%s@%d-esp32 xmit 2:%d\n", __FILE__, __LINE__, ret);
         return ret;
     }
-    else if (recvdData.esp32Status)
+    if (recvdData.esp32Status)
     {
         syslog(LOG_ERR, "%s@%d-FLASH_END:%d\n", __FILE__, __LINE__, recvdData.esp32Error);
     }

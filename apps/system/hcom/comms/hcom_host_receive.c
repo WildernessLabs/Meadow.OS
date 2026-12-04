@@ -459,11 +459,9 @@ bool hcom_host_recv_received_data()
             // delay for a bit.
             return (true); // Delay retry
         }
-        else
-        {
-            syslog(LOG_ERR, "%s@%d-HCOM recv error:%d, errno:%d\n", __FILE__, __LINE__, readResult, errno);
-            return (false); // No retry delay
-        }
+
+        syslog(LOG_ERR, "%s@%d-HCOM recv error:%d, errno:%d\n", __FILE__, __LINE__, readResult, errno);
+        return (false); // No retry delay
 
         // Should only get this far if shutdown true
         return false; // Establish a new connection and repeat

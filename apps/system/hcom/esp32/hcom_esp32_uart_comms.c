@@ -389,13 +389,11 @@ int hcom_esp32_uart_comms_read_serial_loop()
             sleep(1);
             continue;
         }
-        else
+
+        int ret = hcom_esp32_recv_handle_data(_esp32_read_buffer, readReturn);
+        if (ret < 0)
         {
-            int ret = hcom_esp32_recv_handle_data(_esp32_read_buffer, readReturn);
-            if (ret < 0)
-            {
-                syslog(LOG_ERR, "%s@%d-ESP32 recvd data not processed:%d\n", __FILE__, __LINE__, ret);
-            }
+            syslog(LOG_ERR, "%s@%d-ESP32 recvd data not processed:%d\n", __FILE__, __LINE__, ret);
         }
     } // while (!_shutting_down)
 

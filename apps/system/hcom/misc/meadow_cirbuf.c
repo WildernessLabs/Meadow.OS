@@ -101,10 +101,8 @@ size_t hcom_cirbuf_avail_space(host_com_cir_buffer_t *hcbuf)
     {
         return hcbuf->tail - hcbuf->head - 1;
     }
-    else
-    {
-        return ((hcbuf->top - hcbuf->bottom) - (hcbuf->head - hcbuf->tail)) - 1;
-    }
+
+    return ((hcbuf->top - hcbuf->bottom) - (hcbuf->head - hcbuf->tail)) - 1;
 }
 
 //==============================================================================

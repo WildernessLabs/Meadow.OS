@@ -407,7 +407,7 @@ void hcom_mono_remote_dbg_read_mono_send_to_host_loop(struct remote_dbg_session 
             syslog(LOG_ERR, "%s@%d-poll, ret:%d errno:%d\n", __FILE__, __LINE__, pret, errno);
             return;
         }
-        else if (pret == 0)
+        if (pret == 0)
         {
             syslog(LOG_WARNING, "%s@%d-Remote dbg recv timeout, closing connection\n", __FILE__, __LINE__);
             return;
@@ -427,7 +427,7 @@ void hcom_mono_remote_dbg_read_mono_send_to_host_loop(struct remote_dbg_session 
             }
             return;
         }
-        else if (nBytesRead == 0)
+        if (nBytesRead == 0)
         {
             syslog(LOG_INFO, "%s@%d-mono broke the connection\n", __FILE__, __LINE__);
             return;

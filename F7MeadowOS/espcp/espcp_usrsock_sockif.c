@@ -831,45 +831,43 @@ int espcp_usrsock_bind(struct socket *psock, const struct sockaddr *addr, sockle
         MEADOW_TRACE_DEBUG("bind - result ENOMEM\n");
         return (-ENOMEM);
     }
+
+    espcp_encode_bind_request(request, payload);
+    free(encodedSockAddr);
+    free(request);
+
+    message = espcp_create_message_on_heap(espcp_message_types_header, espcp_esp32_interfaces_wi_fi, espcp_wi_fi_function_bind, espcp_status_codes_completed_ok, espcp_get_next_message_id(), payload, payload_length);
+    if (message == NULL)
+    {
+        result = -ENOMEM;
+    }
     else
     {
-        espcp_encode_bind_request(request, payload);
-        free(encodedSockAddr);
-        free(request);
-
-        message = espcp_create_message_on_heap(espcp_message_types_header, espcp_esp32_interfaces_wi_fi, espcp_wi_fi_function_bind, espcp_status_codes_completed_ok, espcp_get_next_message_id(), payload, payload_length);
-        if (message == NULL)
+        if (espcp_queue_message(message, true) == espcp_status_codes_completed_ok)
         {
-            result = -ENOMEM;
-        }
-        else
-        {
-            if (espcp_queue_message(message, true) == espcp_status_codes_completed_ok)
+            switch (message->status_code)
             {
-                switch (message->status_code)
-                {
-                    case espcp_status_codes_completed_ok:
+                case espcp_status_codes_completed_ok:
+                    {
+                        espcp_integer_and_errno_response_t *response = espcp_extract_integer_and_errno_response(message->payload);
+                        if (response == NULL)
                         {
-                            espcp_integer_and_errno_response_t *response = espcp_extract_integer_and_errno_response(message->payload);
-                            if (response == NULL)
-                            {
-                                result = -ENOMEM;
-                            }
-                            else
-                            {
-                                result = -response->response_errno;
-                                free(response);
-                            }
+                            result = -ENOMEM;
                         }
-                        break;
-                    case espcp_status_codes_thread_pool_is_full:
-                    case espcp_status_codes_esp_out_of_memory:
-                        result = -ENOMEM;
-                        break;
-                    default:
-                        result = -1;
-                        break;
-                }
+                        else
+                        {
+                            result = -response->response_errno;
+                            free(response);
+                        }
+                    }
+                    break;
+                case espcp_status_codes_thread_pool_is_full:
+                case espcp_status_codes_esp_out_of_memory:
+                    result = -ENOMEM;
+                    break;
+                default:
+                    result = -1;
+                    break;
             }
         }
     }
@@ -1110,45 +1108,43 @@ int espcp_usrsock_connect(struct socket *psock, const struct sockaddr *addr, soc
         MEADOW_TRACE_DEBUG("connect - result ENOMEM\n");
         return (-ENOMEM);
     }
+
+    espcp_encode_connect_request(request, payload);
+    free(encodedSockAddr);
+    free(request);
+
+    message = espcp_create_message_on_heap(espcp_message_types_header, espcp_esp32_interfaces_wi_fi, espcp_wi_fi_function_connect, espcp_status_codes_completed_ok, espcp_get_next_message_id(), payload, payload_length);
+    if (message == NULL)
+    {
+        result = -ENOMEM;
+    }
     else
     {
-        espcp_encode_connect_request(request, payload);
-        free(encodedSockAddr);
-        free(request);
-
-        message = espcp_create_message_on_heap(espcp_message_types_header, espcp_esp32_interfaces_wi_fi, espcp_wi_fi_function_connect, espcp_status_codes_completed_ok, espcp_get_next_message_id(), payload, payload_length);
-        if (message == NULL)
+        if (espcp_queue_message(message, true) == espcp_status_codes_completed_ok)
         {
-            result = -ENOMEM;
-        }
-        else
-        {
-            if (espcp_queue_message(message, true) == espcp_status_codes_completed_ok)
+            switch (message->status_code)
             {
-                switch (message->status_code)
-                {
-                    case espcp_status_codes_completed_ok:
+                case espcp_status_codes_completed_ok:
+                    {
+                        espcp_integer_and_errno_response_t *response = espcp_extract_integer_and_errno_response(message->payload);
+                        if (response == NULL)
                         {
-                            espcp_integer_and_errno_response_t *response = espcp_extract_integer_and_errno_response(message->payload);
-                            if (response == NULL)
-                            {
-                                result = -ENOMEM;
-                            }
-                            else
-                            {
-                                result = -response->response_errno;
-                                free(response);
-                            }
+                            result = -ENOMEM;
                         }
-                        break;
-                    case espcp_status_codes_thread_pool_is_full:
-                    case espcp_status_codes_esp_out_of_memory:
-                        result = -ENOMEM;
-                        break;
-                    default:
-                        result = -EIO;
-                        break;
-                }
+                        else
+                        {
+                            result = -response->response_errno;
+                            free(response);
+                        }
+                    }
+                    break;
+                case espcp_status_codes_thread_pool_is_full:
+                case espcp_status_codes_esp_out_of_memory:
+                    result = -ENOMEM;
+                    break;
+                default:
+                    result = -EIO;
+                    break;
             }
         }
     }
@@ -1228,70 +1224,68 @@ static int espcp_usrsock_getsockpeername(struct socket *psock, struct sockaddr *
         MEADOW_TRACE_DEBUG("getsockpeername - result ENOMEM\n");
         return (-ENOMEM);
     }
+
+    espcp_encode_get_sock_peer_name_request(request, payload);
+    free(request);
+
+    message = espcp_create_message_on_heap(espcp_message_types_header, espcp_esp32_interfaces_wi_fi, function, espcp_status_codes_completed_ok, espcp_get_next_message_id(), payload, payload_length);
+    if (message == NULL)
+    {
+        result = -ENOMEM;
+    }
     else
     {
-        espcp_encode_get_sock_peer_name_request(request, payload);
-        free(request);
-
-        message = espcp_create_message_on_heap(espcp_message_types_header, espcp_esp32_interfaces_wi_fi, function, espcp_status_codes_completed_ok, espcp_get_next_message_id(), payload, payload_length);
-        if (message == NULL)
+        if (espcp_queue_message(message, true) == espcp_status_codes_completed_ok)
         {
-            result = -ENOMEM;
-        }
-        else
-        {
-            if (espcp_queue_message(message, true) == espcp_status_codes_completed_ok)
+            switch (message->status_code)
             {
-                switch (message->status_code)
-                {
-                    case espcp_status_codes_completed_ok:
+                case espcp_status_codes_completed_ok:
+                    {
+                        espcp_get_sock_peer_name_response_t *response = espcp_extract_get_sock_peer_name_response(message->payload);
+                        if (response == NULL)
                         {
-                            espcp_get_sock_peer_name_response_t *response = espcp_extract_get_sock_peer_name_response(message->payload);
-                            if (response == NULL)
+                            result = -ENOMEM;
+                        }
+                        else
+                        {
+                            result = response->result;
+                            if (result == 0)
                             {
-                                result = -ENOMEM;
-                            }
-                            else
-                            {
-                                result = response->result;
-                                if (result == 0)
+                                espcp_sock_addr_t *sockAddr = espcp_extract_sock_addr(response->addr);
+                                if (sockAddr == NULL)
                                 {
-                                    espcp_sock_addr_t *sockAddr = espcp_extract_sock_addr(response->addr);
-                                    if (sockAddr == NULL)
-                                    {
-                                        result = -ENOMEM;
-                                    }
-                                    else
-                                    {
-                                        if ((addr != NULL) && (addrlen != NULL))
-                                        {
-                                            struct sockaddr_in sai = {};
-                                            sai.sin_family = sockAddr->family;
-                                            memcpy(&sai.sin_addr, &sockAddr->ip4_address, sizeof(sai.sin_addr));
-                                            sai.sin_port = sockAddr->port;
-                                            int copyAmount = (sizeof(struct sockaddr_in) <= *addrlen) ? sizeof(struct sockaddr_in) : *addrlen;
-                                            memcpy(addr, &sai, copyAmount);
-                                            *addrlen = sizeof(sai);
-                                        }
-                                        free(sockAddr);
-                                    }
+                                    result = -ENOMEM;
                                 }
                                 else
                                 {
-                                    result = -response->response_errno;
+                                    if ((addr != NULL) && (addrlen != NULL))
+                                    {
+                                        struct sockaddr_in sai = {};
+                                        sai.sin_family = sockAddr->family;
+                                        memcpy(&sai.sin_addr, &sockAddr->ip4_address, sizeof(sai.sin_addr));
+                                        sai.sin_port = sockAddr->port;
+                                        int copyAmount = (sizeof(struct sockaddr_in) <= *addrlen) ? sizeof(struct sockaddr_in) : *addrlen;
+                                        memcpy(addr, &sai, copyAmount);
+                                        *addrlen = sizeof(sai);
+                                    }
+                                    free(sockAddr);
                                 }
-                                espcp_free_get_sock_peer_name_response(response);
                             }
+                            else
+                            {
+                                result = -response->response_errno;
+                            }
+                            espcp_free_get_sock_peer_name_response(response);
                         }
-                        break;
-                    case espcp_status_codes_thread_pool_is_full:
-                    case espcp_status_codes_esp_out_of_memory:
-                        result = -ENOMEM;
-                        break;
-                    default:
-                        result = -1;
-                        break;
-                }
+                    }
+                    break;
+                case espcp_status_codes_thread_pool_is_full:
+                case espcp_status_codes_esp_out_of_memory:
+                    result = -ENOMEM;
+                    break;
+                default:
+                    result = -1;
+                    break;
             }
         }
     }
@@ -1450,102 +1444,100 @@ static int espcp_usrsock_send_ioctl_to_esp(struct socket *psock, int cmd, void *
         MEADOW_TRACE_DEBUG("espcp_usrsock_send_ioctl_to_esp - result ENOMEM\n");
         return (-ENETDOWN);
     }
-    else
-    {
-        free(request);
 
-        espcp_message_t *message = espcp_create_message_on_heap(espcp_message_types_header, espcp_esp32_interfaces_wi_fi, espcp_wi_fi_function_ioctl, espcp_status_codes_completed_ok, espcp_get_next_message_id(), payload, payload_length);
-        if (message == NULL)
+    free(request);
+
+    espcp_message_t *message = espcp_create_message_on_heap(espcp_message_types_header, espcp_esp32_interfaces_wi_fi, espcp_wi_fi_function_ioctl, espcp_status_codes_completed_ok, espcp_get_next_message_id(), payload, payload_length);
+    if (message == NULL)
+    {
+        free(payload);
+        MEADOW_TRACE_DEBUG("espcp_usrsock_send_ioctl_to_esp - result ENOMEM\n");
+        return (-ENOMEM);
+    }
+    if (espcp_queue_message(message, true) == espcp_status_codes_completed_ok)
+    {
+        switch (message->status_code)
         {
-            free(payload);
-            MEADOW_TRACE_DEBUG("espcp_usrsock_send_ioctl_to_esp - result ENOMEM\n");
-            return (-ENOMEM);
-        }
-        if (espcp_queue_message(message, true) == espcp_status_codes_completed_ok)
-        {
-            switch (message->status_code)
-            {
-                case espcp_status_codes_completed_ok:
+            case espcp_status_codes_completed_ok:
+                {
+                    espcp_ioctl_response_t *response = espcp_extract_ioctl_response(message->payload);
+                    if (response != NULL)
                     {
-                        espcp_ioctl_response_t *response = espcp_extract_ioctl_response(message->payload);
-                        if (response != NULL)
+                        if (response->result != -1)
                         {
-                            if (response->result != -1)
+                            struct sockaddr sa;
+                            memset(&sa, 0, sizeof(struct sockaddr));
+                            sa.sa_family = AF_INET;
+                            switch (cmd)
                             {
-                                struct sockaddr sa;
-                                memset(&sa, 0, sizeof(struct sockaddr));
-                                sa.sa_family = AF_INET;
-                                switch (cmd)
-                                {
-                                    case SIOCGIFCONF:
-                                        if ((arglen < (sizeof(struct ifconf))) || (ifc->ifc_req == NULL) || (ifc->ifc_len < (int) sizeof(struct ifreq)))
-                                        {
-                                            ifc->ifc_len = 0;
-                                        }
-                                        else
-                                        {
-                                            ifc->ifc_len = sizeof(struct ifreq);
-                                            struct ifreq *ifr = ifc->ifc_req;
-                                            result = espcp_sock_addr_to_sockaddr((void *) &ifr->ifr_ifru.ifru_addr, response->addr);
-                                        }
-                                        break;
-                                    case SIOCGIFADDR:    /* Get IP address */
-                                    case SIOCGIFNETMASK: /* Get network mask */
-                                        //
-                                        //  This relies upon the fact that the ifru_addr and ifru_netmask are in a union.
-                                        //
-                                        result = espcp_sock_addr_to_sockaddr((void *) &lifr->lifr_ifru.lifru_addr, response->addr);
-                                        break;
-                                    case SIOCGIFHWADDR: /* Get hardware address */
-                                        memset(&lifr->lifr_ifru.lifru_hwaddr, 0, sizeof(lifr->lifr_ifru.lifru_hwaddr));
-                                        lifr->lifr_ifru.lifru_hwaddr.sa_family = AF_INET;
-                                        memcpy((void *) &lifr->lifr_ifru.lifru_hwaddr.sa_data, (void *) response->addr, MEADOW_MAC_ADDRESS_SIZE);
-                                        // memcpy((void *) &lifr->lifr_ifru.lifru_hwaddr, (void *) , sizeof(sa));
-                                        break;
-                                    case SIOCGIFFLAGS:
-                                        lifr->lifr_flags = response->flags;
-                                        lifr->lifr_flags |= IFF_WIFI;
-                                        //
-                                        //  The ESP32 reports IFF_UP when the station has an IP address.  There is no separate carrier state, so up
-                                        //  also means running (POSIX callers want both).
-                                        //
-                                        if ((lifr->lifr_flags & IFF_UP) != 0)
-                                        {
-                                            lifr->lifr_flags |= IFF_RUNNING;
-                                        }
-                                        break;
-                                    case SIOCSESPNONBLOCK: /* The ESP socket's O_NONBLOCK has been set */
-                                        break;
-                                    default:
-                                        syslog(LOG_ERR, "%s@%d Unknown ioctl command %08x.\n", __FILE__, __LINE__, cmd);
-                                        result = -EINVAL;
-                                        break;
-                                }
+                                case SIOCGIFCONF:
+                                    if ((arglen < (sizeof(struct ifconf))) || (ifc->ifc_req == NULL) || (ifc->ifc_len < (int) sizeof(struct ifreq)))
+                                    {
+                                        ifc->ifc_len = 0;
+                                    }
+                                    else
+                                    {
+                                        ifc->ifc_len = sizeof(struct ifreq);
+                                        struct ifreq *ifr = ifc->ifc_req;
+                                        result = espcp_sock_addr_to_sockaddr((void *) &ifr->ifr_ifru.ifru_addr, response->addr);
+                                    }
+                                    break;
+                                case SIOCGIFADDR:    /* Get IP address */
+                                case SIOCGIFNETMASK: /* Get network mask */
+                                    //
+                                    //  This relies upon the fact that the ifru_addr and ifru_netmask are in a union.
+                                    //
+                                    result = espcp_sock_addr_to_sockaddr((void *) &lifr->lifr_ifru.lifru_addr, response->addr);
+                                    break;
+                                case SIOCGIFHWADDR: /* Get hardware address */
+                                    memset(&lifr->lifr_ifru.lifru_hwaddr, 0, sizeof(lifr->lifr_ifru.lifru_hwaddr));
+                                    lifr->lifr_ifru.lifru_hwaddr.sa_family = AF_INET;
+                                    memcpy((void *) &lifr->lifr_ifru.lifru_hwaddr.sa_data, (void *) response->addr, MEADOW_MAC_ADDRESS_SIZE);
+                                    // memcpy((void *) &lifr->lifr_ifru.lifru_hwaddr, (void *) , sizeof(sa));
+                                    break;
+                                case SIOCGIFFLAGS:
+                                    lifr->lifr_flags = response->flags;
+                                    lifr->lifr_flags |= IFF_WIFI;
+                                    //
+                                    //  The ESP32 reports IFF_UP when the station has an IP address.  There is no separate carrier state, so up
+                                    //  also means running (POSIX callers want both).
+                                    //
+                                    if ((lifr->lifr_flags & IFF_UP) != 0)
+                                    {
+                                        lifr->lifr_flags |= IFF_RUNNING;
+                                    }
+                                    break;
+                                case SIOCSESPNONBLOCK: /* The ESP socket's O_NONBLOCK has been set */
+                                    break;
+                                default:
+                                    syslog(LOG_ERR, "%s@%d Unknown ioctl command %08x.\n", __FILE__, __LINE__, cmd);
+                                    result = -EINVAL;
+                                    break;
                             }
-                            else
-                            {
-                                result = -response->response_errno;
-                            }
-                            free(response->addr);
-                            free(response);
                         }
                         else
                         {
-                            result = -EINVAL;
+                            result = -response->response_errno;
                         }
+                        free(response->addr);
+                        free(response);
                     }
-                    break;
-                case espcp_status_codes_thread_pool_is_full:
-                case espcp_status_codes_esp_out_of_memory:
-                    result = -ENOMEM;
-                    break;
-                default:
-                    result = -1;
-                    break;
-            }
+                    else
+                    {
+                        result = -EINVAL;
+                    }
+                }
+                break;
+            case espcp_status_codes_thread_pool_is_full:
+            case espcp_status_codes_esp_out_of_memory:
+                result = -ENOMEM;
+                break;
+            default:
+                result = -1;
+                break;
         }
-        espcp_delete_message_and_payload(message);
     }
+    espcp_delete_message_and_payload(message);
     return (result);
 }
 
@@ -1859,69 +1851,67 @@ static int espcp_usrsock_poll_setup(struct socket *psock, struct pollfd *fds)
         espcp_delete_message_and_payload(message);
         return (-ENOMEM);
     }
-    else
+
+    //
+    //  Note that "request" has already been freed at this point, so the
+    //  message ID has to come from the message rather than from the request.
+    //
+    MEADOW_TRACE_INFORMATION("poll setup - Setting up poll request ID %08" PRIx32 ", socket %d\n", message->message_id, espcp_sockfd(psock));
+    pr->fd = fds;
+    pr->conn = conn;
+    pr->esp_sockfd = conn->esp_sockfd;
+    pr->request_id = message->message_id;
+    espcp_lock_poll_requests_queue();
+    bool added = gl_add_item_to_head(_espcp_poll_requests, pr);
+    espcp_unlock_poll_requests_queue();
+
+    if (!added)
     {
         //
-        //  Note that "request" has already been freed at this point, so the
-        //  message ID has to come from the message rather than from the request.
+        //  There is nowhere to record the request, so the response from the ESP32 could never be routed back to this descriptor.
         //
-        MEADOW_TRACE_INFORMATION("poll setup - Setting up poll request ID %08" PRIx32 ", socket %d\n", message->message_id, espcp_sockfd(psock));
-        pr->fd = fds;
-        pr->conn = conn;
-        pr->esp_sockfd = conn->esp_sockfd;
-        pr->request_id = message->message_id;
-        espcp_lock_poll_requests_queue();
-        bool added = gl_add_item_to_head(_espcp_poll_requests, pr);
-        espcp_unlock_poll_requests_queue();
+        free(pr);
+        espcp_delete_message_and_payload(message);
+        return (-ENOMEM);
+    }
 
-        if (!added)
+    if (espcp_queue_message(message, true) == espcp_status_codes_completed_ok)
+    {
+        espcp_integer_and_errno_response_t *response = espcp_extract_integer_and_errno_response(message->payload);
+        if (response == NULL)
         {
-            //
-            //  There is nowhere to record the request, so the response from the ESP32 could never be routed back to this descriptor.
-            //
-            free(pr);
-            espcp_delete_message_and_payload(message);
-            return (-ENOMEM);
-        }
-
-        if (espcp_queue_message(message, true) == espcp_status_codes_completed_ok)
-        {
-            espcp_integer_and_errno_response_t *response = espcp_extract_integer_and_errno_response(message->payload);
-            if (response == NULL)
-            {
-                result = -ENOMEM;
-            }
-            else
-            {
-                if (response->result < 0)
-                {
-                    result = -response->response_errno;
-                }
-                free(response);
-            }
+            result = -ENOMEM;
         }
         else
         {
-            if (message->status_code == espcp_status_codes_esp_out_of_memory)
+            if (response->result < 0)
             {
-                result = -ENOMEM;
+                result = -response->response_errno;
             }
-            else
-            {
-                result = -EFAULT;
-            }
+            free(response);
         }
-
-        if (result != 0)
+    }
+    else
+    {
+        if (message->status_code == espcp_status_codes_esp_out_of_memory)
         {
-            //
-            //  The poll on the ESP32 failed so remove the request from the list.
-            //
-            espcp_lock_poll_requests_queue();
-            void *removed = gl_remove_item(_espcp_poll_requests, message->message_id, espcp_usrsock_poll_request_compare_message_id);
-            espcp_unlock_poll_requests_queue();
-            free(removed);
+            result = -ENOMEM;
         }
+        else
+        {
+            result = -EFAULT;
+        }
+    }
+
+    if (result != 0)
+    {
+        //
+        //  The poll on the ESP32 failed so remove the request from the list.
+        //
+        espcp_lock_poll_requests_queue();
+        void *removed = gl_remove_item(_espcp_poll_requests, message->message_id, espcp_usrsock_poll_request_compare_message_id);
+        espcp_unlock_poll_requests_queue();
+        free(removed);
     }
 
     espcp_delete_message_and_payload(message);
@@ -2994,68 +2984,66 @@ int espcp_usrsock_socket(int domain, int type, int protocol, struct socket *psoc
         MEADOW_TRACE_DEBUG("socket - result ENOMEM\n");
         return (-ENOMEM);
     }
-    else
+
+    if (espcp_queue_message(message, true) == espcp_status_codes_completed_ok)
     {
-        if (espcp_queue_message(message, true) == espcp_status_codes_completed_ok)
+        switch (message->status_code)
         {
-            switch (message->status_code)
-            {
-                case espcp_status_codes_completed_ok:
+            case espcp_status_codes_completed_ok:
+                {
+                    espcp_integer_and_errno_response_t *response = espcp_extract_integer_and_errno_response(message->payload);
+                    if (response == NULL)
                     {
-                        espcp_integer_and_errno_response_t *response = espcp_extract_integer_and_errno_response(message->payload);
-                        if (response == NULL)
+                        result = -ENOMEM;
+                    }
+                    else
+                    {
+                        if (response->result < 0)
                         {
-                            result = -ENOMEM;
+                            result = -response->response_errno;
                         }
                         else
                         {
-                            if (response->result < 0)
+                            result = response->result;
+                        }
+                        free(response);
+                        psock->s_domain = domain;
+                        psock->s_type = type;
+                        if (result >= 0)
+                        {
+                            struct espcp_usrsock_conn_s *conn = (struct espcp_usrsock_conn_s *) zalloc(sizeof(struct espcp_usrsock_conn_s));
+                            if (conn == NULL)
                             {
-                                result = -response->response_errno;
+                                result = -ENOMEM;
                             }
                             else
                             {
-                                result = response->result;
-                            }
-                            free(response);
-                            psock->s_domain = domain;
-                            psock->s_type = type;
-                            if (result >= 0)
-                            {
-                                struct espcp_usrsock_conn_s *conn = (struct espcp_usrsock_conn_s *) zalloc(sizeof(struct espcp_usrsock_conn_s));
-                                if (conn == NULL)
-                                {
-                                    result = -ENOMEM;
-                                }
-                                else
-                                {
-                                    conn->esp_sockfd = result;
-                                    conn->crefs = 1;
-                                    psock->s_conn = conn;
+                                conn->esp_sockfd = result;
+                                conn->crefs = 1;
+                                psock->s_conn = conn;
 
-                                    //
-                                    //  Bound how long an ESP32 send can block.  The ESP32 serves requests from
-                                    //  a small pool of workers, and a send stuck on a dead peer (TCP retransmits
-                                    //  for minutes) holds one.  A few of those use up the pool and every request
-                                    //  then fails with thread pool is full (seen as ENOMEM).  Best effort.
-                                    //
-                                    struct timeval send_timeout;
-                                    send_timeout.tv_sec = ESPCP_SEND_TIMEOUT_SECONDS;
-                                    send_timeout.tv_usec = 0;
-                                    (void) espcp_usrsock_setsockopt(psock, SOL_SOCKET, SO_SNDTIMEO, &send_timeout, sizeof(send_timeout));
-                                }
+                                //
+                                //  Bound how long an ESP32 send can block.  The ESP32 serves requests from
+                                //  a small pool of workers, and a send stuck on a dead peer (TCP retransmits
+                                //  for minutes) holds one.  A few of those use up the pool and every request
+                                //  then fails with thread pool is full (seen as ENOMEM).  Best effort.
+                                //
+                                struct timeval send_timeout;
+                                send_timeout.tv_sec = ESPCP_SEND_TIMEOUT_SECONDS;
+                                send_timeout.tv_usec = 0;
+                                (void) espcp_usrsock_setsockopt(psock, SOL_SOCKET, SO_SNDTIMEO, &send_timeout, sizeof(send_timeout));
                             }
                         }
                     }
-                    break;
-                case espcp_status_codes_thread_pool_is_full:
-                case espcp_status_codes_esp_out_of_memory:
-                    result = -ENOMEM;
-                    break;
-                default:
-                    result = -1;
-                    break;
-            }
+                }
+                break;
+            case espcp_status_codes_thread_pool_is_full:
+            case espcp_status_codes_esp_out_of_memory:
+                result = -ENOMEM;
+                break;
+            default:
+                result = -1;
+                break;
         }
     }
 

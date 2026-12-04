@@ -410,7 +410,7 @@ int hcom_nx_common_utils_snprintf_chk(FAR char *buf, size_t size, char *fileName
         // return the size of needed buffer.
         return -ENAMETOOLONG;
     }
-    else if (bufChk < 0)
+    if (bufChk < 0)
     {
         syslog(LOG_ERR, "%s@%d snprintf returned an error, ret:%d\n", fileName, lineNumb, bufChk);
     }

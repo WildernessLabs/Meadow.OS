@@ -196,7 +196,7 @@ static enum hcom_file_msg_cat_e hcom_dir_mgmt_categorize_pathname(const char *pa
 
         return pathnameOriginal;
     }
-    else if (memcmp(MEADOW_FILE_SUBDIR_PREPEND_MEADOW_STR, pathName, MEADOW_FILE_SUBDIR_PREPEND_MEADOW_LEN) == 0)
+    if (memcmp(MEADOW_FILE_SUBDIR_PREPEND_MEADOW_STR, pathName, MEADOW_FILE_SUBDIR_PREPEND_MEADOW_LEN) == 0)
     {
         // '/meadow0/' found. If this is for file download it cannot end in '/',
         // it must end with a file name. However, if this being called for a file
@@ -227,7 +227,7 @@ static enum hcom_file_msg_cat_e hcom_dir_mgmt_categorize_pathname(const char *pa
     }
 
 #ifdef CONFIG_STM32_SDMMC2
-    else if (memcmp(MEADOW_FILE_SUBDIR_PREPEND_SDCARD_STR, pathName, MEADOW_FILE_SUBDIR_PREPEND_SDCARD_LEN) == 0)
+    if (memcmp(MEADOW_FILE_SUBDIR_PREPEND_SDCARD_STR, pathName, MEADOW_FILE_SUBDIR_PREPEND_SDCARD_LEN) == 0)
     {
         meadow_configuration_t *config = meadow_os_deep_copy_config();
         bool sdcardSupported = (config != NULL) && (config->sd_storage_supported != 0);
@@ -261,13 +261,11 @@ static enum hcom_file_msg_cat_e hcom_dir_mgmt_categorize_pathname(const char *pa
     #endif
             return pathnameSdcard;
         }
-        else
-        {
+
     #ifdef CONFIG_DIR_MGMT_TESTS
-            syslog(LOG_MTEST, "SDCard not configured for use\n");
+        syslog(LOG_MTEST, "SDCard not configured for use\n");
     #endif
-            return pathnameSdcardNoConfig;
-        }
+        return pathnameSdcardNoConfig;
     }
 #endif // CONFIG_STM32_SDMMC2
 

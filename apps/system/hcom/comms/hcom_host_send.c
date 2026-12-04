@@ -234,10 +234,8 @@ static bool hcom_trace_is_sending_to_cli(void)
     {
         return true;
     }
-    else
-    {
-        return false;
-    }
+
+    return false;
 }
 #endif
 
