@@ -331,22 +331,20 @@ int hcom_esp32_xmit_wait_for_response(struct HcomEsp32MqRecvdData_s *mqRecvdData
             ret = -ETIMEDOUT;
             break;
         }
-        else if (errn == EINTR)
+        if (errn == EINTR)
         {
             continue; // interrupted by a signal, repeat read attempt
         }
-        else
-        {
-            // ETIMEDOUT (116): The call timed out before a message could be transferred.
-            // EINTR (4): The call was interrupted by a signal handler.
-            // EAGAIN (11): The queue was empty and the O_NONBLOCK flag was set for the message queue description referred to by mqdes.
-            // EPERM (1): Message queue opened not opened for reading.
-            // EMSGSIZE (122): msglen was less than the maxmsgsize attribute of the message queue.
-            // EINVAL (22): Invalid msg or mqdes or abstime
-            syslog(LOG_ERR, "%s@%d-mq_timedreceive errno:%d\n", __FILE__, __LINE__, errn);
-            ret = -errn;
-            break;
-        }
+
+        // ETIMEDOUT (116): The call timed out before a message could be transferred.
+        // EINTR (4): The call was interrupted by a signal handler.
+        // EAGAIN (11): The queue was empty and the O_NONBLOCK flag was set for the message queue description referred to by mqdes.
+        // EPERM (1): Message queue opened not opened for reading.
+        // EMSGSIZE (122): msglen was less than the maxmsgsize attribute of the message queue.
+        // EINVAL (22): Invalid msg or mqdes or abstime
+        syslog(LOG_ERR, "%s@%d-mq_timedreceive errno:%d\n", __FILE__, __LINE__, errn);
+        ret = -errn;
+        break;
     } // for(;;)
 
     // Timed out or errored waiting -- no matching response will be treated

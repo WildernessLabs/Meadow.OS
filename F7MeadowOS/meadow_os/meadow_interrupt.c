@@ -721,19 +721,17 @@ static int mint_process_gpio_glitch(struct interruptPinMap_s *gpioInfoAddr)
         // Move to next GPIO (the debounce will be processed next time)
         return glit_debo_ret_check_next_gpio;
     }
-    else
+
+    // Remove this GPIO from being timed
+    mint_remove_from_timed_list_and_decr(gpioInfoAddr);
+
+    // Reset the state so the next GPIO state change will begin the timing
+    // process again.
+    gpioInfoAddr->CurrentProcessState = mint_state_wait_gpio_chg;
+
+    if (_allGpiosBeingTimedCnt == 0)
     {
-        // Remove this GPIO from being timed
-        mint_remove_from_timed_list_and_decr(gpioInfoAddr);
-
-        // Reset the state so the next GPIO state change will begin the timing
-        // process again.
-        gpioInfoAddr->CurrentProcessState = mint_state_wait_gpio_chg;
-
-        if (_allGpiosBeingTimedCnt == 0)
-        {
-            return glit_debo_ret_no_timed_remain; // No more work to do, so quit loop too
-        }
+        return glit_debo_ret_no_timed_remain; // No more work to do, so quit loop too
     }
 
     return glit_debo_ret_check_next_gpio;

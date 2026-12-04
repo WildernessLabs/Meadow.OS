@@ -153,14 +153,12 @@ int meadow_pwr_mgmt_use_hse_for_rtc(void)
         MEADOW_TRACE_DEBUG("Call to switch to HSE but already HSE. Exiting!\n");
         return OK; // Nothing to do
     }
-    else
-    {
-        // Since the clock source is not HSE we are forced to use the hardcoded
-        // values found in /arch/arm/src/stm32f7/stm32_rtc.c @499-500.
-        _hseRtcPrer = (uint32_t) PWRMGMT_CLK_HSE_DIV_S_FACTOR_FOR_1_MHZ << RTC_PRER_PREDIV_S_SHIFT | (uint32_t) PWRMGMT_CLK_HSE_DIV_A_FACTOR_FOR_1_MHZ << RTC_PRER_PREDIV_A_SHIFT;
 
-        // MEADOW_TRACE_DEBUG("Switching to HSE using hardcoded pre-scaler\n");
-    }
+    // Since the clock source is not HSE we are forced to use the hardcoded
+    // values found in /arch/arm/src/stm32f7/stm32_rtc.c @499-500.
+    _hseRtcPrer = (uint32_t) PWRMGMT_CLK_HSE_DIV_S_FACTOR_FOR_1_MHZ << RTC_PRER_PREDIV_S_SHIFT | (uint32_t) PWRMGMT_CLK_HSE_DIV_A_FACTOR_FOR_1_MHZ << RTC_PRER_PREDIV_A_SHIFT;
+
+    // MEADOW_TRACE_DEBUG("Switching to HSE using hardcoded pre-scaler\n");
 
     // Let a more generic function do the heavy lifting
     ret = pwrmgmt_switch_rtc_as_per_args(RCC_BDCR_RTCSEL_HSE, _hseRtcPrer);

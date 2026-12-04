@@ -290,10 +290,8 @@ static uint32_t meadow_measure_freq_get_apb_clock(mdwFreqTimerInfo_t *mdwFreqTim
     {
         return STM32_RCC_APB2ENR;
     }
-    else
-    {
-        return STM32_RCC_APB1ENR;
-    }
+
+    return STM32_RCC_APB1ENR;
 }
 
 //=============================================================
@@ -304,10 +302,8 @@ static uint32_t meadow_measure_freq_get_max_clock(const mdwFreqTimerInfo_t *mdwF
     {
         return STM32_TIM1_CLKIN;
     }
-    else
-    {
-        return STM32_TIM2_CLKIN;
-    }
+
+    return STM32_TIM2_CLKIN;
 }
 
 //=============================================================

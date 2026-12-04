@@ -432,12 +432,10 @@ int meadow_eth_conn_establish_connection(struct dhcp_info_s *dhcp_info, uint8_t 
                 {
                     continue; // Try again since socket timed out
                 }
-                else
-                {
-                    syslog(LOG_ERR, "%s@%d-failed to get IP address via DHCP, ret:%d, errno:%d\n", __FILE__, __LINE__, ret, errno);
-                    meadow_eth_utils_exec_ifdown(MEADOW_ETHMAC_DEVICENAME);
-                    return -errno;
-                }
+
+                syslog(LOG_ERR, "%s@%d-failed to get IP address via DHCP, ret:%d, errno:%d\n", __FILE__, __LINE__, ret, errno);
+                meadow_eth_utils_exec_ifdown(MEADOW_ETHMAC_DEVICENAME);
+                return -errno;
             }
             break; // Got IP Address
         }

@@ -144,17 +144,15 @@ int hcom_esp32_util_init_comms_enter_boot_mode()
         {
             break; // Success
         }
-        else if (ret == -ETIMEDOUT)
+        if (ret == -ETIMEDOUT)
         {
             // syslog(LOG_INFO, "%s@%d-Xmit timed out after %d ms, %d retries remain\n",
             //           __FILE__, __LINE__, HCOM_ESP_XMIT_CONNECT_DELAY_MS, currentNumbAttempts);
             continue; // try again
         }
-        else
-        {
-            syslog(LOG_ERR, "%s@%d-Sending hcom_esp_sync_msg:%d\n", __FILE__, __LINE__, ret);
-            return ret;
-        }
+
+        syslog(LOG_ERR, "%s@%d-Sending hcom_esp_sync_msg:%d\n", __FILE__, __LINE__, ret);
+        return ret;
     }
     while (currentNumbAttempts > 0);
 

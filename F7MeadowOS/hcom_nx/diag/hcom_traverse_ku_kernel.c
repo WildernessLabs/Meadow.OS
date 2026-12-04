@@ -174,12 +174,10 @@ static int traverse_ku_open_write_end(void)
                 usleep(TRAVERSE_KU_OPEN_RETRY_INTERVAL_MS * 1000);
                 continue;
             }
-            else
-            {
-                syslog(LOG_MDIAG, "-->Error: Failed to get file open:%d\n", ret);
-                usleep(10 * 1000);
-                return ret;
-            }
+
+            syslog(LOG_MDIAG, "-->Error: Failed to get file open:%d\n", ret);
+            usleep(10 * 1000);
+            return ret;
         }
     }
     while (ret < 0);
@@ -435,7 +433,7 @@ int hcom_traverse_ku_send(enum HcomTraverseKUType traverseType, uint16_t request
                 usleep(20 * 1000);
                 break;                   // Break out of inner loop
             }
-            else if (written == -EAGAIN) // EAGAIN
+            if (written == -EAGAIN) // EAGAIN
             {
                 usleep(1 * 1000);
             }
