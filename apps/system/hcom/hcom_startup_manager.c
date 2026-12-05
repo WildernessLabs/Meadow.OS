@@ -226,9 +226,7 @@ int hcom_main(int argc, char *argv[])
         syslog(LOG_ERR, "%s@%d-Deep copy config failed\n", __FILE__, __LINE__);
         return -ENOMEM;
     }
-    #ifdef CONFIG_HCOM_MONO_STDERR_STDOUT
     g_copy_application_output_to_uart = config->copy_application_output_to_uart && config->use_uart1_for_trace;
-    #endif
 
     meadow_os_config_free_resources(config);
 #endif
