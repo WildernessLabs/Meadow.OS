@@ -55,6 +55,7 @@ public class MeadowApp : App<F7CoreComputeV2>
             await Case("http.get_local", HttpGetLocal);
             await Case("http.repeat_local_x30", () => HttpRepeat(30));
             await Case("tcp.connect_close_x40", () => ConnectCloseRounds(10, 4));
+            await Case("tcp.nodelay", NoDelay);
             await Case("tcp.idle_receive_70s", IdleReceive);
             await Case("tcp.connect_blackhole_bounded", ConnectBlackholeBounded);
             await Case("http.get_local_after_blackhole", HttpGetLocal);
@@ -180,8 +181,6 @@ public class MeadowApp : App<F7CoreComputeV2>
     }
 
     //
-<<<<<<< Updated upstream
-=======
     //  Set TCP_NODELAY on a connected socket, then use the socket.  This is the only case that sets a
     //  TCP-level option, so it covers the TCP path of espcp_usrsock_setsockopt().  It shows that the
     //  option is accepted and the socket still works, not that the ESP32 turned Nagle off.  Reading
@@ -221,7 +220,6 @@ public class MeadowApp : App<F7CoreComputeV2>
     }
 
     //
->>>>>>> Stashed changes
     //  Open sockets at the web server and close them again.  The ESP32 has about 15 usable
     //  sockets, so a leak shows within a few rounds.  Only a few are held open at once: the bench
     //  web server handles one connection at a time and queues five, and a connect beyond that is

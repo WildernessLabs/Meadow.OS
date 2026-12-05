@@ -167,7 +167,7 @@ static void *espcp_thread(void *parameters)
     {
         espcp_message_t *retrieved_message;
         MEADOW_TRACE_INFORMATION("Retrieving message to send to ESP32.\n");
-        ssize_t number_of_bytes = file_mq_receive(&configuration->request_queue, (char *) &retrieved_message, sizeof(retrieved_message), NULL);
+        ssize_t number_of_bytes = file_mq_receive(&configuration->request_queue, (char *) &retrieved_message, sizeof(espcp_message_t *), NULL);
         if (number_of_bytes == sizeof(espcp_message_t *))
         {
             consecutive_failures = 0;

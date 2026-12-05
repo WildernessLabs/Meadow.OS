@@ -44,6 +44,11 @@
 
     #include <nuttx/config.h>
 
+    //
+    //  ntpc_start() is declared in meadow/meadow_os.h, the header named for its syscall.
+    //
+    #include <meadow/meadow_os.h>
+
 /****************************************************************************
  * Pre-processor Definitions
  ****************************************************************************/
@@ -75,19 +80,6 @@ extern "C"
     /****************************************************************************
      * Public Function Prototypes
      ****************************************************************************/
-    /****************************************************************************
-     * Name: ntpc_start
-     *
-     * Description:
-     *   Start the NTP daemon
-     *
-     * Returned Value:
-     *   On success, the non-negative task ID of the NTPC daemon is returned;
-     *   On failure, a negated errno value is returned.
-     *
-     ****************************************************************************/
-    int ntpc_start(void);
-
     /****************************************************************************
      * Name: ntpc_stop
      *

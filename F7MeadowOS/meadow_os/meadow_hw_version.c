@@ -138,14 +138,7 @@ bool meadow_hw_version_ethernet_supported(void)
     // Core-Compute module is being used, not that it is used within hardware
     // than supports the Ethernet hardware.
 #ifdef CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD
-    switch (meadow_hw_version_get())
-    {
-        case MEADOW_F7_HW_VERSION_NUMB_CCMV2:
-            return true;
-
-        default:
-            return false;
-    }
+    return (meadow_hw_version_get() == MEADOW_F7_HW_VERSION_NUMB_CCMV2);
 #else
     return false;
 #endif // #if defined(CONFIG_MEADOW_ETHNET_INCLUDE_IN_BUILD)
@@ -156,14 +149,7 @@ bool meadow_hw_version_ethernet_supported(void)
 bool meadow_hw_version_sdcard_supported(void)
 {
 #ifdef CONFIG_STM32_SDMMC2
-    switch (meadow_hw_version_get())
-    {
-        case MEADOW_F7_HW_VERSION_NUMB_CCMV2:
-            return true;
-
-        default:
-            return false;
-    }
+    return (meadow_hw_version_get() == MEADOW_F7_HW_VERSION_NUMB_CCMV2);
 #else
     return false;
 #endif // #if defined(CONFIG_STM32_SDMMC2)
@@ -205,15 +191,13 @@ uint32_t meadow_hw_version_flash_size(void)
 
     switch (_meadowVer)
     {
-        case MEADOW_F7_HW_VERSION_NUMB_F7V2:
+        case MEADOW_F7_HW_VERSION_NUMB_F7V2: // NOLINT(bugprone-branch-clone)
             qspiFlashSize = MEADOW_F7_HW_VERSION_F7V2_FLASH_SIZE;
             break;
-
         // CCMV2 used the same flash chip as F7v2
         case MEADOW_F7_HW_VERSION_NUMB_CCMV2:
             qspiFlashSize = MEADOW_F7_HW_VERSION_CCMV2_FLASH_SIZE;
             break;
-
         default:
             ferr("ERROR: Unknown Meadow version provided:%ld\n", _meadowVer);
             qspiFlashSize = MEADOW_F7_HW_VERSION_NUMB_ERROR;

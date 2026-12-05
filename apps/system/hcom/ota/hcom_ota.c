@@ -166,9 +166,12 @@ int app_update(void)
                 // rather than act on a truncated (and therefore wrong) path.
                 error = true;
             }
-            else if (update_file(source_path, target_path, rollback_path) != 0)
+            else
             {
-                error = true;
+                if (update_file(source_path, target_path, rollback_path) != 0)
+                {
+                    error = true;
+                }
             }
         }
     }
@@ -385,25 +388,29 @@ static void ota_rsa_init(void)
 
     mbedtls_entropy_init(&entropy);
 
-    if ((ret = mbedtls_entropy_add_source(&entropy, dev_random_entropy_poll, NULL, DEV_RANDOM_THRESHOLD, MBEDTLS_ENTROPY_SOURCE_STRONG)) != 0)
+    ret = mbedtls_entropy_add_source(&entropy, dev_random_entropy_poll, NULL, DEV_RANDOM_THRESHOLD, MBEDTLS_ENTROPY_SOURCE_STRONG);
+    if (ret != 0)
     {
         printf(" failed\n  ! adding /dev/random entropy returned -0x%04x\n", (unsigned int) -ret);
         return;
     }
 
-    if ((ret = mbedtls_entropy_add_source(&entropy, mbedtls_platform_entropy_poll, NULL, DEV_URANDOM_THRESHOLD, MBEDTLS_ENTROPY_SOURCE_STRONG)) != 0)
+    ret = mbedtls_entropy_add_source(&entropy, mbedtls_platform_entropy_poll, NULL, DEV_URANDOM_THRESHOLD, MBEDTLS_ENTROPY_SOURCE_STRONG);
+    if (ret != 0)
     {
         printf(" failed\n  ! adding /dev/urandom entropy returned -0x%04x\n", (unsigned int) -ret);
         return;
     }
 
-    if ((ret = mbedtls_ctr_drbg_seed(&ctr_drbg, mbedtls_entropy_func, &entropy, (const unsigned char *) pers, strlen(pers))) != 0)
+    ret = mbedtls_ctr_drbg_seed(&ctr_drbg, mbedtls_entropy_func, &entropy, (const unsigned char *) pers, strlen(pers));
+    if (ret != 0)
     {
         printf(" failed\n  ! mbedtls_ctr_drbg_seed returned -0x%04x\n", (unsigned int) -ret);
         return;
     }
 
-    if ((ret = mbedtls_pk_setup(&key, mbedtls_pk_info_from_type(key_type))) != 0)
+    ret = mbedtls_pk_setup(&key, mbedtls_pk_info_from_type(key_type));
+    if (ret != 0)
     {
         printf(" failed\n  !  mbedtls_pk_setup returned -0x%04x", (unsigned int) -ret);
         return;
@@ -480,19 +487,22 @@ int meadow_cloud_decrypt_buf(const unsigned char *encrypted_buf, int encrypted_l
     mbedtls_ctr_drbg_init(&dec_ctr_drbg);
     mbedtls_entropy_init(&dec_entropy);
 
-    if ((ret = mbedtls_entropy_add_source(&dec_entropy, mbedtls_platform_entropy_poll, NULL, DEV_URANDOM_THRESHOLD, MBEDTLS_ENTROPY_SOURCE_STRONG)) != 0)
+    ret = mbedtls_entropy_add_source(&dec_entropy, mbedtls_platform_entropy_poll, NULL, DEV_URANDOM_THRESHOLD, MBEDTLS_ENTROPY_SOURCE_STRONG);
+    if (ret != 0)
     {
         printf(" failed\n  ! mbedtls_entropy_add_source returned -0x%04x\n", (unsigned int) -ret);
         result = -3;
         goto cleanup;
     }
-    if ((ret = mbedtls_ctr_drbg_seed(&dec_ctr_drbg, mbedtls_entropy_func, &dec_entropy, (const unsigned char *) pers, strlen(pers))) != 0)
+    ret = mbedtls_ctr_drbg_seed(&dec_ctr_drbg, mbedtls_entropy_func, &dec_entropy, (const unsigned char *) pers, strlen(pers));
+    if (ret != 0)
     {
         printf(" failed\n  ! mbedtls_ctr_drbg_seed returned -0x%04x\n", (unsigned int) -ret);
         result = -4;
         goto cleanup;
     }
-    if ((ret = mbedtls_pk_parse_key(&dec_key, private_key, len, NULL, 0, mbedtls_ctr_drbg_random, &dec_ctr_drbg)) != 0)
+    ret = mbedtls_pk_parse_key(&dec_key, private_key, len, NULL, 0, mbedtls_ctr_drbg_random, &dec_ctr_drbg);
+    if (ret != 0)
     {
         printf(" failed\n  ! mbedtls_pk_parse_key returned -0x%04x\n", -ret);
         result = -1;
@@ -504,7 +514,8 @@ int meadow_cloud_decrypt_buf(const unsigned char *encrypted_buf, int encrypted_l
 
     fflush(stdout);
 
-    if ((ret = mbedtls_pk_decrypt(&dec_key, encrypted_buf, encrypted_len, decrypted, &olen, sizeof(decrypted), mbedtls_ctr_drbg_random, &dec_ctr_drbg)) != 0)
+    ret = mbedtls_pk_decrypt(&dec_key, encrypted_buf, encrypted_len, decrypted, &olen, sizeof(decrypted), mbedtls_ctr_drbg_random, &dec_ctr_drbg);
+    if (ret != 0)
     {
         printf(" failed\n  ! mbedtls_pk_decrypt returned -0x%04x\n", -ret);
         result = -2;

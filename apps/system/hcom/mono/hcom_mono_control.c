@@ -132,10 +132,14 @@ static int stricmp(FAR const char *cs, FAR const char *ct)
     register int result;
     for (;;)
     {
-        if ((result = tolower(*cs) - tolower(*ct++)) != 0 || !*cs++)
+        result = tolower(*cs) - tolower(*ct);
+        if ((result != 0) || (*cs == '\0'))
         {
             break;
         }
+
+        cs++;
+        ct++;
     }
 
     return result;
@@ -146,10 +150,14 @@ int strnicmp(const char *cs, const char *ct, size_t nb)
     int result = 0;
     for (; nb > 0; nb--)
     {
-        if ((result = tolower(*cs) - tolower(*ct++)) != 0 || !*cs++)
+        result = tolower(*cs) - tolower(*ct);
+        if ((result != 0) || (*cs == '\0'))
         {
             break;
         }
+
+        cs++;
+        ct++;
     }
 
     return result;
@@ -186,7 +194,7 @@ char **hcom_mono_ctrl_add_command_line_option(char **current_options, char *opti
     {
         return (NULL);
     }
-    char **result = (char **) realloc(current_options, (*option_count + 2) * sizeof(char *));
+    char **result = (char **) realloc((void *) current_options, (*option_count + 2) * sizeof(char *));
     if (result == NULL)
     {
         free(option_copy);
@@ -226,7 +234,7 @@ static void hcom_mono_ctrl_free_options(char **options, int option_count)
         {
             free(options[index]);
         }
-        free(options);
+        free((void *) options);
     }
 }
 
@@ -434,7 +442,7 @@ int hcom_mono_ctrl_start_mono_main()
     int mono_pid;
     uint32_t blueLedPinDefn;
 
-    if (hcom_via_nx_get_hw_version() == MEADOW_F7_HW_VERSION_NUMB_F7V1)
+    if (hcom_via_nx_get_hw_version() == MEADOW_F7_HW_VERSION_NUMB_F7V1) // NOLINT(bugprone-branch-clone)
     {
         blueLedPinDefn = DEBUG_PIN_V1_BLUE_LED;
     }
@@ -791,7 +799,7 @@ int hcom_mono_ctrl_mono_appears_to_be_running()
         return nx_access_fd;
     }
 
-    if (hcom_via_nx_get_hw_version_alt(nx_access_fd) == MEADOW_F7_HW_VERSION_NUMB_F7V1)
+    if (hcom_via_nx_get_hw_version_alt(nx_access_fd) == MEADOW_F7_HW_VERSION_NUMB_F7V1) // NOLINT(bugprone-branch-clone)
     {
         blueLedPinDefn = DEBUG_PIN_V1_BLUE_LED;
     }
@@ -918,7 +926,7 @@ int mono_main_proxy(int argcX, char *argvX[])
         if (argv[1] == NULL)
         {
             syslog(LOG_ERR, "%s@%d-malloc returned NULL\n", __FILE__, __LINE__);
-            free(argv);
+            free((void *) argv);
             return -ENOMEM;
         }
         snprintf_chk(argv[1], 128, HCOM_MONO_REMOTE_DBG_CMD_LINE_SD, dbgSD);

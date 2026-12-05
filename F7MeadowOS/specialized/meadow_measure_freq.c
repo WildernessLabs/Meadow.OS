@@ -67,6 +67,7 @@
 #include <assert.h>
 #include <errno.h>
 #include <nuttx/arch.h>
+#include <nuttx/clock.h>
 #include <nuttx/mutex.h>
 #include <arch/board/board.h>
 #include <sys/ioctl.h>
@@ -430,7 +431,7 @@ static int meadow_measure_freq_get_current_time(uint64_t *nowNsec)
 #endif
 
     uint64_t returnTime = mktime(&rtcTime);
-    returnTime *= 1000 * 1000 * 1000;
+    returnTime *= NSEC_PER_SEC;
     returnTime += nsecs;
 
     *nowNsec = returnTime;
@@ -1319,7 +1320,7 @@ int meadow_measure_freq_return_freq_info(mdwFreqReturnData_t *returnData)
     }
 
     // The dblFrequency is the timer's clock divided by the cycle count.
-    dblFrequency = ((double) MEADOW_FREQ_CLOCK_FREQ) / ((double) fullCycle);
+    dblFrequency = ((double) MEADOW_FREQ_CLOCK_FREQ) / ((double) fullCycle); // NOLINT(bugprone-integer-division): the timer clock is an exact integer frequency
 
     // Average frequency since last calculated
     uint64_t nowNsec = 0;

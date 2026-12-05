@@ -41,6 +41,7 @@
 
 #include <nuttx/config.h>
 
+#include <errno.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -139,11 +140,16 @@ int meadow_parse_iso8601_time_period(const char *isoTimePeriod, time_t *secondsT
         // Not supporting Year or Month
         // The value can be a floating point (e.g 1.5 minutes). This should always
         // read 2 items, a floating point and a type
-        if (sscanf(ptr, "%lf%c%ln", &value, &type, &charsParsed) != 2)
+        char *end = NULL;
+        errno = 0;
+        value = strtod(ptr, &end);
+        if ((errno != 0) || (end == ptr) || (*end == '\0'))
         {
-            syslog(LOG_ERR, "Parsing error in sscanf for '%s'\n", isoTimePeriod);
+            syslog(LOG_ERR, "Parsing error for '%s'\n", isoTimePeriod);
             return -EFTYPE; // Format error
         }
+        type = (uint8_t) *end;
+        charsParsed = (end - ptr) + 1;
 
         switch (type)
         {
@@ -291,7 +297,7 @@ int meadow_parse_iso8601_utc_offset(char *isoDateTime, size_t isoDateTimeLen, in
     // already know where it is.
     int utcOffsetHour;
     int utcOffsetMin;
-    int sscanfCnt = sscanf(offsetSign + 1, "%02d:%02d", &utcOffsetHour, &utcOffsetMin);
+    int sscanfCnt = sscanf(offsetSign + 1, "%02d:%02d", &utcOffsetHour, &utcOffsetMin); // NOLINT(bugprone-unchecked-string-to-number-conversion): two-digit fields cannot overflow
     if (sscanfCnt != 2)
     {
         syslog(LOG_ERR, "utcTimeOffset parsing error for '%s'\n", isoDateTime);

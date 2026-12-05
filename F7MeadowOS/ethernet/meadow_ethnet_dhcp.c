@@ -445,6 +445,12 @@ static uint8_t dhcpc_parseoptions(FAR struct dhcp_info_s *presult, FAR uint8_t *
 
             case DHCP_OPTION_END:
                 return type;
+
+            default:
+
+                /* Options the client does not use are skipped */
+
+                break;
         }
 
         if (optptr + 1 >= end)

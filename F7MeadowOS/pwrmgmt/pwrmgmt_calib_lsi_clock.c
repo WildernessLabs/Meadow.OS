@@ -580,7 +580,7 @@ static int pwrmgmt_lsi_calculate_lsi_clock_freq(double *lsiMeasuredFreq)
 
     // Since we know the clock frequency of Timer 5 and the average number of
     // counts between the LSI clock's rising edges we have everything we need.
-    *lsiMeasuredFreq = (double) (PWRMGMT_CLK_TIMER_5_BASE_CLOCK_FREQ) / (double) (totCount / freqCount);
+    *lsiMeasuredFreq = (double) (PWRMGMT_CLK_TIMER_5_BASE_CLOCK_FREQ) / ((double) totCount / (double) freqCount);
 
     MEADOW_TRACE_DEBUG("LSI Average Frequency:%06.03f\n", *lsiMeasuredFreq);
 

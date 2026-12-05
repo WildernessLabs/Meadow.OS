@@ -417,6 +417,11 @@ static int TestParsingISO8601TimePeriod(void)
                 // else {syslog(LOG_MTEST, "Test#%d Passed '%s' Expected:60 Got:%lu\n",
                 //           formatOff + 1, iso8601PeriodTests[formatOff], secondsTillAlarm); }
                 break;
+
+            default:
+                // A test string without a case here would otherwise pass unchecked.
+                syslog(LOG_MTEST, "Test#%d FAILED: no expected result\n", formatOff + 1);
+                return -1;
         }
 
         formatOff++;

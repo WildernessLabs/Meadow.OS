@@ -89,6 +89,7 @@
 #include "stm32_alarm.h"
 
 #include <meadow/meadow_iwdg.h>
+#include <meadow/meadow_syscall_support.h>
 
 #ifdef CONFIG_POWER_MANAGEMENT_TESTS
     #pragma message "(--) pwrmgmt_enter_stop_mode.c"

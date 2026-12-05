@@ -199,7 +199,7 @@ static inline bool hcom_nx_trace_msg_is_shutting_down(void)
 
     // Public functions to manage power management
     int pwrmgmt_enter_stm32f7_stop_mode(uint32_t wakeupPeriod);
-    int pwrmgmt_most_recent_wakeup_reason(void);
+    // pwrmgmt_most_recent_wakeup_reason() is declared in meadow/meadow_syscall_support.h.
     int pwrmgmt_isr_gpio_wakeup_code(void);
 
     // Power Management Real-time clock hardware available to mono

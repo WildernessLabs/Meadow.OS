@@ -39,6 +39,8 @@
 
 #include <arpa/inet.h>
 #include <ctype.h>
+#include <errno.h>
+#include <stdlib.h>
 #include <strings.h>
 #include <time.h>
 #include <nuttx/semaphore.h>
@@ -366,15 +368,14 @@ void hcom_nx_config_map_cell_network_mode(meadow_configuration_t *config)
             break;
 
         case CELL_M95_MODULE:
-            switch (mode)
+            if (mode == CELL_GSM_MODE)
             {
-                case CELL_GSM_MODE:
-                    strcpy(config->default_cell_settings->mode, "0");
-                    break;
-                default:
-                    syslog(LOG_INFO, "Mode %" PRIu32 " not supported on M95 module", mode);
-                    strcpy(config->default_cell_settings->mode, "");
-                    break;
+                strcpy(config->default_cell_settings->mode, "0");
+            }
+            else
+            {
+                syslog(LOG_INFO, "Mode %" PRIu32 " not supported on M95 module", mode);
+                strcpy(config->default_cell_settings->mode, "");
             }
             break;
 
@@ -1103,12 +1104,17 @@ static uint32_t hcom_nx_config_parse_unsigned_integer(const char *config_value, 
 
     if (config_value != NULL)
     {
+        //
+        //  Digits only: strtoul() would also accept leading spaces and a sign.
+        //
         if (strspn(config_value, "0123456789") == strlen(config_value))
         {
-            long l = atol(config_value);
-            if (l <= UINT32_MAX)
+            char *end = NULL;
+            errno = 0;
+            unsigned long converted = strtoul(config_value, &end, 10);
+            if ((errno == 0) && (end != config_value) && (*end == '\0') && (converted <= UINT32_MAX))
             {
-                value = (uint32_t) (l & 0xffffffff);
+                value = (uint32_t) converted;
             }
         }
     }
@@ -1189,7 +1195,7 @@ static uint32_t hcom_nx_config_parse_ip_address(const char *address)
 static void hcom_nx_config_setup_default_ntp_servers(meadow_configuration_t *config)
 {
     config->ntp_servers_count = 4;
-    config->ntp_servers = kmm_zalloc(4 * sizeof(char *));
+    config->ntp_servers = (char **) kmm_zalloc(4 * sizeof(char *));
     config->ntp_servers[0] = kmm_strdup(NTP_DEFAULT_SERVER0);
     config->ntp_servers[1] = kmm_strdup(NTP_DEFAULT_SERVER1);
     config->ntp_servers[2] = kmm_strdup(NTP_DEFAULT_SERVER2);
@@ -1216,7 +1222,7 @@ static void hcom_nx_config_setup_default_ntp_servers(meadow_configuration_t *con
  ****************************************************************************/
 static void hcom_nx_config_setup_dns_servers(meadow_configuration_t *config, const char **servers, uint32_t server_count)
 {
-    config->dns_servers = kmm_zalloc(server_count * sizeof(char *));
+    config->dns_servers = (char **) kmm_zalloc(server_count * sizeof(char *));
     config->dns_servers_count = 0;
 
     if (config->dns_servers == NULL)
@@ -1679,7 +1685,7 @@ static void hcom_nx_config_process_network_section(yaml_network_t *network_confi
         if (network_config->ntp_servers_count > 0)
         {
             config->ntp_servers_count = network_config->ntp_servers_count;
-            config->ntp_servers = kmm_zalloc(meadow_configuration->ntp_servers_count * sizeof(char *));
+            config->ntp_servers = (char **) kmm_zalloc(meadow_configuration->ntp_servers_count * sizeof(char *));
             for (int index = 0; index < meadow_configuration->ntp_servers_count; index++)
             {
                 config->ntp_servers[index] = kmm_strdup(network_config->ntp_servers[index]);
