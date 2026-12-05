@@ -854,7 +854,7 @@ int hcom_nx_config_set_esp_value(espcp_configuration_items_t item, uint8_t *valu
     memcpy(item_value.value, value, value_size);
     item_value.item = item;
     item_value.value_length = value_size;
-    int payload_length = espcp_configuration_value_buffer_size(&item_value);
+    uint32_t payload_length = espcp_configuration_value_buffer_size(&item_value);
     uint8_t *payload = malloc(payload_length);
     if (payload == NULL)
     {
