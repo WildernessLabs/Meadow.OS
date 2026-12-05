@@ -58,7 +58,7 @@
 // otherwise reserved for syslog UART output (e.g. PB14/PB15).
 void syslogToHost(int priority, FAR const IPTR char *fmt, ...)
 {
-    size_t maxStringLen = 256;
+    const int maxStringLen = 256;
     char *finalString = malloc(maxStringLen);
     if (finalString == NULL)
     {
@@ -80,9 +80,12 @@ void syslogToHost(int priority, FAR const IPTR char *fmt, ...)
     {
         stringLen = 0;
     }
-    else if ((size_t) stringLen >= maxStringLen - 1)
+    else
     {
-        stringLen = maxStringLen - 2;
+        if (stringLen >= maxStringLen - 1)
+        {
+            stringLen = maxStringLen - 2;
+        }
     }
 
     hcom_traverse_ku_text_to_host(HCOM_HOST_REQUEST_TEXT_INFORMATION, finalString, stringLen);
