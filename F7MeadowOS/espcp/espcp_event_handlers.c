@@ -176,7 +176,7 @@ static void *espcp_event_handler_thread(void *parameters)
     while (true)
     {
         espcp_message_t *retrieved_message;
-        ssize_t number_of_bytes = file_mq_receive(queue, (char *) &retrieved_message, sizeof(retrieved_message), NULL);
+        ssize_t number_of_bytes = file_mq_receive(queue, (char *) &retrieved_message, sizeof(espcp_message_t *), NULL);
         if ((number_of_bytes == sizeof(espcp_message_t *)) && (retrieved_message != NULL))
         {
             consecutive_failures = 0;

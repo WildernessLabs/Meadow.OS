@@ -41,6 +41,7 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#include <sys/param.h>
 
 #include <meadow/meadow_unit_test_framework.h>
 #include "../hcom_common.h"
@@ -422,9 +423,9 @@ static int hcom_developer_tests_userspace_dispatcher(uint16_t param, uint32_t va
     int result = TEST_ERR_NOT_FOUND;
 
     syslog(LOGGING_LEVEL, "Checking for userspace test param: %u - value: %lu\n", param, value);
-    if (sizeof(_userspaceTests) > 0)
+    if (nitems(_userspaceTests) > 0)
     {
-        for (int index = 0; index < sizeof(_userspaceTests) / sizeof(meadow_test_methods_t); index++)
+        for (int index = 0; index < nitems(_userspaceTests); index++)
         {
             if (_userspaceTests[index].testId == param)
             {
@@ -483,9 +484,9 @@ void hcom_developer_tests_developer(uint16_t param, uint32_t value)
     if (param == 0)
     {
         developer_tests_report("Available tests:\n");
-        if (sizeof(_testNames) > 0)
+        if (nitems(_testNames) > 0)
         {
-            for (int index = 0; index < sizeof(_testNames) / sizeof(meadow_test_names_t); index++)
+            for (int index = 0; index < nitems(_testNames); index++)
             {
                 snprintf_chk(hostMsg, HCOM_LARGE_HOST_STRING_BUFF_LENGTH, "    %d - %s\n", _testNames[index].testId, _testNames[index].description);
                 developer_tests_report(hostMsg);
@@ -498,7 +499,7 @@ void hcom_developer_tests_developer(uint16_t param, uint32_t value)
     }
     else
     {
-        for (int index = 0; index < sizeof(_testNames) / sizeof(meadow_test_names_t); index++)
+        for (int index = 0; index < nitems(_testNames); index++)
         {
             if (_testNames[index].testId == param)
             {

@@ -213,7 +213,7 @@ int espcp_add_message_to_queue(struct file *queue, espcp_message_t *message)
     //  file_mq_send() returns a negated errno and does not touch the errno of
     //  the calling thread, so callers must test the return value.
     //
-    result = file_mq_send(queue, (const char *) &message, sizeof(message), ESPCP_DEFAULT_MESSAGE_PRIORITY);
+    result = file_mq_send(queue, (const char *) &message, sizeof(espcp_message_t *), ESPCP_DEFAULT_MESSAGE_PRIORITY);
 
     return (result);
 }
