@@ -1319,7 +1319,7 @@ int meadow_measure_freq_return_freq_info(mdwFreqReturnData_t *returnData)
     }
 
     // The dblFrequency is the timer's clock divided by the cycle count.
-    dblFrequency = ((double) MEADOW_FREQ_CLOCK_FREQ) / ((double) fullCycle);
+    dblFrequency = ((double) MEADOW_FREQ_CLOCK_FREQ) / ((double) fullCycle);  // NOLINT(bugprone-integer-division): the timer clock is an exact integer frequency
 
     // Average frequency since last calculated
     uint64_t nowNsec = 0;
