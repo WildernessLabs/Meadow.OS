@@ -153,7 +153,7 @@ static const espcp_mapping_t espcp_mapping_level[] = {
     {ESPCP_SOL_UDP, IPPROTO_UDP},
 };
 
-#define ESPCP_MAPPING_COUNT(table) (sizeof(table) / sizeof(table[0]))
+#define ESPCP_MAPPING_COUNT(table) (sizeof(table) / sizeof((table)[0]))
 
 /****************************************************************************
  * Name: espcp_mapping_errno_from_esp

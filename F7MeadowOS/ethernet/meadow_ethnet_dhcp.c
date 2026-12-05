@@ -187,7 +187,13 @@ static FAR uint8_t *dhcpc_addhostname(FAR const char *hostname, FAR uint8_t *opt
     int len = strlen(hostname);
     *optptr++ = DHCP_OPTION_HOST_NAME;
     *optptr++ = len;
-    memcpy(optptr, hostname, len);
+
+    /* DHCP options are length-prefixed, so the host name is copied without its
+     * NUL; copying the NUL would make the option one byte longer than the
+     * length written above.
+     */
+
+    memcpy(optptr, hostname, len); /* NOLINT(bugprone-not-null-terminated-result) */
     return optptr + len;
 }
 
