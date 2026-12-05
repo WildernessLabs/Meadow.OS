@@ -194,7 +194,7 @@ char **hcom_mono_ctrl_add_command_line_option(char **current_options, char *opti
     {
         return (NULL);
     }
-    char **result = (char **) realloc(current_options, (*option_count + 2) * sizeof(char *));
+    char **result = (char **) realloc((void *) current_options, (*option_count + 2) * sizeof(char *));
     if (result == NULL)
     {
         free(option_copy);
@@ -234,7 +234,7 @@ static void hcom_mono_ctrl_free_options(char **options, int option_count)
         {
             free(options[index]);
         }
-        free(options);
+        free((void *) options);
     }
 }
 
@@ -926,7 +926,7 @@ int mono_main_proxy(int argcX, char *argvX[])
         if (argv[1] == NULL)
         {
             syslog(LOG_ERR, "%s@%d-malloc returned NULL\n", __FILE__, __LINE__);
-            free(argv);
+            free((void *) argv);
             return -ENOMEM;
         }
         snprintf_chk(argv[1], 128, HCOM_MONO_REMOTE_DBG_CMD_LINE_SD, dbgSD);
