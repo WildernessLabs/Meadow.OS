@@ -253,6 +253,10 @@ int hcom_esp32_recv_pull_and_process()
 
         if (ret == HCOM_CIR_BUF_GET_FOUND_MSG)
         {
+            // The packet is at most HCOM_ESP_COMMS_MAX_ESP_PACKET_SIZE bytes, so its length fits the
+            // signed lengths used below.
+            ssize_t length = (ssize_t) packetLength;
+
             // Look for a single 0xc0 which indicates the start of the message
             // We can safely throw this away.
             if (packetLength == 1)
@@ -265,9 +269,9 @@ int hcom_esp32_recv_pull_and_process()
                 continue;
             }
 
-            _diagBufferedCount -= packetLength;
+            _diagBufferedCount -= length;
 
-            ret = hcom_esp32_recv_handle_bin_packet(packetBuffer, packetLength);
+            ret = hcom_esp32_recv_handle_bin_packet(packetBuffer, length);
             if (ret < 0)
             {
                 syslog(LOG_ERR, "%s@%d-Bin message error:%d\n", __FILE__, __LINE__, ret);
@@ -281,7 +285,7 @@ int hcom_esp32_recv_pull_and_process()
         }
         else
         {
-            _diagBufferedCount -= packetLength;
+            _diagBufferedCount -= (ssize_t) packetLength; // At most HCOM_ESP_COMMS_MAX_ESP_PACKET_SIZE
 
             syslog(LOG_ERR, "%s@%d-Orphan Data:0x%02x\n", __FILE__, __LINE__, packetBuffer[packetLength - 1]);
         }
