@@ -823,9 +823,9 @@ void espcp_encode_configuration_value(espcp_configuration_value_t *configuration
  *  None
  *
  ****************************************************************************/
-int espcp_configuration_value_buffer_size(espcp_configuration_value_t *configuration_value)
+uint32_t espcp_configuration_value_buffer_size(espcp_configuration_value_t *configuration_value)
 {
-    int result = 0;
+    uint32_t result = 0;
     result += configuration_value->value_length;
     return (result + 8);
 }
@@ -1036,9 +1036,9 @@ void espcp_encode_access_point_information(espcp_access_point_information_t *acc
  *  None
  *
  ****************************************************************************/
-int espcp_access_point_information_buffer_size(espcp_access_point_information_t *access_point_information)
+uint32_t espcp_access_point_information_buffer_size(espcp_access_point_information_t *access_point_information)
 {
-    int result = 0;
+    uint32_t result = 0;
     result += espcp_string_length(access_point_information->network_name);
     result += espcp_string_length(access_point_information->password);
     return (result + 17);
@@ -1097,7 +1097,7 @@ void espcp_encode_connect_event_data(espcp_connect_event_data_t *connect_event_d
  *  None
  *
  ****************************************************************************/
-int espcp_connect_event_data_buffer_size(espcp_connect_event_data_t *connect_event_data)
+uint32_t espcp_connect_event_data_buffer_size(espcp_connect_event_data_t *connect_event_data)
 {
     return (57);
 }
@@ -1331,7 +1331,7 @@ void espcp_encode_sock_addr(espcp_sock_addr_t *sock_addr, uint8_t *buffer)
  *  None
  *
  ****************************************************************************/
-int espcp_sock_addr_buffer_size(espcp_sock_addr_t *sock_addr)
+uint32_t espcp_sock_addr_buffer_size(espcp_sock_addr_t *sock_addr)
 {
     return (31);
 }
@@ -1493,9 +1493,9 @@ void espcp_encode_get_addr_info_request(espcp_get_addr_info_request_t *get_addr_
  *  None
  *
  ****************************************************************************/
-int espcp_get_addr_info_request_buffer_size(espcp_get_addr_info_request_t *get_addr_info_request)
+uint32_t espcp_get_addr_info_request_buffer_size(espcp_get_addr_info_request_t *get_addr_info_request)
 {
-    int result = 0;
+    uint32_t result = 0;
     result += espcp_string_length(get_addr_info_request->node_name);
     result += espcp_string_length(get_addr_info_request->serv_name);
     result += get_addr_info_request->hints_length;
@@ -1598,7 +1598,7 @@ void espcp_encode_socket_request(espcp_socket_request_t *socket_request, uint8_t
  *  None
  *
  ****************************************************************************/
-int espcp_socket_request_buffer_size(espcp_socket_request_t *socket_request)
+uint32_t espcp_socket_request_buffer_size(espcp_socket_request_t *socket_request)
 {
     return (16);
 }
@@ -1717,9 +1717,9 @@ void espcp_encode_connect_request(espcp_connect_request_t *connect_request, uint
  *  None
  *
  ****************************************************************************/
-int espcp_connect_request_buffer_size(espcp_connect_request_t *connect_request)
+uint32_t espcp_connect_request_buffer_size(espcp_connect_request_t *connect_request)
 {
-    int result = 0;
+    uint32_t result = 0;
     result += connect_request->addr_length;
     return (result + 8);
 }
@@ -1763,7 +1763,7 @@ void espcp_encode_free_addr_info_request(espcp_free_addr_info_request_t *free_ad
  *  None
  *
  ****************************************************************************/
-int espcp_free_addr_info_request_buffer_size(espcp_free_addr_info_request_t *free_addr_info_request)
+uint32_t espcp_free_addr_info_request_buffer_size(espcp_free_addr_info_request_t *free_addr_info_request)
 {
     return (4);
 }
@@ -1809,7 +1809,7 @@ void espcp_encode_time_val(espcp_time_val_t *time_val, uint8_t *buffer)
  *  None
  *
  ****************************************************************************/
-int espcp_time_val_buffer_size(espcp_time_val_t *time_val)
+uint32_t espcp_time_val_buffer_size(espcp_time_val_t *time_val)
 {
     return (8);
 }
@@ -1901,9 +1901,9 @@ void espcp_encode_set_sock_opt_request(espcp_set_sock_opt_request_t *set_sock_op
  *  None
  *
  ****************************************************************************/
-int espcp_set_sock_opt_request_buffer_size(espcp_set_sock_opt_request_t *set_sock_opt_request)
+uint32_t espcp_set_sock_opt_request_buffer_size(espcp_set_sock_opt_request_t *set_sock_opt_request)
 {
-    int result = 0;
+    uint32_t result = 0;
     result += set_sock_opt_request->option_value_length;
     return (result + 20);
 }
@@ -1951,7 +1951,7 @@ void espcp_encode_get_sock_opt_request(espcp_get_sock_opt_request_t *get_sock_op
  *  None
  *
  ****************************************************************************/
-int espcp_get_sock_opt_request_buffer_size(espcp_get_sock_opt_request_t *get_sock_opt_request)
+uint32_t espcp_get_sock_opt_request_buffer_size(espcp_get_sock_opt_request_t *get_sock_opt_request)
 {
     return (12);
 }
@@ -2079,7 +2079,7 @@ void espcp_encode_linger(espcp_linger_t *linger, uint8_t *buffer)
  *  None
  *
  ****************************************************************************/
-int espcp_linger_buffer_size(espcp_linger_t *linger)
+uint32_t espcp_linger_buffer_size(espcp_linger_t *linger)
 {
     return (8);
 }
@@ -2167,9 +2167,9 @@ void espcp_encode_write_request(espcp_write_request_t *write_request, uint8_t *b
  *  None
  *
  ****************************************************************************/
-int espcp_write_request_buffer_size(espcp_write_request_t *write_request)
+uint32_t espcp_write_request_buffer_size(espcp_write_request_t *write_request)
 {
-    int result = 0;
+    uint32_t result = 0;
     result += write_request->buffer_length;
     return (result + 12);
 }
@@ -2215,7 +2215,7 @@ void espcp_encode_read_request(espcp_read_request_t *read_request, uint8_t *buff
  *  None
  *
  ****************************************************************************/
-int espcp_read_request_buffer_size(espcp_read_request_t *read_request)
+uint32_t espcp_read_request_buffer_size(espcp_read_request_t *read_request)
 {
     return (8);
 }
@@ -2311,7 +2311,7 @@ void espcp_encode_close_request(espcp_close_request_t *close_request, uint8_t *b
  *  None
  *
  ****************************************************************************/
-int espcp_close_request_buffer_size(espcp_close_request_t *close_request)
+uint32_t espcp_close_request_buffer_size(espcp_close_request_t *close_request)
 {
     return (4);
 }
@@ -2406,9 +2406,9 @@ void espcp_encode_send_to_request(espcp_send_to_request_t *send_to_request, uint
  *  None
  *
  ****************************************************************************/
-int espcp_send_to_request_buffer_size(espcp_send_to_request_t *send_to_request)
+uint32_t espcp_send_to_request_buffer_size(espcp_send_to_request_t *send_to_request)
 {
-    int result = 0;
+    uint32_t result = 0;
     result += send_to_request->buffer_length;
     result += send_to_request->destination_address_length;
     return (result + 20);
@@ -2459,7 +2459,7 @@ void espcp_encode_recv_from_request(espcp_recv_from_request_t *recv_from_request
  *  None
  *
  ****************************************************************************/
-int espcp_recv_from_request_buffer_size(espcp_recv_from_request_t *recv_from_request)
+uint32_t espcp_recv_from_request_buffer_size(espcp_recv_from_request_t *recv_from_request)
 {
     return (16);
 }
@@ -2630,7 +2630,7 @@ espcp_encoded_msghdr_t *espcp_encode_msghdr(const struct msghdr *msg)
         p += control_length;
     }
 
-    espcp_encode_int32(msg->msg_flags, p);
+    espcp_encode_uint32(msg->msg_flags, p);
 
     return (encoded);
 }
@@ -2679,9 +2679,9 @@ void espcp_free_encoded_msghdr(espcp_encoded_msghdr_t *hdr)
  *  None
  *
  ****************************************************************************/
-int espcp_sendmsg_request_buffer_size(espcp_sendmsg_request_t *sendmsg_request)
+uint32_t espcp_sendmsg_request_buffer_size(espcp_sendmsg_request_t *sendmsg_request)
 {
-    return (12 + (int) sendmsg_request->msghdr_length);
+    return (12 + sendmsg_request->msghdr_length);
 }
 
 /****************************************************************************
@@ -2739,7 +2739,7 @@ void espcp_encode_sendmsg_request(espcp_sendmsg_request_t *sendmsg_request, uint
  *  None
  *
  ****************************************************************************/
-int espcp_recvmsg_request_buffer_size(espcp_recvmsg_request_t *recvmsg_request)
+uint32_t espcp_recvmsg_request_buffer_size(espcp_recvmsg_request_t *recvmsg_request)
 {
     return (20);
 }
@@ -2966,7 +2966,7 @@ void espcp_encode_poll_request(espcp_poll_request_t *poll_request, uint8_t *buff
  *  None
  *
  ****************************************************************************/
-int espcp_poll_request_buffer_size(espcp_poll_request_t *poll_request)
+uint32_t espcp_poll_request_buffer_size(espcp_poll_request_t *poll_request)
 {
     return (18);
 }
@@ -3090,7 +3090,7 @@ void espcp_encode_listen_request(espcp_listen_request_t *listen_request, uint8_t
  *  None
  *
  ****************************************************************************/
-int espcp_listen_request_buffer_size(espcp_listen_request_t *listen_request)
+uint32_t espcp_listen_request_buffer_size(espcp_listen_request_t *listen_request)
 {
     return (8);
 }
@@ -3137,7 +3137,7 @@ void espcp_encode_shutdown_request(espcp_shutdown_request_t *shutdown_request, u
  *  None
  *
  ****************************************************************************/
-int espcp_shutdown_request_buffer_size(espcp_shutdown_request_t *shutdown_request)
+uint32_t espcp_shutdown_request_buffer_size(espcp_shutdown_request_t *shutdown_request)
 {
     return (8);
 }
@@ -3188,9 +3188,9 @@ void espcp_encode_bind_request(espcp_bind_request_t *bind_request, uint8_t *buff
  *  None
  *
  ****************************************************************************/
-int espcp_bind_request_buffer_size(espcp_bind_request_t *bind_request)
+uint32_t espcp_bind_request_buffer_size(espcp_bind_request_t *bind_request)
 {
-    int result = 0;
+    uint32_t result = 0;
     result += bind_request->addr_length;
     return (result + 8);
 }
@@ -3234,7 +3234,7 @@ void espcp_encode_accept_request(espcp_accept_request_t *accept_request, uint8_t
  *  None
  *
  ****************************************************************************/
-int espcp_accept_request_buffer_size(espcp_accept_request_t *accept_request)
+uint32_t espcp_accept_request_buffer_size(espcp_accept_request_t *accept_request)
 {
     return (4);
 }
@@ -3330,7 +3330,7 @@ void espcp_encode_ioctl_request(espcp_ioctl_request_t *ioctl_request, uint8_t *b
  *  None
  *
  ****************************************************************************/
-int espcp_ioctl_request_buffer_size(espcp_ioctl_request_t *ioctl_request)
+uint32_t espcp_ioctl_request_buffer_size(espcp_ioctl_request_t *ioctl_request)
 {
     return (4);
 }
@@ -3428,7 +3428,7 @@ void espcp_encode_get_sock_peer_name_request(espcp_get_sock_peer_name_request_t 
  *  None
  *
  ****************************************************************************/
-int espcp_get_sock_peer_name_request_buffer_size(espcp_get_sock_peer_name_request_t *get_sock_peer_name_request)
+uint32_t espcp_get_sock_peer_name_request_buffer_size(espcp_get_sock_peer_name_request_t *get_sock_peer_name_request)
 {
     return (4);
 }
@@ -3558,7 +3558,7 @@ void espcp_encode_event_data(espcp_event_data_t *event_data, uint8_t *buffer)
  *  None
  *
  ****************************************************************************/
-int espcp_event_data_buffer_size(espcp_event_data_t *event_data)
+uint32_t espcp_event_data_buffer_size(espcp_event_data_t *event_data)
 {
     return (ESPCP_EVENT_DATA_SIZE);
 }
@@ -3694,9 +3694,9 @@ void espcp_encode_file_details(espcp_file_details_t *file_details, uint8_t *buff
  *  None
  *
  ****************************************************************************/
-int espcp_file_details_buffer_size(espcp_file_details_t *file_details)
+uint32_t espcp_file_details_buffer_size(espcp_file_details_t *file_details)
 {
-    int result = 0;
+    uint32_t result = 0;
     result += espcp_string_length(file_details->name);
     return (result + 3);
 }
@@ -3784,9 +3784,9 @@ void espcp_encode_file_name_and_contents(espcp_file_name_and_contents_t *file_na
  *  None
  *
  ****************************************************************************/
-int espcp_file_name_and_contents_buffer_size(espcp_file_name_and_contents_t *file_name_and_contents)
+uint32_t espcp_file_name_and_contents_buffer_size(espcp_file_name_and_contents_t *file_name_and_contents)
 {
-    int result = 0;
+    uint32_t result = 0;
     result += espcp_string_length(file_name_and_contents->name);
     result += file_name_and_contents->contents_length;
     return (result + 5);
@@ -3892,9 +3892,9 @@ void espcp_encode_file_name_list(espcp_file_name_list_t *file_name_list, uint8_t
  *  None
  *
  ****************************************************************************/
-int espcp_file_name_list_buffer_size(espcp_file_name_list_t *file_name_list)
+uint32_t espcp_file_name_list_buffer_size(espcp_file_name_list_t *file_name_list)
 {
-    int result = 0;
+    uint32_t result = 0;
     result += file_name_list->file_details_length;
     return (result + 6);
 }
@@ -3971,9 +3971,9 @@ espcp_file_name_list_t *espcp_extract_file_name_list(uint8_t *buffer)
  *  None
  *
  ****************************************************************************/
-int espcp_encoded_logging_configuration_buffer_size(espcp_logging_configuration_t *logging_configuration)
+uint32_t espcp_encoded_logging_configuration_buffer_size(espcp_logging_configuration_t *logging_configuration)
 {
-    int result = 4;
+    uint32_t result = 4;
     if (logging_configuration->components_to_log != NULL)
     {
         result = 4 + strlen(logging_configuration->components_to_log);
@@ -4028,7 +4028,7 @@ void espcp_encode_logging_configuration(espcp_logging_configuration_t *logging_c
  *  None
  *
  ****************************************************************************/
-int espcp_encoded_log_message_buffer_size(espcp_log_message_t *log_message)
+uint32_t espcp_encoded_log_message_buffer_size(espcp_log_message_t *log_message)
 {
     return (2 + strlen(log_message->message));
 }
@@ -4183,7 +4183,7 @@ espcp_core_dump_fragment_response_t *espcp_extract_core_dump_fragment_response(u
  *  None
  *
  ****************************************************************************/
-int espcp_encoded_core_dump_fragment_request_buffer_size(espcp_core_dump_fragment_request_t *fragment)
+uint32_t espcp_encoded_core_dump_fragment_request_buffer_size(espcp_core_dump_fragment_request_t *fragment)
 {
     return (8);
 }

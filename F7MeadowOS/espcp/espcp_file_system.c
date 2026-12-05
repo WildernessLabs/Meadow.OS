@@ -226,7 +226,7 @@ int espcp_file_system_format(void)
 uint8_t *espcp_file_system_read_file(char *name, int32_t *length)
 {
     uint8_t *result = NULL;
-    uint32_t amountRead = 0;
+    int32_t amountRead = 0;
 
     if ((name != NULL) && (length != NULL))
     {
@@ -250,8 +250,20 @@ uint8_t *espcp_file_system_read_file(char *name, int32_t *length)
                         espcp_file_name_and_contents_t *data = espcp_extract_file_name_and_contents(message->payload, message->payload_length);
                         if (data != NULL)
                         {
-                            amountRead = data->contents_length;
-                            result = data->contents;
+                            //
+                            //  The length comes from the ESP32 and is returned through a signed
+                            //  int32_t, so a length that does not fit is treated as a failed read.
+                            //
+                            if (data->contents_length <= INT32_MAX)
+                            {
+                                amountRead = (int32_t) data->contents_length;
+                                result = data->contents;
+                            }
+                            else
+                            {
+                                syslog(LOG_ERR, "espcp_file_system_read_file: Length %" PRIu32 " of file '%s' is too large.\n", data->contents_length, name);
+                                free(data->contents);
+                            }
                             free(data->name);
                             free(data);
                         }
@@ -294,7 +306,7 @@ uint8_t *espcp_file_system_read_file(char *name, int32_t *length)
  *  None.
  *
  ****************************************************************************/
-int espcp_file_system_write_file(char *name, uint8_t *buffer, int16_t length)
+int espcp_file_system_write_file(char *name, uint8_t *buffer, uint32_t length)
 {
     int result = -1;
     espcp_message_t *message = NULL;

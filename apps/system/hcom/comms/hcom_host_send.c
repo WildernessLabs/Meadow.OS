@@ -738,9 +738,9 @@ int hcom_host_send_transmit_to_host(FAR uint8_t xmitBuffer[], size_t xmitLength,
                 isBlocked = true;
             }
 
-            long blockedMs = ((blockedNow.tv_sec - blockedSince.tv_sec) * 1000L) + ((blockedNow.tv_nsec - blockedSince.tv_nsec) / 1000000L);
+            int64_t blockedMs = ((blockedNow.tv_sec - blockedSince.tv_sec) * 1000L) + ((blockedNow.tv_nsec - blockedSince.tv_nsec) / 1000000L);
 
-            if (blockedMs < (long) maxBlockedMs)
+            if (blockedMs < maxBlockedMs)
             {
                 blockedCount++; // Kept for diagnostics only; no longer gates the retry
 
@@ -771,7 +771,8 @@ int hcom_host_send_transmit_to_host(FAR uint8_t xmitBuffer[], size_t xmitLength,
             // Exhausted the real-time budget
             _lastXmitBlocked = true; // Seems host isn't connected or CLI not running
 
-            syslog_if_safe(LOG_ERR, "%s@%d-Error:Exceeded blockedCount:%d, stalled %ld ms (wrote %d of %d bytes)\n", __FILE__, __LINE__, blockedCount, blockedMs, encodedLength - remainingBytes, encodedLength);
+            // blockedMs is just past maxBlockedMs here, so it fits in a long.
+            syslog_if_safe(LOG_ERR, "%s@%d-Error:Exceeded blockedCount:%d, stalled %ld ms (wrote %d of %d bytes)\n", __FILE__, __LINE__, blockedCount, (long) blockedMs, encodedLength - remainingBytes, encodedLength);
 
             // EAGAIN exit. No reason to close fd. The caller can sort out what to do
             // with partial data sent.

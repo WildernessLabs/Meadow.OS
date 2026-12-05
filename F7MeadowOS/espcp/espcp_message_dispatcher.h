@@ -70,7 +70,7 @@ int espcp_setup_message_dispatcher(void);
 void espcp_queue_send_response_message(void);
 uint32_t espcp_get_next_message_id(void);
 void espcp_send_message(espcp_configuration_t *configuration, espcp_message_t *message);
-void espcp_fail_message(espcp_message_t *message, int status_code);
+void espcp_fail_message(espcp_message_t *message, uint32_t status_code);
 void espcp_queue_pending_send_response(void);
 bool espcp_cancel_waiting_message(espcp_message_t *message);
 void espcp_get_message(espcp_configuration_t *configuration, espcp_message_t *message);

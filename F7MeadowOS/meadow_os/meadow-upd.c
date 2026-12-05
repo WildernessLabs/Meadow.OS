@@ -19,6 +19,7 @@
 #include <assert.h>
 #include <debug.h>
 #include <errno.h>
+#include <limits.h>
 
 #include "chip.h"
 #include "fcntl.h"
@@ -143,7 +144,7 @@ static int upd_hcom_restore_uart_reconfig(unsigned long arg);
 
 static int upd_handle_i2c(int cmd, struct upd_i2c_cmd *data);
 static int upd_handle_i2c_locked(int cmd, struct upd_i2c_cmd *data);
-static struct spi_dev_s *get_spi_bus(int busNumber);
+static struct spi_dev_s *get_spi_bus(uint32_t busNumber);
 static int upd_handle_spi_data(int cmd, struct upd_spi_data_cmd *data);
 static int upd_handle_spi_speed(int cmd, struct upd_spi_speed_cmd *data);
 static int upd_handle_spi_mode(int cmd, struct upd_spi_mode_cmd *data);
@@ -402,7 +403,7 @@ static int upd_handle_dir_enum(struct upd_dir_enum_cmd *cmd)
 {
     DIR *d;
     struct dirent *dir;
-    int len = 0;
+    size_t len = 0;
 
     d = opendir(cmd->root);
     if (!d)
@@ -424,7 +425,7 @@ static int upd_handle_dir_enum(struct upd_dir_enum_cmd *cmd)
     return OK;
 }
 
-static struct spi_dev_s *get_spi_bus(int busNumber)
+static struct spi_dev_s *get_spi_bus(uint32_t busNumber)
 {
     switch (busNumber)
     {
@@ -629,6 +630,12 @@ static int upd_handle_i2c_locked(int cmd, struct upd_i2c_cmd *data)
     pCfg->addrlen = 7; // we currently are supporting only 7-bit address devices
     pCfg->frequency = data->frequency;
 
+    // i2c_writeread(), i2c_write() and i2c_read() take int lengths.
+    if ((data->txLength > INT_MAX) || (data->rxLength > INT_MAX))
+    {
+        return EINVAL;
+    }
+
     int result = OK;
 
     // if we have only outbuffer, it's a write
@@ -637,18 +644,18 @@ static int upd_handle_i2c_locked(int cmd, struct upd_i2c_cmd *data)
         if (data->rxLength > 0)
         {
             // writeread
-            result = i2c_writeread(pBus, pCfg, data->txBuffer, data->txLength, data->rxBuffer, data->rxLength);
+            result = i2c_writeread(pBus, pCfg, data->txBuffer, (int) data->txLength, data->rxBuffer, (int) data->rxLength);
         }
         else
         {
             // write
-            result = i2c_write(pBus, pCfg, data->txBuffer, data->txLength);
+            result = i2c_write(pBus, pCfg, data->txBuffer, (int) data->txLength);
         }
     }
     else if (data->rxLength > 0)
     {
         // read
-        result = i2c_read(pBus, pCfg, data->rxBuffer, data->rxLength);
+        result = i2c_read(pBus, pCfg, data->rxBuffer, (int) data->rxLength);
     }
     else
     {
@@ -817,7 +824,7 @@ static int upd_handle_pwm_locked(int cmd, struct upd_pwm_cmd *_upd_pwm_cmd)
     }
 
     /* Call stm32_pwminitialize() to get an instance of the PWM interface */
-    pwm = stm32_pwminitialize(_upd_pwm_cmd->timer);
+    pwm = stm32_pwminitialize((int) _upd_pwm_cmd->timer); // At most UPD_PWM_MAX_TIMER, checked above.
     if (!pwm)
     {
         aerr("ERROR: Failed to get the STM32 PWM lower half\n");
@@ -840,6 +847,10 @@ static int upd_handle_pwm_locked(int cmd, struct upd_pwm_cmd *_upd_pwm_cmd)
             }
         case MUPD_PWM_START:
             {
+                if ((_upd_pwm_cmd->channel < 1) || (_upd_pwm_cmd->channel > UPD_PWM_MAX_CHANNEL))
+                {
+                    return -EINVAL;
+                }
                 uint32_t pincfg = upd_pwm_get_pincfg(_upd_pwm_cmd->timer, _upd_pwm_cmd->channel);
                 if (pincfg != 0)
                 {
@@ -856,7 +867,7 @@ static int upd_handle_pwm_locked(int cmd, struct upd_pwm_cmd *_upd_pwm_cmd)
                 // channel == -1 terminates the list for pwm_duty_channels_update().
                 // NuttX 13 removed CONFIG_PWM_MULTICHAN: channels[] is always used,
                 // and the defconfig sets CONFIG_PWM_NCHANNELS > 1 for the terminator.
-                info.channels[0].channel = _upd_pwm_cmd->channel;
+                info.channels[0].channel = (int8_t) _upd_pwm_cmd->channel; // 1 to UPD_PWM_MAX_CHANNEL, checked above.
                 info.channels[0].duty = _upd_pwm_cmd->duty;
                 info.channels[1].channel = -1;
 
@@ -865,9 +876,13 @@ static int upd_handle_pwm_locked(int cmd, struct upd_pwm_cmd *_upd_pwm_cmd)
             }
         case MUPD_PWM_STOP:
             {
+                if ((_upd_pwm_cmd->channel < 1) || (_upd_pwm_cmd->channel > UPD_PWM_MAX_CHANNEL))
+                {
+                    return -EINVAL;
+                }
                 struct pwm_info_s info = {};
                 info.frequency = _upd_pwm_cmd->frequency;
-                info.channels[0].channel = _upd_pwm_cmd->channel;
+                info.channels[0].channel = (int8_t) _upd_pwm_cmd->channel; // 1 to UPD_PWM_MAX_CHANNEL, checked above.
                 info.channels[0].duty = 0;
                 info.channels[1].channel = -1;
 

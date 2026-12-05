@@ -499,7 +499,7 @@ void espcp_dispatch_event(espcp_message_t *message)
 static void espcp_send_logging_configuration(void)
 {
     uint8_t *payload = NULL;
-    int payload_length = 0;
+    uint32_t payload_length = 0;
 
     hcom_nx_config_lock();
     meadow_configuration_t *config = hcom_nx_config_get_pointer();

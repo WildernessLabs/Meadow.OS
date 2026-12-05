@@ -443,8 +443,8 @@ void hcom_ota_rqst_register_device(uint32_t userData)
     int public_key_len;
 
     ota_rsa_keygen(private_key_pem, public_key_pem);
-    private_key_len = strlen((char *) private_key_pem);
-    public_key_len = strlen((char *) public_key_pem);
+    private_key_len = (int) strlen((char *) private_key_pem); // Less than PEM_SIZE
+    public_key_len = (int) strlen((char *) public_key_pem);
 
     // Send out public key
     hcom_host_send_raw_string_msg(HCOM_HOST_REQUEST_DEVICE_PUBLIC_KEY, 0, (char *) public_key_pem, public_key_len, __FILE__, __LINE__);
@@ -523,7 +523,7 @@ int meadow_cloud_decrypt_buf(const unsigned char *encrypted_buf, int encrypted_l
     }
 
     memcpy(decrypted_buf, decrypted, olen);
-    result = olen;
+    result = (int) olen; // At most sizeof(decrypted)
 
 cleanup:
     //

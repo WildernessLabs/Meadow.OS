@@ -247,7 +247,7 @@ int hcom_traverse_ku_init_user_setup(void)
         return -EINVAL;
     }
 
-    flags &= ~O_NONBLOCK;
+    flags &= ~((int) O_NONBLOCK); /* NuttX defines the O_ flags as unsigned */
     if (fcntl(_recv_pipe_fd, F_SETFL, flags) == -1)
     {
         syslog(LOG_MDIAG, "Error: Failed to set blocking mode: %s\n", strerror(errno));

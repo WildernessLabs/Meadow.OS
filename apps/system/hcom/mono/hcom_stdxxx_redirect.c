@@ -390,7 +390,7 @@ int hcom_mono_stderr_open_read_fifo()
 int hcom_mono_stdxxx_read_fifo_loop()
 {
     int ret;
-    short int fdsRevents;
+    pollevent_t fdsRevents;
     struct pollfd poll_fds[2];
 
     // Note: POLLERR, POLLHUP and POLLINVAL should not be included in the events

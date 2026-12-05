@@ -134,7 +134,7 @@ int hcom_esp32_xmit_build_and_send_msg(uint8_t *msgBody, ssize_t msgBodyLen, uin
 
     // True SLIP worst case: every byte can be escaped to 2 bytes, plus the
     // leading and trailing 0xc0 frame delimiters.
-    ssize_t bufferSize = (msgBodyLen + sizeof(struct HcomEsp32XmitHeader_s));
+    ssize_t bufferSize = (msgBodyLen + (ssize_t) sizeof(struct HcomEsp32XmitHeader_s));
     bufferSize = (bufferSize * 2) + 2;
     if (bufferSize > HCOM_ESP32_XMIT_ENCODE_BUFFER_SIZE)
     {

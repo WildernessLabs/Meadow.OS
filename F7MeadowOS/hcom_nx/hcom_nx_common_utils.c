@@ -60,6 +60,10 @@
 /****************************************************************************
  * Private Data
  ****************************************************************************/
+//
+//  The syslog mask, kept as the uint32_t that is stored in the battery backed register.  It only
+//  holds the eight LOG_MASK() priority bits, so it is converted to the int that setlogmask() takes.
+//
 static uint32_t _syslogMask;
 
 /****************************************************************************
@@ -158,7 +162,7 @@ int hcom_nx_utils_startup_handling_of_trace_level()
     //             LOG_MASK(LOG_INFO);  // | LOG_MASK(LOG_DEBUG);
 
     // Sets new mask and returns the previous syslog_mask
-    int syslogMaskPrev = setlogmask(_syslogMask);
+    int syslogMaskPrev = setlogmask((int) _syslogMask);
     if (syslogMaskPrev < 0)
     {
         syslog(LOG_CRIT, "%s@%d-setlogmask err:0x%08x\n", __FILE__, __LINE__, syslogMaskPrev);
@@ -168,7 +172,7 @@ int hcom_nx_utils_startup_handling_of_trace_level()
     #warning "CONFIG_STM32_PWR not defined\n"
     // Without battery backed registers the best we can do is defaults
     _syslogMask = LOG_MASK(LOG_EMERG) | LOG_MASK(LOG_ALERT) | LOG_MASK(LOG_CRIT) | LOG_MASK(LOG_ERR) | LOG_MASK(LOG_WARNING);
-    int syslogMaskPrev = setlogmask(_syslogMask);
+    int syslogMaskPrev = setlogmask((int) _syslogMask);
     if (syslogMaskPrev < 0)
     {
         syslog(LOG_CRIT, "%s@%d-setlogmask err:0x%08x\n", __FILE__, __LINE__, syslogMaskPrev);
@@ -211,7 +215,7 @@ void hcom_nx_utils_apply_config_trace_level(int configTraceLevel)
             break;
     }
 
-    setlogmask(_syslogMask);
+    setlogmask((int) _syslogMask);
 }
 
 //============================================================================
@@ -226,7 +230,7 @@ void hcom_nx_utils_apply_config_trace_level(int configTraceLevel)
 void hcom_nx_utils_set_syslog_mask_now(uint32_t newMask)
 {
     _syslogMask = newMask;
-    setlogmask(_syslogMask);
+    setlogmask((int) _syslogMask);
 }
 
 //============================================================================

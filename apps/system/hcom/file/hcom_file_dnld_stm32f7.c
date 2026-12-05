@@ -385,7 +385,7 @@ int hcom_file_dnld_stm32f7_recvd_file_data(const HcomProtoDataMsg_t *hcomDataMsg
     //           0, seqNumMsg, __FILE__, __LINE__);
 
     // Compare _xferRecvFullFileSize with _xferCalcFullFileSize and send a message to host
-    int percentDone = 0;
+    uint32_t percentDone = 0;
     if (dnldShared->dnldTotalFileSize != 0)
     {
         percentDone = ((uint64_t) dnldShared->dnldRecvdFileSize * 100) / dnldShared->dnldTotalFileSize;
@@ -408,7 +408,7 @@ int hcom_file_dnld_stm32f7_recvd_file_data(const HcomProtoDataMsg_t *hcomDataMsg
         // 10, 20 etc for large file
         dnldShared->dnldPercentSent = percentDone / 10;
 
-        snprintf_chk(hostMsg, HCOM_MED_LONG_HOST_STRING_BUFF_LENGTH, "File %d%% downloaded", percentDone);
+        snprintf_chk(hostMsg, HCOM_MED_LONG_HOST_STRING_BUFF_LENGTH, "File %" PRIu32 "%% downloaded", percentDone);
         hcom_host_send_simple_string_msg(HCOM_HOST_REQUEST_TEXT_INFORMATION, 0, hostMsg, __FILE__, __LINE__);
 
 #if HCOM_FILE_DNLD_SYSLOG_FOR_TESTING > 0

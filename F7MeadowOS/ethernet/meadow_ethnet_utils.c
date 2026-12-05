@@ -502,7 +502,7 @@ uint32_t meadow_eth_utils_parse_ip_str(const char *address)
 // are also provided.
 int meadow_lan9355_phyread_16(uint16_t phyAddr, uint16_t regAddr, uint16_t *value)
 {
-    int regval;
+    uint32_t regval;
     volatile uint32_t timeout;
     int ret;
 

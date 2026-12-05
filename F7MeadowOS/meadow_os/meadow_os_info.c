@@ -328,7 +328,7 @@ int meadow_os_get_gateway_address(char *buffer)
     char address[INET_ADDRSTRLEN];
     if (inet_ntop(AF_INET, &gateway, address, INET_ADDRSTRLEN) != NULL)
     {
-        ret = strlen(strcpy(buffer, address));
+        ret = (int) strlen(strcpy(buffer, address)); // At most INET_ADDRSTRLEN - 1 characters.
     }
 
     return ret;

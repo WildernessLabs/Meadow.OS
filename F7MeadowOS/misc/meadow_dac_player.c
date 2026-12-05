@@ -293,7 +293,7 @@ static int meadow_dac_player_parse(struct meadow_dac_player_s *pl)
             }
 
             havefmt = true;
-            pos += n;
+            pos += (off_t) n; /* At most MEADOW_DAC_WAV_FMT_MAX */
             skip = (size - n) + (size & 1);
         }
         else if (memcmp(hdr, "data", 4) == 0)
@@ -318,7 +318,16 @@ static int meadow_dac_player_parse(struct meadow_dac_player_s *pl)
 
         if (skip != 0)
         {
-            pos = file_seek(&pl->file, pos + skip, SEEK_SET);
+            /* The chunk length comes from the file: one that runs past the end
+             * of the file is rejected before it is added to the position.
+             */
+
+            if ((pos > sb.st_size) || (skip > (uint32_t) (sb.st_size - pos)))
+            {
+                return -EINVAL;
+            }
+
+            pos = file_seek(&pl->file, pos + (off_t) skip, SEEK_SET);
             if (pos < 0)
             {
                 return (int) pos;

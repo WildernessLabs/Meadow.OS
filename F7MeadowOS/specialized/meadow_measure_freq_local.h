@@ -182,7 +182,7 @@ struct mdwFreqTimerInfo_s
     uint8_t timerUsable:1;                 // (use) Is Timer useable? 0=No, 1=Yes
     uint32_t timerBase;                    // Unique base address for each timer
     uint32_t timerClkEn;                   // Offset for timer enable bit for APB1 or APB2
-    uint32_t timerIrqVec;                  // Timer's Interrupt vector
+    int timerIrqVec;                       // Timer's Interrupt vector
     uint16_t timerAltFunc;                 // Timer's GPIO alternate function
     uint64_t timerOverflow;                // Each CNT overflow, increment
     uint8_t chanActiveBits;                // Channel active? (bit 0=chan1, bit 1=chan2....)

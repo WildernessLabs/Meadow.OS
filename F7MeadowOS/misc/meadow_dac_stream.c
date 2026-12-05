@@ -118,7 +118,7 @@ void meadow_dac_space_post(int index)
  *
  ****************************************************************************/
 
-static void meadow_dac_stream_half(int index, int done, int next)
+static void meadow_dac_stream_half(int index, int8_t done, int8_t next)
 {
     struct meadow_dac_wave_state_s *st = &g_dac_wave[index];
     uint16_t *half = st->buf + (done * st->half);

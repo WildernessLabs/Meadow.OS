@@ -452,7 +452,7 @@ static uint8_t meadow_measure_freq_verify_portpin_get_chan(const uint32_t timerN
     uint8_t dbgPortPin;
 #endif
 
-    int gpioArrayOff = timerNumb - 1;
+    uint32_t gpioArrayOff = timerNumb - 1;
     uint32_t hardwareVersion = meadow_hw_version_get();
 
     if (hardwareVersion == MEADOW_F7_HW_VERSION_NUMB_F7V1)
@@ -1358,17 +1358,20 @@ int meadow_measure_freq_return_freq_info(mdwFreqReturnData_t *returnData)
         dblAvgFreq = 0;
     }
 
+    // The results are returned as uint32_t values scaled by 1000.  The duty
+    // cycle is a percentage and the frequencies are far below the 4 MHz
+    // that would overflow, so the conversions are explicit.
     if (useDutyCycle)
     {
-        returnData->dutyCycleX1000 = (dblDutyCycle * 1000.0);
+        returnData->dutyCycleX1000 = (uint32_t) (dblDutyCycle * 1000.0);
     }
     else
     {
         returnData->dutyCycleX1000 = 0;
     }
 
-    returnData->frequencyX1000 = (dblFrequency * 1000.0);
-    returnData->avgFreqX1000 = (dblAvgFreq * 1000.0);
+    returnData->frequencyX1000 = (uint32_t) (dblFrequency * 1000.0);
+    returnData->avgFreqX1000 = (uint32_t) (dblAvgFreq * 1000.0);
     returnData->gpioCountForAvg = (uint32_t) dblTotalInputCount;
 
     // Reset Meadow time for next average, reusing the timestamp already

@@ -634,7 +634,7 @@ int espcp_usrsock_accept(struct socket *psock, struct sockaddr *addr, socklen_t 
     }
     request->socket_handle = espcp_sockfd(psock);
 
-    int payload_length = espcp_accept_request_buffer_size(request);
+    uint32_t payload_length = espcp_accept_request_buffer_size(request);
     uint8_t *payload = (uint8_t *) zalloc(payload_length);
     if (payload == NULL)
     {
@@ -702,7 +702,7 @@ int espcp_usrsock_accept(struct socket *psock, struct sockaddr *addr, socklen_t 
                                             sai.sin_family = sockAddr->family;
                                             memcpy(&sai.sin_addr, &sockAddr->ip4_address, sizeof(sai.sin_addr));
                                             sai.sin_port = sockAddr->port;
-                                            int copyAmount = (sizeof(struct sockaddr_in) <= *addrlen) ? sizeof(struct sockaddr_in) : *addrlen;
+                                            socklen_t copyAmount = (sizeof(struct sockaddr_in) <= *addrlen) ? sizeof(struct sockaddr_in) : *addrlen;
                                             memcpy(addr, &sai, copyAmount);
                                             *addrlen = sizeof(sai);
                                         }
@@ -800,7 +800,7 @@ int espcp_usrsock_bind(struct socket *psock, const struct sockaddr *addr, sockle
     sockAddr->family = sin->sin_family;
     sockAddr->port = sin->sin_port;
     memcpy(&sockAddr->ip4_address, &sin->sin_addr, sizeof(sin->sin_addr));
-    int encodedSockAddrSize = espcp_sock_addr_buffer_size(sockAddr);
+    uint32_t encodedSockAddrSize = espcp_sock_addr_buffer_size(sockAddr);
     uint8_t *encodedSockAddr = (uint8_t *) zalloc(encodedSockAddrSize);
     if (encodedSockAddr == NULL)
     {
@@ -822,7 +822,7 @@ int espcp_usrsock_bind(struct socket *psock, const struct sockaddr *addr, sockle
     request->addr = encodedSockAddr;
     request->addr_length = encodedSockAddrSize;
 
-    int payload_length = espcp_bind_request_buffer_size(request);
+    uint32_t payload_length = espcp_bind_request_buffer_size(request);
     uint8_t *payload = (uint8_t *) zalloc(payload_length);
     if (payload == NULL)
     {
@@ -918,7 +918,7 @@ static int espcp_usrsock_close_esp_socket(int esp_sockfd)
     }
     request->socket_handle = esp_sockfd;
 
-    int payload_length = espcp_close_request_buffer_size(request);
+    uint32_t payload_length = espcp_close_request_buffer_size(request);
     uint8_t *payload = (uint8_t *) zalloc(payload_length);
     if (payload == NULL)
     {
@@ -1077,7 +1077,7 @@ int espcp_usrsock_connect(struct socket *psock, const struct sockaddr *addr, soc
     sockAddr->family = sin->sin_family;
     sockAddr->port = sin->sin_port;
     memcpy(&sockAddr->ip4_address, &sin->sin_addr, sizeof(sin->sin_addr));
-    int encodedSockAddrSize = espcp_sock_addr_buffer_size(sockAddr);
+    uint32_t encodedSockAddrSize = espcp_sock_addr_buffer_size(sockAddr);
     uint8_t *encodedSockAddr = (uint8_t *) zalloc(encodedSockAddrSize);
     if (encodedSockAddr == NULL)
     {
@@ -1099,7 +1099,7 @@ int espcp_usrsock_connect(struct socket *psock, const struct sockaddr *addr, soc
     request->addr = encodedSockAddr;
     request->addr_length = encodedSockAddrSize;
 
-    int payload_length = espcp_connect_request_buffer_size(request);
+    uint32_t payload_length = espcp_connect_request_buffer_size(request);
     uint8_t *payload = (uint8_t *) zalloc(payload_length);
     if (payload == NULL)
     {
@@ -1216,7 +1216,7 @@ static int espcp_usrsock_getsockpeername(struct socket *psock, struct sockaddr *
     }
     request->socket_handle = espcp_sockfd(psock);
 
-    int payload_length = espcp_get_sock_peer_name_request_buffer_size(request);
+    uint32_t payload_length = espcp_get_sock_peer_name_request_buffer_size(request);
     uint8_t *payload = (uint8_t *) zalloc(payload_length);
     if (payload == NULL)
     {
@@ -1264,7 +1264,7 @@ static int espcp_usrsock_getsockpeername(struct socket *psock, struct sockaddr *
                                         sai.sin_family = sockAddr->family;
                                         memcpy(&sai.sin_addr, &sockAddr->ip4_address, sizeof(sai.sin_addr));
                                         sai.sin_port = sockAddr->port;
-                                        int copyAmount = (sizeof(struct sockaddr_in) <= *addrlen) ? sizeof(struct sockaddr_in) : *addrlen;
+                                        socklen_t copyAmount = (sizeof(struct sockaddr_in) <= *addrlen) ? sizeof(struct sockaddr_in) : *addrlen;
                                         memcpy(addr, &sai, copyAmount);
                                         *addrlen = sizeof(sai);
                                     }
@@ -1415,7 +1415,7 @@ static int espcp_usrsock_send_ioctl_to_esp(struct socket *psock, int cmd, void *
     //  is built here so that the generated, single field espcp_ioctl_request_t and its
     //  encoder stay as they are; every other ioctl sends just the command.
     //
-    int payload_length;
+    uint32_t payload_length;
     uint8_t *payload;
     if (cmd == SIOCSESPNONBLOCK)
     {
@@ -1682,7 +1682,7 @@ int espcp_usrsock_listen(struct socket *psock, int backlog)
     request->socket_handle = espcp_sockfd(psock);
     request->back_log = backlog;
 
-    int payload_length = espcp_listen_request_buffer_size(request);
+    uint32_t payload_length = espcp_listen_request_buffer_size(request);
     uint8_t *payload = (uint8_t *) zalloc(payload_length);
     if (payload == NULL)
     {
@@ -1828,7 +1828,7 @@ static int espcp_usrsock_poll_setup(struct socket *psock, struct pollfd *fds)
     //  The waiter is woken by poll_notify() in espcp_usrsock_poll_interrupt_handler() when the
     //  ESP32 reports events for this request, so no NuttX poll callback is installed.
     //
-    int payload_length = espcp_poll_request_buffer_size(request);
+    uint32_t payload_length = espcp_poll_request_buffer_size(request);
     uint8_t *payload = (uint8_t *) zalloc(payload_length);
     if (payload == NULL)
     {
@@ -1982,7 +1982,7 @@ static int espcp_usrsock_poll_teardown(struct socket *psock, struct pollfd *fds)
         request->setup = 0;
         request->setup_message_id = request_id;
 
-        int payload_length = espcp_poll_request_buffer_size(request);
+        uint32_t payload_length = espcp_poll_request_buffer_size(request);
         uint8_t *payload = (uint8_t *) zalloc(payload_length);
         if (payload == NULL)
         {
@@ -2364,7 +2364,7 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
     request->socket_handle = espcp_sockfd(psock);
     request->option_name = option;
     request->level = esp_level;
-    int payload_length = espcp_get_sock_opt_request_buffer_size(request);
+    uint32_t payload_length = espcp_get_sock_opt_request_buffer_size(request);
     uint8_t *payload = (uint8_t *) zalloc(payload_length);
     espcp_message_t *message = NULL;
     if (payload == NULL)
@@ -2401,7 +2401,7 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
                                 if (result == 0)
                                 {
                                     void *source = NULL;
-                                    int source_size = 0;
+                                    socklen_t source_size = 0;
                                     switch (option)
                                     {
                                         case SO_LINGER:
@@ -2449,7 +2449,7 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
                                                     {
                                                         struct timeval *tv = (struct timeval *) source;
                                                         tv->tv_sec = esp_tv->tv_sec;
-                                                        tv->tv_usec = esp_tv->tv_usec;
+                                                        tv->tv_usec = (long) esp_tv->tv_usec; // Microseconds, always below 1,000,000.
                                                     }
                                                     free(esp_tv);
                                                 }
@@ -2498,7 +2498,7 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
                                     }
                                     if ((result == 0) && (source != NULL))
                                     {
-                                        if (*value_len < (socklen_t) source_size)
+                                        if (*value_len < source_size)
                                         {
                                             source_size = *value_len;
                                         }
@@ -2807,7 +2807,7 @@ int espcp_usrsock_setsockopt(struct socket *psock, int level, int option, const 
         request->level = esp_level;
         request->option_name = option;
 
-        int payload_length = espcp_set_sock_opt_request_buffer_size(request);
+        uint32_t payload_length = espcp_set_sock_opt_request_buffer_size(request);
         uint8_t *payload = (uint8_t *) zalloc(payload_length);
         if (payload == NULL)
         {
@@ -2948,7 +2948,7 @@ int espcp_usrsock_socket(int domain, int type, int protocol, struct socket *psoc
         request->type = SOCK_DGRAM;
     }
 
-    int payload_length = espcp_socket_request_buffer_size(request);
+    uint32_t payload_length = espcp_socket_request_buffer_size(request);
     uint8_t *payload = (uint8_t *) zalloc(payload_length);
     if (payload == NULL)
     {
@@ -3092,7 +3092,7 @@ ssize_t espcp_usrsock_sendmsg(struct socket *psock, const struct msghdr *msg, in
     request->msghdr_length = encoded_hdr->scatter_array_length;
     request->flags = flags;
 
-    int payload_length = espcp_sendmsg_request_buffer_size(request);
+    uint32_t payload_length = espcp_sendmsg_request_buffer_size(request);
     uint8_t *payload = (uint8_t *) zalloc(payload_length);
     if (payload == NULL)
     {
@@ -3209,7 +3209,7 @@ int espcp_usrsock_shutdown(struct socket *psock, int how)
     request->socket_handle = espcp_sockfd(psock);
     request->how = how;
 
-    int payload_length = espcp_shutdown_request_buffer_size(request);
+    uint32_t payload_length = espcp_shutdown_request_buffer_size(request);
     uint8_t *payload = (uint8_t *) zalloc(payload_length);
     if (payload == NULL)
     {
@@ -3329,7 +3329,7 @@ ssize_t espcp_usrsock_recvmsg(struct socket *psock, struct msghdr *msg, int flag
     request->get_source_address = (msg->msg_name != NULL);
     request->control_length = (uint32_t) msg->msg_controllen;
 
-    int payload_length = espcp_recvmsg_request_buffer_size(request);
+    uint32_t payload_length = espcp_recvmsg_request_buffer_size(request);
     uint8_t *payload = (uint8_t *) zalloc(payload_length);
     if (payload == NULL)
     {

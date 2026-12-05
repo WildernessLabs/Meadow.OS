@@ -215,7 +215,7 @@ static void ntpc_settime(FAR uint8_t *timestamp)
     /* Set the system time */
 
     tp.tv_sec = seconds;
-    tp.tv_nsec = nsec;
+    tp.tv_nsec = (long) nsec; /* Always less than 1,000,000,000 */
     clock_settime(CLOCK_REALTIME, &tp);
 }
 

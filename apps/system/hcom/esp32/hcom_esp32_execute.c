@@ -161,8 +161,9 @@ int hcom_esp32_exec_download_flash_start(const size_t entireFileSize, const uint
     syslog(LOG_DEBUG, "%s@%d-File:eraseSize:%d, numbBlocks:%u, WriteSize:%d, Offset:0x%08x\n", __FILE__, __LINE__, flashBegin.eraseSize, flashBegin.numbBlocks, flashBegin.downloadWriteSize, flashBegin.downloadOffset);
 #endif
 
-    // This command also erases all needed flash, thus needing more time
-    ret = hcom_esp32_xmit_build_and_send_msg((uint8_t *) &flashBegin, HCOM_ESP32_PROTOCOL_BEGIN_HDR_LENGTH, Esp32CommandFlashBegin, hcom_esp32_exec_era_time_for_file_size(entireFileSize), &recvdData);
+    // This command also erases all needed flash, thus needing more time.  The erase time in
+    // milliseconds (about 42,000 for a 4 MB image) fits in the signed delay.
+    ret = hcom_esp32_xmit_build_and_send_msg((uint8_t *) &flashBegin, HCOM_ESP32_PROTOCOL_BEGIN_HDR_LENGTH, Esp32CommandFlashBegin, (long) hcom_esp32_exec_era_time_for_file_size(entireFileSize), &recvdData);
     if (ret < 0)
     {
         syslog(LOG_ERR, "%s@%d-Begin flash ret:%d\n", __FILE__, __LINE__, ret);
@@ -199,7 +200,8 @@ int hcom_esp32_exec_buffer_to_esp32(uint8_t *downloadData, size_t dnldDataSize, 
     syslog(LOG_DEBUG, "%s@%d-SENDING DATA PACKET, seq:%d\n", __FILE__, __LINE__, sequenceNumber);
 #endif
 
-    ret = hcom_esp32_xmit_build_and_send_msg(downloadData, dnldDataSize, Esp32CommandFlashData, HCOM_ESP_XMIT_FLASH_DELAY_MS, &recvdData);
+    // A flash data packet is at most HCOM_ESP32_LONGEST_FLASH_MSG_LENGTH bytes.
+    ret = hcom_esp32_xmit_build_and_send_msg(downloadData, (ssize_t) dnldDataSize, Esp32CommandFlashData, HCOM_ESP_XMIT_FLASH_DELAY_MS, &recvdData);
     if (ret < 0)
     {
         syslog(LOG_ERR, "%s@%d-FLASH_DATA send:%d\n", __FILE__, __LINE__, ret);
@@ -364,15 +366,15 @@ int hcom_esp32_exec_copy_file_to_esp_flash(uint8_t *file, uint32_t amount, uint3
     if (buffer != NULL)
     {
         uint32_t sequenceNumber = 0;
-        int lastPercentSent = 0;
+        uint32_t lastPercentSent = 0;
 
         while (amountLeft > 0)
         {
-            int percentDone = ((amount - amountLeft) * 100) / amount;
+            uint32_t percentDone = ((amount - amountLeft) * 100) / amount;
             if ((percentDone / 10 != lastPercentSent) && (amount > 50000))
             {
                 lastPercentSent = percentDone / 10;
-                snprintf_chk(hostMsg, HCOM_SHORT_HOST_STRING_BUFF_LENGTH, "Flash %d%% complete", percentDone);
+                snprintf_chk(hostMsg, HCOM_SHORT_HOST_STRING_BUFF_LENGTH, "Flash %" PRIu32 "%% complete", percentDone);
                 hcom_host_send_simple_string_msg(HCOM_HOST_REQUEST_TEXT_INFORMATION, 0, hostMsg, __FILE__, __LINE__);
             }
             uint32_t payloadSize = (amountLeft > HCOM_ESP32_BOOT_LOADER_PAYLOAD_SIZE) ? HCOM_ESP32_BOOT_LOADER_PAYLOAD_SIZE : amountLeft;

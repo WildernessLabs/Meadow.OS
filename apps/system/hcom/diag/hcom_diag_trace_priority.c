@@ -88,7 +88,7 @@ int hcom_diag_trace_priority_level_init()
     // This BBR was set by hcom nx since it starts first -- hcom_nx already
     // establishes a sane default mask here on a true power-on restart (and
     // persists it), so this can always just read back whatever is there.
-    _traceLevel = hcom_bbreg_read_bbr_and_right_justify(HCOM_BBREG_RESTART_SYSLOG_CONFIG_VALUE_MASK);
+    _traceLevel = (int) hcom_bbreg_read_bbr_and_right_justify(HCOM_BBREG_RESTART_SYSLOG_CONFIG_VALUE_MASK); // The 8 LOG_MASK() bits.
 
     // Check the configuration file value stored in the config structure.
     int iniValue = 0;
