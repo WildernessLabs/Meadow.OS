@@ -205,15 +205,13 @@ uint32_t meadow_hw_version_flash_size(void)
 
     switch (_meadowVer)
     {
-        case MEADOW_F7_HW_VERSION_NUMB_F7V2:
+        case MEADOW_F7_HW_VERSION_NUMB_F7V2:  // NOLINT(bugprone-branch-clone)
             qspiFlashSize = MEADOW_F7_HW_VERSION_F7V2_FLASH_SIZE;
             break;
-
         // CCMV2 used the same flash chip as F7v2
         case MEADOW_F7_HW_VERSION_NUMB_CCMV2:
             qspiFlashSize = MEADOW_F7_HW_VERSION_CCMV2_FLASH_SIZE;
             break;
-
         default:
             ferr("ERROR: Unknown Meadow version provided:%ld\n", _meadowVer);
             qspiFlashSize = MEADOW_F7_HW_VERSION_NUMB_ERROR;

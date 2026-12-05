@@ -447,7 +447,7 @@ static int hcom_dir_mgmt_eval_build_pathname(hcom_dnld_shared_t *dnldShared, cha
                 break;
             }
 
-        case pathnameMeadow:
+        case pathnameMeadow:  // NOLINT(bugprone-branch-clone)
             {
                 // The '/meadow0/ is already here so just copy the name, null and all.
                 strcpy(dnldShared->dnldFullPathName, dnldShared->dnldOrigPathName);
