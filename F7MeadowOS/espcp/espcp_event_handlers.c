@@ -438,6 +438,12 @@ void espcp_dispatch_event(espcp_message_t *message)
             case espcp_esp32_interfaces_blue_tooth:
                 handler = _bluetooth_handlers;
                 break;
+            default:
+                //
+                //  No OS handlers for this interface: handler stays NULL and the event goes to
+                //  the managed event handler below.
+                //
+                break;
         }
         if (handler == NULL)
         {

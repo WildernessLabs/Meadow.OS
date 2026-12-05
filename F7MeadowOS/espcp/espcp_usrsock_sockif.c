@@ -2489,6 +2489,12 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
                                                 }
                                             }
                                             break;
+                                        default:
+                                            //
+                                            //  The option was rejected before the request was sent, so this is
+                                            //  not reached; source stays NULL and the result is -ENOPROTOOPT.
+                                            //
+                                            break;
                                     }
                                     if ((result == 0) && (source != NULL))
                                     {
