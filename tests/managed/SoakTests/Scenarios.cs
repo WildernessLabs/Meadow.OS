@@ -18,7 +18,7 @@ static class Scenarios
     //
     //  The web server queues 5 connections, so at most 4 are held open to it.
     //
-    const int WebPort = 80;
+    const int WebPort = 8080;
     const int IdlePort = 8081;
     const string BlackholeAddress = "10.255.255.1";
 
@@ -121,7 +121,7 @@ static class Scenarios
             requests++;
             try
             {
-                await Get($"http://{SoakSettings.Server}/");
+                await Get($"http://{SoakSettings.Server}:{WebPort}/");
             }
             catch (Exception ex)
             {
@@ -469,7 +469,7 @@ static class Scenarios
         }
         try
         {
-            await Get($"http://{SoakSettings.Server}/");
+            await Get($"http://{SoakSettings.Server}:{WebPort}/");
         }
         catch (Exception ex)
         {

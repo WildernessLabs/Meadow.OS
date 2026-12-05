@@ -32,14 +32,15 @@ public class MeadowApp : App<F7CoreComputeV2>
     //  The bench web server (a small page), and an address on the same network that nobody
     //  answers: SYNs are never acknowledged.
     //
-    const string LocalServer = "192.168.1.65";
+    const string LocalServer = "192.168.1.64";
+    const int LocalServerPort = 8080;
     const string Blackhole = "10.255.255.1";
 
     //
     //  A machine on the bench network running idle_server.py, which keeps an idle connection open
     //  for as long as the client likes (the web server above closes one after 60 s).
     //
-    const string IdleServer = "192.168.1.65";
+    const string IdleServer = "192.168.1.64";
     const int IdleServerPort = 8081;
 
     int cases;
@@ -148,7 +149,7 @@ public class MeadowApp : App<F7CoreComputeV2>
     {
         using (var client = new HttpClient { Timeout = TimeSpan.FromSeconds(90) })
         {
-            var response = await client.GetAsync($"http://{LocalServer}/");
+            var response = await client.GetAsync($"http://{LocalServer}:{LocalServerPort}/");
             var body = await response.Content.ReadAsStringAsync();
             if (!response.IsSuccessStatusCode)
             {
@@ -168,7 +169,7 @@ public class MeadowApp : App<F7CoreComputeV2>
         {
             for (int i = 0; i < count; i++)
             {
-                var response = await client.GetAsync($"http://{LocalServer}/");
+                var response = await client.GetAsync($"http://{LocalServer}:{LocalServerPort}/");
                 await response.Content.ReadAsStringAsync();
                 if (!response.IsSuccessStatusCode)
                 {
@@ -191,7 +192,7 @@ public class MeadowApp : App<F7CoreComputeV2>
         {
             using (var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(15)))
             {
-                await socket.ConnectAsync(new IPEndPoint(IPAddress.Parse(LocalServer), 80), cancel.Token);
+                await socket.ConnectAsync(new IPEndPoint(IPAddress.Parse(LocalServer), LocalServerPort), cancel.Token);
             }
             socket.NoDelay = true;
             socket.NoDelay = false;
@@ -239,7 +240,7 @@ public class MeadowApp : App<F7CoreComputeV2>
                     {
                         using (var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(15)))
                         {
-                            await sockets[i].ConnectAsync(new IPEndPoint(IPAddress.Parse(LocalServer), 80), cancel.Token);
+                            await sockets[i].ConnectAsync(new IPEndPoint(IPAddress.Parse(LocalServer), LocalServerPort), cancel.Token);
                         }
                     }
                     catch (Exception ex)

@@ -51,8 +51,8 @@ Meadow.Core does not connect to the default access point.
 - **Order:** `wifi.connected` runs first and the other cases are skipped if it fails, so a WiFi failure
   never reaches the web server. The web server at `LocalServer` must be running for the HTTP and
   socket cases.
-- **Idle server:** run `python3 tests/managed/EspcpTests/idle_server.py` on a machine on the bench network and set `IdleServer` in `MeadowApp.cs` to its address (192.168.1.65 today).
-- **Constants:** `LocalServer` (192.168.1.65, a small web page) and `Blackhole` (10.255.255.1, an
+- **Idle server:** run `python3 tests/managed/EspcpTests/idle_server.py` on a machine on the bench network and set `IdleServer` in `MeadowApp.cs` to its address (192.168.1.64 today).
+- **Constants:** `LocalServer` (192.168.1.64, a small web page on port 8080, `LocalServerPort`) and `Blackhole` (10.255.255.1, an
   address nobody answers) are at the top of `MeadowApp.cs`.
 - **Cases:** `wifi.connected`, `http.get_local`, `http.repeat_local_x30`, `tcp.connect_close_x40` (4 sockets at a time: the bench web server queues only five connections),
   `tcp.nodelay` (sets `NoDelay` on a connected socket, then makes an HTTP request on it; covers the TCP-level
@@ -137,7 +137,7 @@ The scenarios run one at a time, in the order of `Registry`, so that a failure b
 them. Between two scenarios the app forces a GC and waits 10 s, so that the ESP32 frees its
 sockets. The only combined load is inside `block`.
 
-- **Fixtures:** the board on WiFi (as for EspcpTests), a web server on port 80 and
+- **Fixtures:** the board on WiFi (as for EspcpTests), a web server on port 8080 and
   `EspcpTests/idle_server.py` on port 8081, both at `MEADOW_SOAK_SERVER`. The web server queues 5
   connections, so the test holds at most 4 open to it.
 - **Settings:** environment variables of the runner, which reach the build as MSBuild properties
@@ -148,7 +148,7 @@ sockets. The only combined load is inside `block`.
   | `MEADOW_SOAK_WINDOWS` | 2 | windows for each scenario |
   | `MEADOW_SOAK_WINDOW_S` | 300 | window length in seconds |
   | `MEADOW_SOAK_SCENARIOS` | all | comma list of scenario ids |
-  | `MEADOW_SOAK_SERVER` | 192.168.1.65 | address of the web server and `idle_server.py` |
+  | `MEADOW_SOAK_SERVER` | 192.168.1.64 | address of the web server and `idle_server.py` |
   | `MEADOW_SOAK_HTTPS_URL` | `https://example.com/` | HTTPS endpoint, requested every 30 s: use one that you own for long runs |
 
 - **Output:** the app waits 40 s before `BEGIN` (Meadow_Issues#902), prints its settings and one

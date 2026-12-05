@@ -262,7 +262,7 @@ static class SoakSettings
     public static int Windows = 2;
     public static int WindowSeconds = 300;
     public static string[] Scenarios;
-    public static string Server = "192.168.1.65";
+    public static string Server = "192.168.1.64";
     public static string HttpsUrl = "https://example.com/";
 
     public static void Load(string[] all)
