@@ -120,7 +120,7 @@ static int deltree(const char *path)
         //
         //  Skip only the "." and ".." entries, not every name that starts with a dot.
         //
-        if (DIRENT_ISDIRECTORY(entry->d_type) && strcmp(entry->d_name, ".") && strcmp(entry->d_name, ".."))
+        if ((DIRENT_ISDIRECTORY(entry->d_type)) && (strcmp(entry->d_name, ".") != 0) && (strcmp(entry->d_name, "..") != 0))
         {
             deltree(full_path);
         }
