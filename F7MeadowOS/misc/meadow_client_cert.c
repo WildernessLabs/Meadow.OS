@@ -109,15 +109,17 @@ int meadow_client_cert_initialize(void)
         syslog(LOG_INFO, "Client certificate file found.\n");
         // Add a null-terminator character at the end of the file
         //  since it's required by mbedTLS
-        fseek(client_cert_file, 0, SEEK_END);
-        client_cert_size = ftell(client_cert_file);
-        if (client_cert_size < 0)
+        client_cert_size = -1;
+        if (fseek(client_cert_file, 0, SEEK_END) == 0)
+        {
+            client_cert_size = ftell(client_cert_file);
+        }
+        if ((client_cert_size < 0) || (fseek(client_cert_file, 0, SEEK_SET) != 0))
         {
             syslog(LOG_ERR, "Failed to determine client certificate file size.\n");
             fclose(client_cert_file);
             return -EIO;
         }
-        rewind(client_cert_file);
 
         client_cert = (char *) malloc(client_cert_size + 1);
         if (client_cert == NULL)
@@ -163,9 +165,12 @@ int meadow_client_cert_initialize(void)
         syslog(LOG_INFO, "Client certificate private key file found.\n");
         // Add a null-terminator character at the end of the file
         //  since it's required by mbedTLS
-        fseek(private_key_file, 0, SEEK_END);
-        private_key_size = ftell(private_key_file);
-        if (private_key_size < 0)
+        private_key_size = -1;
+        if (fseek(private_key_file, 0, SEEK_END) == 0)
+        {
+            private_key_size = ftell(private_key_file);
+        }
+        if ((private_key_size < 0) || (fseek(private_key_file, 0, SEEK_SET) != 0))
         {
             syslog(LOG_ERR, "Failed to determine private key file size.\n");
             fclose(private_key_file);
@@ -176,7 +181,6 @@ int meadow_client_cert_initialize(void)
             }
             return -EIO;
         }
-        rewind(private_key_file);
 
         private_key = (char *) malloc(private_key_size + 1);
         if (private_key == NULL)
@@ -233,9 +237,12 @@ int meadow_client_cert_initialize(void)
         syslog(LOG_INFO, "Client certificate private key passphrase file found.\n");
         // Add a null-terminator character at the end of the file
         //  since it's required by mbedTLS
-        fseek(private_key_pass_file, 0, SEEK_END);
-        private_key_pass_size = ftell(private_key_pass_file);
-        if (private_key_pass_size < 0)
+        private_key_pass_size = -1;
+        if (fseek(private_key_pass_file, 0, SEEK_END) == 0)
+        {
+            private_key_pass_size = ftell(private_key_pass_file);
+        }
+        if ((private_key_pass_size < 0) || (fseek(private_key_pass_file, 0, SEEK_SET) != 0))
         {
             syslog(LOG_ERR, "Failed to determine private key passphrase file size.\n");
             fclose(private_key_pass_file);
@@ -251,7 +258,6 @@ int meadow_client_cert_initialize(void)
             }
             return -EIO;
         }
-        rewind(private_key_pass_file);
 
         private_key_pass = (char *) malloc(private_key_pass_size + 1);
         if (private_key_pass == NULL)
