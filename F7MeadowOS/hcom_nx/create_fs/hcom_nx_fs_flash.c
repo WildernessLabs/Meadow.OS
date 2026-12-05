@@ -383,7 +383,7 @@ int hcom_nx_exec_ex_flash_verify_ex_flash(struct hcom_nx_cmd_data *cmdData)
     // restricted (-EINVAL), so the proxy only covers the reserved area in front
     // of it.  The file system partition is verified separately, below, through
     // its own MTD.
-    int reservedSectors = MEADOW_PART_ADDR_OFFSET_FILE_SYS / geo.erasesize;
+    uint32_t reservedSectors = MEADOW_PART_ADDR_OFFSET_FILE_SYS / geo.erasesize;
     if (reservedSectors > geo.neraseblocks)
     {
         reservedSectors = geo.neraseblocks;
@@ -430,7 +430,7 @@ int hcom_nx_exec_ex_flash_verify_ex_flash(struct hcom_nx_cmd_data *cmdData)
         }
         else
         {
-            int fsSectors = partInfo.partSize / geo.erasesize;
+            uint32_t fsSectors = partInfo.partSize / geo.erasesize;
             for (int fsSector = 0; fsSector < fsSectors; fsSector++)
             {
                 ssize_t pagesRead = MTD_BREAD(partInfo.mtdPart, fsSector * writeable_pages_per_sector, writeable_pages_per_sector, readBuffer);
@@ -682,7 +682,7 @@ int hcom_nx_exec_ex_flash_copy_blocks_to_memory(uint32_t startBlock, void *desti
 int hcom_nx_exec_ex_flash_mono_flash(struct hcom_nx_cmd_data *cmdData)
 {
     int ret;
-    int lastPercentSent = 0;
+    uint32_t lastPercentSent = 0;
 
     // Check for Mono runtime binary on filesystem.
     const char runtimePath[] = "/meadow0/" HCOM_NX_FS_MONO_RUNTIME_FILENAME;
@@ -762,13 +762,13 @@ int hcom_nx_exec_ex_flash_mono_flash(struct hcom_nx_cmd_data *cmdData)
         }
 
         // 10%, 20% etc
-        int percentDone = (i * 100) / numBlocksToWrite;
+        uint32_t percentDone = (i * 100) / numBlocksToWrite;
         if (percentDone / 10 != lastPercentSent)
         {
             char hostMsg[HCOM_NX_CMD_HOST_MSG_SIZE];
             lastPercentSent = percentDone / 10;
 
-            snprintf_chk(hostMsg, HCOM_NX_CMD_HOST_MSG_SIZE, "Flashing %d%% complete", percentDone);
+            snprintf_chk(hostMsg, HCOM_NX_CMD_HOST_MSG_SIZE, "Flashing %" PRIu32 "%% complete", percentDone);
             cmdData->send_host_msg(HCOM_HOST_REQUEST_TEXT_INFORMATION, 0, hostMsg, __FILE__, __LINE__);
         }
     }
@@ -816,13 +816,13 @@ int hcom_nx_exec_ex_flash_mono_flash(struct hcom_nx_cmd_data *cmdData)
         }
 
         // 10%, 20% etc
-        int percentDone = (i * 100) / numBlocksToWrite;
+        uint32_t percentDone = (i * 100) / numBlocksToWrite;
         if (percentDone / 10 != lastPercentSent)
         {
             char hostMsg[HCOM_NX_CMD_HOST_MSG_SIZE];
             lastPercentSent = percentDone / 10;
 
-            snprintf_chk(hostMsg, HCOM_NX_CMD_HOST_MSG_SIZE, "Verifying %d%% complete", percentDone);
+            snprintf_chk(hostMsg, HCOM_NX_CMD_HOST_MSG_SIZE, "Verifying %" PRIu32 "%% complete", percentDone);
             cmdData->send_host_msg(HCOM_HOST_REQUEST_TEXT_INFORMATION, 0, hostMsg, __FILE__, __LINE__);
         }
     }
@@ -881,8 +881,8 @@ int hcom_nx_exec_ex_flash_write_buffer_to_flash(uint8_t *data_buf, off_t size, o
 
     info("Erasing flash memory\n");
 
-    int offsetInPages = offset / geo.blocksize;
-    int offsetInEraseBlocks = offset / geo.erasesize;
+    off_t offsetInPages = offset / (off_t) geo.blocksize;
+    off_t offsetInEraseBlocks = offset / (off_t) geo.erasesize;
     size_t numBlocksToWrite = size / geo.blocksize;
     size_t numBlocksToErase = size / geo.erasesize;
 
@@ -979,7 +979,7 @@ int flash_file(const char *path, off_t size, off_t offset)
 
     info("Erasing flash memory\n");
 
-    int offsetInEraseBlocks = offset / geo.erasesize;
+    off_t offsetInEraseBlocks = offset / (off_t) geo.erasesize;
     size_t numBlocksToErase = fileSize / geo.erasesize;
 
     ret = MTD_ERASE_Proxy(_mtd, offsetInEraseBlocks, numBlocksToErase);
@@ -1013,13 +1013,13 @@ int flash_file(const char *path, off_t size, off_t offset)
         }
 
         // 10%, 20% etc
-        static int lastPercentSent = 0;
-        int percentDone = (i * 100) / numBlocksToWrite;
+        static uint32_t lastPercentSent = 0;
+        uint32_t percentDone = (i * 100) / numBlocksToWrite;
         if (percentDone / 10 != lastPercentSent)
         {
             lastPercentSent = percentDone / 10;
             // The 'info' macro doesn't work here???
-            syslog(2, "Flashing %d%% complete\n", percentDone);
+            syslog(2, "Flashing %" PRIu32 "%% complete\n", percentDone);
         }
 
 #define NUTTX_UPDATE_VERIFY 0
@@ -1227,9 +1227,13 @@ int hcom_nx_exec_ex_flash_write_assertion_data(const char *data, uint32_t length
     }
     else
     {
+        //
+        //  The flash is far smaller than 2 GB, so the location and the (capped) length fit in the
+        //  signed off_t that the flash write takes.
+        //
         uint32_t location = hcom_nx_exec_ex_flash_assert_data_location();
-        off_t amount_to_write = length > MEADOW_FLASH_PART_SIZE_ASSERT_DATA ? MEADOW_FLASH_PART_SIZE_ASSERT_DATA : length;
-        result = hcom_nx_exec_ex_flash_write_buffer_to_flash((uint8_t *) data, amount_to_write, location);
+        uint32_t amount_to_write = (length > MEADOW_FLASH_PART_SIZE_ASSERT_DATA) ? MEADOW_FLASH_PART_SIZE_ASSERT_DATA : length;
+        result = hcom_nx_exec_ex_flash_write_buffer_to_flash((uint8_t *) data, (off_t) amount_to_write, (off_t) location);
     }
 
     return (result);
