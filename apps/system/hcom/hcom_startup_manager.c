@@ -558,8 +558,9 @@ int hcom_main(int argc, char *argv[])
     // Open ESP32 events message queue on user space side
     espcp_open_esp32_events_message_queue();
 
-    // Run system updaters, which apply any OS and filesystem updates that have been staged
-#if (0)
+    // Run system updaters, which apply any OS and filesystem updates that have been staged.
+    // Disabled until the OtA work is completed.
+#if (0)  // NOLINT(readability-avoid-unconditional-preprocessor-if)
     os_update();
     app_update();
     firmware_update();
