@@ -2194,7 +2194,7 @@ static void espcp_log_socket_option_name(int level, int option)
     {
         switch (option)
         {
-            case SO_ACCEPTCONN:  // NOLINT(bugprone-branch-clone)
+            case SO_ACCEPTCONN: // NOLINT(bugprone-branch-clone)
                 MEADOW_TRACE_INFORMATION("Socket option: SO_ACCEPTCONN\n");
                 break;
             case SO_BROADCAST:
@@ -2251,7 +2251,7 @@ static void espcp_log_socket_option_name(int level, int option)
     {
         if (level == SOL_TCP)
         {
-            if (option == TCP_NODELAY)  // NOLINT(bugprone-branch-clone)
+            if (option == TCP_NODELAY) // NOLINT(bugprone-branch-clone)
             {
                 MEADOW_TRACE_INFORMATION("TCP option: TCP_NODELAY\n");
             }
@@ -2318,7 +2318,7 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
     }
     switch (option)
     {
-        case SO_LINGER:  // NOLINT(bugprone-branch-clone)
+        case SO_LINGER: // NOLINT(bugprone-branch-clone)
         case SO_SNDTIMEO:
         case SO_RCVTIMEO:
         case SO_RCVBUF:
@@ -2333,7 +2333,7 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
             //  connect by reading SO_ERROR once the socket polls writable (0 = connected).
             //
             break;
-        case SO_DEBUG:  // NOLINT(bugprone-branch-clone)
+        case SO_DEBUG: // NOLINT(bugprone-branch-clone)
         case SO_DONTROUTE:
         case SO_OOBINLINE:
         case SO_SNDBUF:
@@ -2663,7 +2663,7 @@ static int espcp_usrsock_encode_socket_option_value(espcp_set_sock_opt_request_t
                     request->option_value_length = sizeof(int);
                 }
                 break;
-            case SO_ACCEPTCONN:  // NOLINT(bugprone-branch-clone)
+            case SO_ACCEPTCONN: // NOLINT(bugprone-branch-clone)
             case SO_ERROR:
             case SO_TYPE:
                 //

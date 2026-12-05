@@ -442,7 +442,7 @@ int hcom_mono_ctrl_start_mono_main()
     int mono_pid;
     uint32_t blueLedPinDefn;
 
-    if (hcom_via_nx_get_hw_version() == MEADOW_F7_HW_VERSION_NUMB_F7V1)  // NOLINT(bugprone-branch-clone)
+    if (hcom_via_nx_get_hw_version() == MEADOW_F7_HW_VERSION_NUMB_F7V1) // NOLINT(bugprone-branch-clone)
     {
         blueLedPinDefn = DEBUG_PIN_V1_BLUE_LED;
     }
@@ -799,7 +799,7 @@ int hcom_mono_ctrl_mono_appears_to_be_running()
         return nx_access_fd;
     }
 
-    if (hcom_via_nx_get_hw_version_alt(nx_access_fd) == MEADOW_F7_HW_VERSION_NUMB_F7V1)  // NOLINT(bugprone-branch-clone)
+    if (hcom_via_nx_get_hw_version_alt(nx_access_fd) == MEADOW_F7_HW_VERSION_NUMB_F7V1) // NOLINT(bugprone-branch-clone)
     {
         blueLedPinDefn = DEBUG_PIN_V1_BLUE_LED;
     }
