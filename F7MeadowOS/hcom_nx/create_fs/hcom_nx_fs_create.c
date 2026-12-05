@@ -219,7 +219,7 @@ bool hcom_nx_fs_is_mounted(uint32_t partitionNumber)
 // (--) FIX THIS NO NEED TO PASS IN PARTITION NUMBER
 int hcom_nx_fs_1st_erase_sector_of_partition(uint32_t partitionNumber)
 {
-    return (_partInfoArray[MEADOW_FLASH_PART_OFFSET_FILE_SYS].byteOffset / hcom_nx_exec_ex_flash_get_erase_block_size());
+    return (_partInfoArray[MEADOW_FLASH_PART_OFFSET_FILE_SYS].byteOffset / (off_t) hcom_nx_exec_ex_flash_get_erase_block_size());
 }
 
 //=====================================================================
@@ -307,10 +307,14 @@ int hcom_fs_init_partitions(FAR struct mtd_dev_s *mtd)
     }
 
     // Create each partition
+    //
+    // The flash geometry is uint32_t, but mtd_partition() and the partition
+    // table take off_t, which is signed.  The flash is far smaller than 2 GB,
+    // so every block number and byte offset fits, and is converted explicitly.
     uint32_t firstBlockOff = 0; // Offset increases with each partition
 
 #if HCOM_NX_CREATE_FS_DISPLAY_PARTITION_AT_STARTUP > 0
-    int totalBytes = 0;
+    uint32_t totalBytes = 0;
 #endif
 
     // Creates multiple mtd objects, one for each partition.
@@ -327,8 +331,8 @@ int hcom_fs_init_partitions(FAR struct mtd_dev_s *mtd)
             _partInfoArray[partitionNumber].partSize = partSizeInBytes;
         }
 
-        _partInfoArray[partitionNumber].blockOffset = firstBlockOff;
-        _partInfoArray[partitionNumber].byteOffset = firstBlockOff * geo.blocksize;
+        _partInfoArray[partitionNumber].blockOffset = (off_t) firstBlockOff;
+        _partInfoArray[partitionNumber].byteOffset = (off_t) (firstBlockOff * geo.blocksize);
 
 #if HCOM_NX_CREATE_FS_DISPLAY_PARTITION_AT_STARTUP > 0
         totalBytes += partSizeInBytes;
@@ -339,7 +343,7 @@ int hcom_fs_init_partitions(FAR struct mtd_dev_s *mtd)
         uint32_t totBlocksInPart = partSizeInBytes / geo.blocksize;
 
         // Create the partition
-        _partInfoArray[partitionNumber].mtdPart = mtd_partition(mtd, firstBlockOff, totBlocksInPart);
+        _partInfoArray[partitionNumber].mtdPart = mtd_partition(mtd, (off_t) firstBlockOff, (off_t) totBlocksInPart);
         if (_partInfoArray[partitionNumber].mtdPart == NULL)
         {
             syslog(LOG_ERR, "%s@%d-Error:mtd_partition:%d, Block Offset=%lu nParts=%lu\n", __FILE__, __LINE__, partitionNumber, firstBlockOff, totBlocksInPart);
@@ -359,7 +363,7 @@ int hcom_fs_init_partitions(FAR struct mtd_dev_s *mtd)
 
 #if HCOM_NX_CREATE_FS_DISPLAY_PARTITION_AT_STARTUP > 0
     int actualPartCnt = partitionNumber == -1 ? MEADOW_FLASH_PART_TOTAL_PARTITIONS : partitionNumber;
-    syslog(LOG_INFO, "Created %d partitions, Total size:%d bytes (%d Kb)\n", actualPartCnt, totalBytes, totalBytes / 1024);
+    syslog(LOG_INFO, "Created %d partitions, Total size:%lu bytes (%lu Kb)\n", actualPartCnt, totalBytes, totalBytes / 1024);
 #endif
 
     return OK;
