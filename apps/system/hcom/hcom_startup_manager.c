@@ -560,7 +560,7 @@ int hcom_main(int argc, char *argv[])
 
     // Run system updaters, which apply any OS and filesystem updates that have been staged.
     // Disabled until the OtA work is completed.
-#if (0)  // NOLINT(readability-avoid-unconditional-preprocessor-if)
+#if (0) // NOLINT(readability-avoid-unconditional-preprocessor-if)
     os_update();
     app_update();
     firmware_update();

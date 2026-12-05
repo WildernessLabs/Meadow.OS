@@ -297,7 +297,7 @@ int meadow_parse_iso8601_utc_offset(char *isoDateTime, size_t isoDateTimeLen, in
     // already know where it is.
     int utcOffsetHour;
     int utcOffsetMin;
-    int sscanfCnt = sscanf(offsetSign + 1, "%02d:%02d", &utcOffsetHour, &utcOffsetMin);  // NOLINT(bugprone-unchecked-string-to-number-conversion): two-digit fields cannot overflow
+    int sscanfCnt = sscanf(offsetSign + 1, "%02d:%02d", &utcOffsetHour, &utcOffsetMin); // NOLINT(bugprone-unchecked-string-to-number-conversion): two-digit fields cannot overflow
     if (sscanfCnt != 2)
     {
         syslog(LOG_ERR, "utcTimeOffset parsing error for '%s'\n", isoDateTime);

@@ -43,7 +43,11 @@
  ****************************************************************************/
 
     #include <nuttx/config.h>
-    #include <meadow/meadow_os.h> // ntpc_start(), declared there for its syscall
+
+    //
+    //  ntpc_start() is declared in meadow/meadow_os.h, the header named for its syscall.
+    //
+    #include <meadow/meadow_os.h>
 
 /****************************************************************************
  * Pre-processor Definitions
