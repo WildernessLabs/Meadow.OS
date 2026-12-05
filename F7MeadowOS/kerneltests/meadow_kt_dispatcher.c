@@ -42,6 +42,7 @@
 #include <stdbool.h>
 #include <inttypes.h>
 #include <sys/types.h>
+#include <sys/param.h>
 
 #include <meadow/meadow_unit_test_framework.h>
 #include <meadow/meadow_kernel_tests.h>
@@ -268,9 +269,9 @@ int meadow_kt_dispatcher(uint32_t param, uint32_t value)
 
     syslog(LOGGING_LEVEL, "Checking for kernel test param: %" PRIu32 " - value: %" PRIu32 "\n", param, value);
     syslog(LOGGING_LEVEL, "Number of kernel tests: %d\n", sizeof(_kernelTests) / sizeof(meadow_test_methods_t));
-    if (sizeof(_kernelTests) > 0)
+    if (nitems(_kernelTests) > 0)
     {
-        for (int index = 0; index < sizeof(_kernelTests) / sizeof(meadow_test_methods_t); index++)
+        for (int index = 0; index < nitems(_kernelTests); index++)
         {
             if (_kernelTests[index].testId == param)
             {
