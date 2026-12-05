@@ -446,6 +446,9 @@ static struct spi_dev_s *get_spi_bus(int busNumber)
                 g_spi5 = stm32_spibus_initialize(MEADOW_SPI_PORT5);
             }
             return g_spi5;
+        default:
+            // Not a bus Meadow exposes; the caller reports ENODEV.
+            break;
     }
 
     return NULL;
@@ -871,6 +874,9 @@ static int upd_handle_pwm_locked(int cmd, struct upd_pwm_cmd *_upd_pwm_cmd)
                 pwm->ops->start(pwm, &info);
                 return OK;
             }
+        default:
+            // Not reached: upd_ioctl() routes only the four PWM commands here.
+            break;
     }
 
     return OK;
