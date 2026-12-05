@@ -218,7 +218,7 @@ static int write_record_file(const meadow_os_crash_record_t *record, const char 
 
     fprintf(file, "Meadow.OS crash record %lu\n\n", (unsigned long) record->sequence);
     fprintf(file, "OS version:   %lu.%lu.%lu.%lu (build hash %08lx)\n", (unsigned long) record->os_major, (unsigned long) record->os_minor, (unsigned long) record->os_revision, (unsigned long) record->os_build, (unsigned long) record->os_hash);
-    fprintf(file, "Uptime:       %lu ms\n", (unsigned long) TICK2MSEC(record->uptime_ticks));
+    fprintf(file, "Uptime:       %lu ms\n", (unsigned long) TICK2MSEC(record->uptime_ticks));  // NOLINT(modernize-avoid-c-style-cast): the type of TICK2MSEC() depends on the configuration
     fprintf(file, "Panic type:   %s\n", (record->panic_type == PANIC_TASK) ? "task" : "kernel");
     fprintf(file, "Task:         %s (pid %ld)\n", record->task_name, (long) record->pid);
     fprintf(file, "Process:      %s (pid %ld)\n", record->process_name, (long) record->group_pid);
@@ -367,7 +367,7 @@ static void meadow_os_fault_handler_process_os_crash_record(meadow_os_crash_reco
 
     syslog(
         LOG_MDIAG, "OS crash %lu: %s in %s (pid %ld), PC %08lx, LR %08lx, uptime %lu ms. Files: %s/" OS_CRASH_FILE_PREFIX "%lu-*%s\n", (unsigned long) sequence, exception_name(record->ipsr), record->task_name, (long) record->pid, (unsigned long) record->registers[REG_R15],
-        (unsigned long) record->registers[REG_R14], (unsigned long) TICK2MSEC(record->uptime_ticks), CRASH_DIR, (unsigned long) sequence, (result == 0) ? "" : " (error writing the files, will retry on the next boot)");
+        (unsigned long) record->registers[REG_R14], (unsigned long) TICK2MSEC(record->uptime_ticks), CRASH_DIR, (unsigned long) sequence, (result == 0) ? "" : " (error writing the files, will retry on the next boot)");  // NOLINT(modernize-avoid-c-style-cast): the type of TICK2MSEC() depends on the configuration
 
     //
     //  Mark the record processed only when every file was written. Otherwise
