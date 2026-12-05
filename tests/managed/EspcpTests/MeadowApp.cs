@@ -54,6 +54,7 @@ public class MeadowApp : App<F7CoreComputeV2>
             await Case("http.get_local", HttpGetLocal);
             await Case("http.repeat_local_x30", () => HttpRepeat(30));
             await Case("tcp.connect_close_x40", () => ConnectCloseRounds(10, 4));
+            await Case("tcp.nodelay", NoDelay);
             await Case("tcp.idle_receive_70s", IdleReceive);
             await Case("tcp.connect_blackhole_bounded", ConnectBlackholeBounded);
             await Case("http.get_local_after_blackhole", HttpGetLocal);
@@ -176,6 +177,45 @@ public class MeadowApp : App<F7CoreComputeV2>
             }
         }
         return $"requests={count}";
+    }
+
+    //
+    //  Set TCP_NODELAY on a connected socket, then use the socket.  This is the only case that sets a
+    //  TCP-level option, so it covers the TCP path of espcp_usrsock_setsockopt().  It shows that the
+    //  option is accepted and the socket still works, not that the ESP32 turned Nagle off.  Reading
+    //  NoDelay back fails today (Meadow.OS #985); add a read-back here once that is fixed.
+    //
+    async Task<string> NoDelay()
+    {
+        using (var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
+        {
+            using (var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(15)))
+            {
+                await socket.ConnectAsync(new IPEndPoint(IPAddress.Parse(LocalServer), 80), cancel.Token);
+            }
+            socket.NoDelay = true;
+            socket.NoDelay = false;
+            socket.NoDelay = true;
+
+            var request = System.Text.Encoding.ASCII.GetBytes($"GET / HTTP/1.0\r\nHost: {LocalServer}\r\n\r\n");
+            await socket.SendAsync(request, SocketFlags.None);
+            var buffer = new byte[1024];
+            int total = 0;
+            using (var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(30)))
+            {
+                int received = await socket.ReceiveAsync(buffer, SocketFlags.None, cancel.Token);
+                while (received > 0)
+                {
+                    total += received;
+                    received = await socket.ReceiveAsync(buffer, SocketFlags.None, cancel.Token);
+                }
+            }
+            if (total == 0)
+            {
+                throw new InvalidOperationException("no response after setting NoDelay");
+            }
+            return $"response_bytes={total}";
+        }
     }
 
     //
