@@ -110,7 +110,7 @@ struct hcom_dnld_shared_s
     uint32_t dnldPathNameEleCount;        // Number of elements in pathname
     enum hcom_file_msg_cat_e dnldRqstCat; // Category of file rqst did CLI make?
     int dnldFileFD;                       // For persisting fd
-    int dnldPercentSent;                  // Used to calculate the % completed
+    uint32_t dnldPercentSent;             // Used to calculate the % completed
     // Set by processing and used by file handling (This is always 1)
     uint32_t dnldFilePartId; // File partition from CLI
     // These are allocated and may be exactly the same string
