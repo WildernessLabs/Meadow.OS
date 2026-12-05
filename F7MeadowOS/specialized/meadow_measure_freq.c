@@ -67,6 +67,7 @@
 #include <assert.h>
 #include <errno.h>
 #include <nuttx/arch.h>
+#include <nuttx/clock.h>
 #include <nuttx/mutex.h>
 #include <arch/board/board.h>
 #include <sys/ioctl.h>
@@ -430,7 +431,7 @@ static int meadow_measure_freq_get_current_time(uint64_t *nowNsec)
 #endif
 
     uint64_t returnTime = mktime(&rtcTime);
-    returnTime *= 1000 * 1000 * 1000;
+    returnTime *= NSEC_PER_SEC;
     returnTime += nsecs;
 
     *nowNsec = returnTime;
