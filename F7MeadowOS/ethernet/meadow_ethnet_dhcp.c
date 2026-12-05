@@ -184,7 +184,7 @@ static const uint8_t magic_cookie[4] = {99, 130, 83, 99};
 
 static FAR uint8_t *dhcpc_addhostname(FAR const char *hostname, FAR uint8_t *optptr)
 {
-    int len = strlen(hostname);
+    size_t len = strlen(hostname);
     *optptr++ = DHCP_OPTION_HOST_NAME;
     *optptr++ = len;
 
@@ -470,10 +470,19 @@ static uint8_t dhcpc_parseoptions(FAR struct dhcp_info_s *presult, FAR uint8_t *
 
 static uint8_t dhcpc_parsemsg(FAR struct dhcpc_state_s *pdhcpc, int buflen, FAR struct dhcp_info_s *presult)
 {
+    /* The options follow the fixed header and the 4 byte magic cookie.  A reply too short to
+     * reach them has no options to parse.
+     */
+
+    const int options_start = offsetof(struct dhcp_msg, options) + sizeof(magic_cookie);
+
     if (buflen >= 44 && pdhcpc->packet.op == DHCP_REPLY && memcmp(pdhcpc->packet.xid, pdhcpc->xid, 4) == 0 && memcmp(pdhcpc->packet.chaddr, pdhcpc->macaddr, pdhcpc->maclen) == 0)
     {
         memcpy(&presult->ipaddr.s_addr, pdhcpc->packet.yiaddr, 4);
-        return dhcpc_parseoptions(presult, &pdhcpc->packet.options[4], buflen - (offsetof(struct dhcp_msg, options) + 4));
+        if (buflen > options_start)
+        {
+            return dhcpc_parseoptions(presult, &pdhcpc->packet.options[4], buflen - options_start);
+        }
     }
 
     return 0;
