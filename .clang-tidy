@@ -50,6 +50,9 @@
 #   uses throughout, and the results of comparisons and logical operators (==, &&, ||, !),
 #   which are int in C: without this, bool ok = (a == b); is reported and its fix adds != 0.
 #
+#   bugprone-signed-char-misuse ignores int8_t: it is a small signed integer (for example -1 as
+#   "none"), not character data, so its sign extension to int is intended.
+#
 Checks: >
   -*,
   bugprone-*,
@@ -92,3 +95,4 @@ FormatStyle: file
 CheckOptions:
   readability-implicit-bool-conversion.AllowPointerConditions: true
   readability-implicit-bool-conversion.AllowLogicalOperatorConversion: true
+  bugprone-signed-char-misuse.CharTypedefsToIgnore: 'int8_t'
