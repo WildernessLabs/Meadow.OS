@@ -166,9 +166,12 @@ int app_update(void)
                 // rather than act on a truncated (and therefore wrong) path.
                 error = true;
             }
-            else if (update_file(source_path, target_path, rollback_path) != 0)
+            else
             {
-                error = true;
+                if (update_file(source_path, target_path, rollback_path) != 0)
+                {
+                    error = true;
+                }
             }
         }
     }

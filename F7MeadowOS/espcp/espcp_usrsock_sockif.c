@@ -2194,7 +2194,7 @@ static void espcp_log_socket_option_name(int level, int option)
     {
         switch (option)
         {
-            case SO_ACCEPTCONN:
+            case SO_ACCEPTCONN:  // NOLINT(bugprone-branch-clone)
                 MEADOW_TRACE_INFORMATION("Socket option: SO_ACCEPTCONN\n");
                 break;
             case SO_BROADCAST:
@@ -2253,7 +2253,7 @@ static void espcp_log_socket_option_name(int level, int option)
         {
             switch (option)
             {
-                case TCP_NODELAY:
+                case TCP_NODELAY:  // NOLINT(bugprone-branch-clone)
                     MEADOW_TRACE_INFORMATION("TCP option: TCP_NODELAY\n");
                     break;
                 default:
@@ -2319,24 +2319,13 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
     }
     switch (option)
     {
-        case SO_LINGER:
+        case SO_LINGER:  // NOLINT(bugprone-branch-clone)
         case SO_SNDTIMEO:
         case SO_RCVTIMEO:
         case SO_RCVBUF:
             //
             //  Decode and store value.
             //
-            break;
-        case SO_DEBUG:
-        case SO_DONTROUTE:
-        case SO_OOBINLINE:
-        case SO_SNDBUF:
-        case SO_SNDLOWAT:
-        case SO_RCVLOWAT:
-            //
-            //  Not supported by the ESP32.
-            //
-            return (-EPFNOSUPPORT);
             break;
         case SO_ERROR:
             //
@@ -2345,6 +2334,12 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
             //  connect by reading SO_ERROR once the socket polls writable (0 = connected).
             //
             break;
+        case SO_DEBUG:  // NOLINT(bugprone-branch-clone)
+        case SO_DONTROUTE:
+        case SO_OOBINLINE:
+        case SO_SNDBUF:
+        case SO_SNDLOWAT:
+        case SO_RCVLOWAT:
         case SO_ACCEPTCONN:
         case SO_TYPE:
             //
@@ -2636,10 +2631,6 @@ static int espcp_usrsock_encode_socket_option_value(espcp_set_sock_opt_request_t
                 }
                 break;
             case SO_LINGER:
-                //
-                //  Add implementation when enabled in the ESP32 build.
-                //
-                break;
             case SO_DEBUG:
             case SO_DONTROUTE:
             case SO_OOBINLINE:
@@ -2667,7 +2658,7 @@ static int espcp_usrsock_encode_socket_option_value(espcp_set_sock_opt_request_t
                     request->option_value_length = sizeof(int);
                 }
                 break;
-            case SO_ACCEPTCONN:
+            case SO_ACCEPTCONN:  // NOLINT(bugprone-branch-clone)
             case SO_ERROR:
             case SO_TYPE:
                 //

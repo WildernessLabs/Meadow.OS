@@ -1181,21 +1181,15 @@ int mint_config_interrupt(struct mint_gpio_int_config *cfg)
     // Setup the Nuttx cfgset for this point to be configured by Nuttx
     uint32_t cfgset = (pinDesignation & 0x000000ff); // Set Port and Pin and clear MM
 
-    switch (cfg->configType)
+    if ((cfg->configType == gpio_intrpt_cfg_type_add) || (cfg->configType == gpio_intrpt_cfg_type_wakeup))
     {
-        case gpio_intrpt_cfg_type_add:
-            ret = mint_config_interrupt_new(cfg, gpioInfoAddr, cfgset);
-            break;
-
-        case gpio_intrpt_cfg_type_wakeup:
-            ret = mint_config_interrupt_new(cfg, gpioInfoAddr, cfgset);
-            break;
-
-        default:
-            syslog(LOG_ERR, "%s@%d-ERROR:Illegal configType:%lu\n", __FILE__, __LINE__, cfg->configType);
-            free(gpioInfoAddr);
-            ret = -EINVAL;
-            break;
+        ret = mint_config_interrupt_new(cfg, gpioInfoAddr, cfgset);
+    }
+    else
+    {
+        syslog(LOG_ERR, "%s@%d-ERROR:Illegal configType:%lu\n", __FILE__, __LINE__, cfg->configType);
+        free(gpioInfoAddr);
+        ret = -EINVAL;
     }
 
 errout:
