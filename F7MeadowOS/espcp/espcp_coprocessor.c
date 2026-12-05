@@ -693,7 +693,7 @@ void espcp_process_reset_control_signal(const char *line)
     if (!expecting_reset)
     {
         espcp_status_codes_t code = espcp_status_codes_unexpected_coprocessor_restart;
-        int len = strlen(line);
+        size_t len = strlen(line);
         if (len > 7) // "+++RST,1" valid codes can be 0 through 10.
         {
             unsigned long reset_code = strtoul(line + 7, NULL, 10);
