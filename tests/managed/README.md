@@ -8,7 +8,7 @@ the output contract described in `tools/testrunner/README.md`.
 |---|---|
 | `MiniTests` | Mono's mini test suite (issue #726): 733 JIT regression tests in 10 suites, under the JIT and the interpreter |
 | `CellTests` | The cell network on a BG95-M3: the managed API (GNSS and signal quality) without a SIM, and the data link with one |
-| `EspcpTests` | espcp network robustness (issue #708): WiFi, `SO_SNDTIMEO` on new sockets, repeated HTTP and socket open/close (poll setup and teardown), and a connect that is never answered |
+| `EspcpTests` | espcp network robustness (issue #708): WiFi, `SO_SNDTIMEO` on new sockets, `TCP_NODELAY`, repeated HTTP and socket open/close (poll setup and teardown), and a connect that is never answered |
 | `SoakTests` | Soak and torture tests (issue #727), run from their own manifest `soak.yaml`: the faults that short tests miss, over many windows |
 
 ## MiniTests
@@ -55,6 +55,8 @@ Meadow.Core does not connect to the default access point.
 - **Constants:** `LocalServer` (192.168.1.65, a small web page) and `Blackhole` (10.255.255.1, an
   address nobody answers) are at the top of `MeadowApp.cs`.
 - **Cases:** `wifi.connected`, `http.get_local`, `http.repeat_local_x30`, `tcp.connect_close_x40` (4 sockets at a time: the bench web server queues only five connections),
+  `tcp.nodelay` (sets `NoDelay` on a connected socket, then makes an HTTP request on it; covers the TCP-level
+  setsockopt path. Reading `NoDelay` back is not supported yet, #985),
   `tcp.idle_receive_70s` (a receive left pending for 70 s, past the 60 s poll timeout, still completes; needs `idle_server.py` running, because the bench web server closes an idle connection after 60 s. The poll timeout itself does not fire here: the socket engine re-polls every fraction of a second),
   `tcp.connect_blackhole_bounded` (a connect that is never answered must end within 90 s),
   and the same HTTP and socket cases again afterwards to show the ESP32 still works.
