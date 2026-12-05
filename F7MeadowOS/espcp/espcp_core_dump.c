@@ -444,7 +444,7 @@ int espcp_generate_core_dump_file(char *version)
             //
             //  We need to save errno here because when debugging the next call to syslog could overwrite it.
             //
-            uint32_t saved_errno = errno;
+            int saved_errno = errno;
             syslog(LOG_ERR, "Failed to delete existing core dump file %s (%s)\n", file_name, strerror(saved_errno));
             if (saved_errno != ENOENT)
             {
@@ -457,7 +457,7 @@ int espcp_generate_core_dump_file(char *version)
         FILE *file = fopen(file_name, "w");
         if (file != NULL)
         {
-            int bytes_written = fwrite(core_dump, 1, information->core_dump_size, file);
+            size_t bytes_written = fwrite(core_dump, 1, information->core_dump_size, file);
             fflush(file);
             fclose(file);
             if (bytes_written != information->core_dump_size)
