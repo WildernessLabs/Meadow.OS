@@ -36,6 +36,7 @@
 #include <nuttx/config.h>
 
 #include <dirent.h>
+#include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -303,9 +304,19 @@ static void prune_os_crash_files(uint32_t sequence)
     struct dirent *entry;
     while ((entry = readdir(directory)) != NULL)
     {
-        unsigned long file_sequence;
-        int name_length = 0;
-        if ((sscanf(entry->d_name, OS_CRASH_FILE_PREFIX "%lu-%n", &file_sequence, &name_length) == 1) && (name_length > 0))
+        //
+        //  Crash files are named OS_CRASH_FILE_PREFIX "<sequence>-...".
+        //
+        if (strncmp(entry->d_name, OS_CRASH_FILE_PREFIX, sizeof(OS_CRASH_FILE_PREFIX) - 1) != 0)
+        {
+            continue;
+        }
+
+        const char *digits = entry->d_name + sizeof(OS_CRASH_FILE_PREFIX) - 1;
+        char *end = NULL;
+        errno = 0;
+        unsigned long file_sequence = strtoul(digits, &end, 10);
+        if ((errno == 0) && (end != digits) && (*end == '-'))
         {
             bool newer_series = (file_sequence > sequence);
             bool too_old = ((file_sequence + OS_CRASHES_TO_KEEP) <= sequence);

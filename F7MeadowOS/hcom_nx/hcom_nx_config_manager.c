@@ -39,6 +39,8 @@
 
 #include <arpa/inet.h>
 #include <ctype.h>
+#include <errno.h>
+#include <stdlib.h>
 #include <strings.h>
 #include <time.h>
 #include <nuttx/semaphore.h>
@@ -1102,12 +1104,17 @@ static uint32_t hcom_nx_config_parse_unsigned_integer(const char *config_value, 
 
     if (config_value != NULL)
     {
+        //
+        //  Digits only: strtoul() would also accept leading spaces and a sign.
+        //
         if (strspn(config_value, "0123456789") == strlen(config_value))
         {
-            long l = atol(config_value);
-            if (l <= UINT32_MAX)
+            char *end = NULL;
+            errno = 0;
+            unsigned long converted = strtoul(config_value, &end, 10);
+            if ((errno == 0) && (end != config_value) && (*end == '\0') && (converted <= UINT32_MAX))
             {
-                value = (uint32_t) (l & 0xffffffff);
+                value = (uint32_t) converted;
             }
         }
     }
