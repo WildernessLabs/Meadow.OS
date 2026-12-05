@@ -97,13 +97,16 @@ meadow_configuration_t *meadow_os_deep_copy_config(void);
 unit_tests_configuration_t *meadow_os_get_unit_tests_config(void);
 #endif
 
-#if defined(CONFIG_MEADOW_CELL_INCLUDE_IN_BUILD)
 //
-//  Start the kernel NTP client (meadow_ntpclient.c), used by the cell driver
-//  once the PPP link is up.
+//  Start the kernel NTP client (meadow_ntpclient.c).  The kernel calls it when
+//  Ethernet or the ESP32 network comes up; the cell driver in user space calls
+//  it once the PPP link is up, through a syscall that exists only in cell builds
+//  (see nuttx/syscall/syscall.csv).
+//
+//  Returns the non-negative task ID of the NTP client daemon on success, or a
+//  negated errno value on failure.
 //
 int ntpc_start(void);
-#endif
 
 //
 //  Power cycle, and reset methods.
