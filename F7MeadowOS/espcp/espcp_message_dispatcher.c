@@ -125,9 +125,9 @@ static uint32_t g_send_responses_pending = 0;
  ****************************************************************************/
 
 static bool espcp_process_immediate_messages(espcp_message_t *message);
-static int espcp_send_packet(espcp_configuration_t *configuration, espcp_message_t *message);
+static uint32_t espcp_send_packet(espcp_configuration_t *configuration, espcp_message_t *message);
 static void espcp_send_acknowledgement(espcp_configuration_t *configuration, espcp_message_t *message, espcp_status_codes_t status_code);
-static int espcp_get_message_header_acknowledgement(espcp_configuration_t *configuration, espcp_message_t *sent);
+static uint32_t espcp_get_message_header_acknowledgement(espcp_configuration_t *configuration, espcp_message_t *sent);
 
 /****************************************************************************
  * Public Function Prototypes
@@ -414,17 +414,17 @@ static void espcp_clear_spi_buffers(espcp_configuration_t *configuration)
  *  sent - pointer to the message that was previously sent to the ESP32.
  *
  * Returned Value:
- *  0 if successful, -1 or an error code if a problem arises.
+ *  espcp_status_codes_completed_ok if successful, otherwise another espcp status code.
  *
  * Assumptions/Limitations:
  *  None
  *
  ****************************************************************************/
-static int espcp_get_message_header_acknowledgement(espcp_configuration_t *configuration, espcp_message_t *sent)
+static uint32_t espcp_get_message_header_acknowledgement(espcp_configuration_t *configuration, espcp_message_t *sent)
 {
     MEADOW_TRACE_INFORMATION("%s: Enter\n", __func__);
 
-    int result = espcp_status_codes_completed_ok;
+    uint32_t result = espcp_status_codes_completed_ok;
     espcp_config_lock();
     espcp_send_data_function_t send_data_to_esp32 = configuration->send_data_to_esp32;
     uint32_t header_only_buffer_size = configuration->header_only_buffer_size;
@@ -473,13 +473,13 @@ static int espcp_get_message_header_acknowledgement(espcp_configuration_t *confi
  *  message - message to be sent to the ESP32.
  *
  * Returned Value:
- *  0 if successful, -1 or an error code if a problem arises.
+ *  espcp_status_codes_completed_ok if successful, otherwise another espcp status code.
  *
  * Assumptions/Limitations:
  *  None
  *
  ****************************************************************************/
-int espcp_send_packet(espcp_configuration_t *configuration, espcp_message_t *message)
+uint32_t espcp_send_packet(espcp_configuration_t *configuration, espcp_message_t *message)
 {
     MEADOW_TRACE_INFORMATION("%s: Enter\n", __func__);
 
@@ -497,7 +497,7 @@ int espcp_send_packet(espcp_configuration_t *configuration, espcp_message_t *mes
         MEADOW_TRACE_INFORMATION("%s: Message does not fit in the SPI transmit buffer\n", __func__);
         return (espcp_status_codes_failure);
     }
-    int result = espcp_status_codes_completed_ok;
+    uint32_t result = espcp_status_codes_completed_ok;
 
     if (send_data_to_esp32 != NULL)
     {
@@ -593,7 +593,7 @@ void espcp_send_acknowledgement(espcp_configuration_t *configuration, espcp_mess
  *  Called by the espcp thread, which owns the message until this returns.
  *
  ****************************************************************************/
-void espcp_fail_message(espcp_message_t *message, int status_code)
+void espcp_fail_message(espcp_message_t *message, uint32_t status_code)
 {
     if (message->semaphore != NULL)
     {
@@ -638,7 +638,7 @@ void espcp_send_message(espcp_configuration_t *configuration, espcp_message_t *m
 {
     MEADOW_TRACE_INFORMATION("%s: Enter\n", __func__);
 
-    int result = espcp_status_codes_failure;
+    uint32_t result = espcp_status_codes_failure;
 
     if (espcp_process_immediate_messages(message))
     {
@@ -931,7 +931,7 @@ void espcp_get_message(espcp_configuration_t *configuration, espcp_message_t *me
 {
     MEADOW_TRACE_INFORMATION("%s: Enter\n", __func__);
 
-    int result = espcp_status_codes_failure;
+    uint32_t result = espcp_status_codes_failure;
 
     espcp_config_lock();
     espcp_send_data_function_t send_data_to_esp32 = configuration->send_data_to_esp32;
