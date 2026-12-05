@@ -32,14 +32,15 @@ public class MeadowApp : App<F7CoreComputeV2>
     //  The bench web server (a small page), and an address on the same network that nobody
     //  answers: SYNs are never acknowledged.
     //
-    const string LocalServer = "192.168.1.65";
+    const string LocalServer = "192.168.1.64";
+    const int LocalServerPort = 8080;
     const string Blackhole = "10.255.255.1";
 
     //
     //  A machine on the bench network running idle_server.py, which keeps an idle connection open
     //  for as long as the client likes (the web server above closes one after 60 s).
     //
-    const string IdleServer = "192.168.1.65";
+    const string IdleServer = "192.168.1.64";
     const int IdleServerPort = 8081;
 
     int cases;
@@ -147,7 +148,7 @@ public class MeadowApp : App<F7CoreComputeV2>
     {
         using (var client = new HttpClient { Timeout = TimeSpan.FromSeconds(90) })
         {
-            var response = await client.GetAsync($"http://{LocalServer}/");
+            var response = await client.GetAsync($"http://{LocalServer}:{LocalServerPort}/");
             var body = await response.Content.ReadAsStringAsync();
             if (!response.IsSuccessStatusCode)
             {
@@ -167,7 +168,7 @@ public class MeadowApp : App<F7CoreComputeV2>
         {
             for (int i = 0; i < count; i++)
             {
-                var response = await client.GetAsync($"http://{LocalServer}/");
+                var response = await client.GetAsync($"http://{LocalServer}:{LocalServerPort}/");
                 await response.Content.ReadAsStringAsync();
                 if (!response.IsSuccessStatusCode)
                 {
@@ -179,6 +180,48 @@ public class MeadowApp : App<F7CoreComputeV2>
     }
 
     //
+<<<<<<< Updated upstream
+=======
+    //  Set TCP_NODELAY on a connected socket, then use the socket.  This is the only case that sets a
+    //  TCP-level option, so it covers the TCP path of espcp_usrsock_setsockopt().  It shows that the
+    //  option is accepted and the socket still works, not that the ESP32 turned Nagle off.  Reading
+    //  NoDelay back fails today (Meadow.OS #985); add a read-back here once that is fixed.
+    //
+    async Task<string> NoDelay()
+    {
+        using (var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
+        {
+            using (var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(15)))
+            {
+                await socket.ConnectAsync(new IPEndPoint(IPAddress.Parse(LocalServer), LocalServerPort), cancel.Token);
+            }
+            socket.NoDelay = true;
+            socket.NoDelay = false;
+            socket.NoDelay = true;
+
+            var request = System.Text.Encoding.ASCII.GetBytes($"GET / HTTP/1.0\r\nHost: {LocalServer}\r\n\r\n");
+            await socket.SendAsync(request, SocketFlags.None);
+            var buffer = new byte[1024];
+            int total = 0;
+            using (var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(30)))
+            {
+                int received = await socket.ReceiveAsync(buffer, SocketFlags.None, cancel.Token);
+                while (received > 0)
+                {
+                    total += received;
+                    received = await socket.ReceiveAsync(buffer, SocketFlags.None, cancel.Token);
+                }
+            }
+            if (total == 0)
+            {
+                throw new InvalidOperationException("no response after setting NoDelay");
+            }
+            return $"response_bytes={total}";
+        }
+    }
+
+    //
+>>>>>>> Stashed changes
     //  Open sockets at the web server and close them again.  The ESP32 has about 15 usable
     //  sockets, so a leak shows within a few rounds.  Only a few are held open at once: the bench
     //  web server handles one connection at a time and queues five, and a connect beyond that is
@@ -199,7 +242,7 @@ public class MeadowApp : App<F7CoreComputeV2>
                     {
                         using (var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(15)))
                         {
-                            await sockets[i].ConnectAsync(new IPEndPoint(IPAddress.Parse(LocalServer), 80), cancel.Token);
+                            await sockets[i].ConnectAsync(new IPEndPoint(IPAddress.Parse(LocalServer), LocalServerPort), cancel.Token);
                         }
                     }
                     catch (Exception ex)
