@@ -702,7 +702,7 @@ int espcp_usrsock_accept(struct socket *psock, struct sockaddr *addr, socklen_t 
                                             sai.sin_family = sockAddr->family;
                                             memcpy(&sai.sin_addr, &sockAddr->ip4_address, sizeof(sai.sin_addr));
                                             sai.sin_port = sockAddr->port;
-                                            int copyAmount = (sizeof(struct sockaddr_in) <= *addrlen) ? sizeof(struct sockaddr_in) : *addrlen;
+                                            socklen_t copyAmount = (sizeof(struct sockaddr_in) <= *addrlen) ? sizeof(struct sockaddr_in) : *addrlen;
                                             memcpy(addr, &sai, copyAmount);
                                             *addrlen = sizeof(sai);
                                         }
@@ -1264,7 +1264,7 @@ static int espcp_usrsock_getsockpeername(struct socket *psock, struct sockaddr *
                                         sai.sin_family = sockAddr->family;
                                         memcpy(&sai.sin_addr, &sockAddr->ip4_address, sizeof(sai.sin_addr));
                                         sai.sin_port = sockAddr->port;
-                                        int copyAmount = (sizeof(struct sockaddr_in) <= *addrlen) ? sizeof(struct sockaddr_in) : *addrlen;
+                                        socklen_t copyAmount = (sizeof(struct sockaddr_in) <= *addrlen) ? sizeof(struct sockaddr_in) : *addrlen;
                                         memcpy(addr, &sai, copyAmount);
                                         *addrlen = sizeof(sai);
                                     }
@@ -2401,7 +2401,7 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
                                 if (result == 0)
                                 {
                                     void *source = NULL;
-                                    int source_size = 0;
+                                    socklen_t source_size = 0;
                                     switch (option)
                                     {
                                         case SO_LINGER:
@@ -2449,7 +2449,7 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
                                                     {
                                                         struct timeval *tv = (struct timeval *) source;
                                                         tv->tv_sec = esp_tv->tv_sec;
-                                                        tv->tv_usec = esp_tv->tv_usec;
+                                                        tv->tv_usec = (long) esp_tv->tv_usec; // Microseconds, always below 1,000,000.
                                                     }
                                                     free(esp_tv);
                                                 }
@@ -2498,7 +2498,7 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
                                     }
                                     if ((result == 0) && (source != NULL))
                                     {
-                                        if (*value_len < (socklen_t) source_size)
+                                        if (*value_len < source_size)
                                         {
                                             source_size = *value_len;
                                         }
