@@ -432,5 +432,5 @@ int hcom_esp32_uart_comms_write_serial(uint8_t *espWriteBuf, size_t espWriteSize
         syslog(LOG_ERR, "%s@%d-ESP32 write errno:%d\n", __FILE__, __LINE__, errno);
         return -errno;
     }
-    return toWriteOffset;
+    return (int) toWriteOffset; // One encoded message, at most HCOM_ESP32_XMIT_ENCODE_BUFFER_SIZE bytes.
 }
