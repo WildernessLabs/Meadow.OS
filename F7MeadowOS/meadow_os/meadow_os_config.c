@@ -323,7 +323,7 @@ void meadow_os_config_free_resources(meadow_configuration_t *config)
             {
                 kumm_free(config->ntp_servers[index]);
             }
-            kumm_free(config->ntp_servers);
+            kumm_free((void *) config->ntp_servers);
         }
         if (config->dns_servers_count > 0)
         {
@@ -331,7 +331,7 @@ void meadow_os_config_free_resources(meadow_configuration_t *config)
             {
                 kumm_free(config->dns_servers[index]);
             }
-            kumm_free(config->dns_servers);
+            kumm_free((void *) config->dns_servers);
         }
         kumm_free(config);
     }
