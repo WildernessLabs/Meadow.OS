@@ -1185,18 +1185,10 @@ static bool espcp_process_immediate_messages(espcp_message_t *message)
     bool result = false;
     if (message != NULL)
     {
-        if (message->interface == espcp_esp32_interfaces_transport)
+        if ((message->interface == espcp_esp32_interfaces_transport) && (message->function == espcp_transport_function_reset_esp32))
         {
-            switch (message->function)
-            {
-                case espcp_transport_function_reset_esp32:
-                    espcp_reset();
-                    result = true;
-                    break;
-                default:
-                    result = false;
-                    break;
-            }
+            espcp_reset();
+            result = true;
         }
     }
     return (result);
