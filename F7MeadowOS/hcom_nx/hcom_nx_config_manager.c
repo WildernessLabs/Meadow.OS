@@ -1404,18 +1404,17 @@ static int hcom_nx_config_set_file(char *path, char *buffer)
 static int hcom_nx_config_update_dns_file(char *path, char *server)
 {
     char *buffer = hcom_nx_config_get_file_content(path);
-    int result = 0;
     int ret = ERROR;
 
     if (buffer != NULL)
     {
         if (server != NULL)
         {
-            result = strlen(buffer) + strlen(server) + 13;
-            char *new_content = (char *) zalloc(result + 1);
+            size_t length = strlen(buffer) + strlen(server) + 13;
+            char *new_content = (char *) zalloc(length + 1);
             if (new_content != NULL)
             {
-                snprintf(new_content, result, "nameserver %s\n%s", server, buffer);
+                snprintf(new_content, length, "nameserver %s\n%s", server, buffer);
                 ret = hcom_nx_config_set_file(path, new_content);
                 free(new_content);
             }
@@ -1791,7 +1790,7 @@ static esp_log_destination_t hcom_nx_config_esp_log_destination(char const *dest
         {
             for (int index = 0; index < sizeof(valid_esp_log_destinations) / sizeof(valid_esp_log_destinations[0]); index++)
             {
-                int length = strlen(valid_esp_log_destinations[index].name);
+                size_t length = strlen(valid_esp_log_destinations[index].name);
                 if ((strnlen(destination, length + 1) == length) && (strcasecmp(destination, valid_esp_log_destinations[index].name) == 0))
                 {
                     return (valid_esp_log_destinations[index].destination);
@@ -1848,7 +1847,7 @@ static char *hcom_nx_validate_esp_log_components(char *components)
                 bool found = false;
                 for (int index = 0; index < sizeof(esp_log_component_names) / sizeof(char *); index++)
                 {
-                    int length = strlen(esp_log_component_names[index]);
+                    size_t length = strlen(esp_log_component_names[index]);
                     if ((strnlen(component, length + 1) == length) && (strcasecmp(component, esp_log_component_names[index]) == 0))
                     {
                         found = true;
@@ -1979,11 +1978,12 @@ static meadow_configuration_t *hcom_nx_config_process_meadow_config_file(void)
                 hcom_nx_config_process_network_section(configuration->network, meadow_configuration);
                 if (configuration->internal_debug != NULL)
                 {
-                    meadow_configuration->trace_level = hcom_nx_config_parse_unsigned_integer(configuration->internal_debug->trace_level, 0);
-                    if (meadow_configuration->trace_level > 4)
+                    uint32_t trace_level = hcom_nx_config_parse_unsigned_integer(configuration->internal_debug->trace_level, 0);
+                    if (trace_level > 4)
                     {
-                        meadow_configuration->trace_level = 0;
+                        trace_level = 0;
                     }
+                    meadow_configuration->trace_level = (int) trace_level; // 0 to 4
                     if (configuration->internal_debug->uart1_use != NULL)
                     {
                         meadow_configuration->use_uart1_for_trace = (strcmp(configuration->internal_debug->uart1_use, "trace") == 0);
@@ -2126,7 +2126,7 @@ static meadow_configuration_t *hcom_nx_config_process_meadow_config_file(void)
  *  None
  *
  ****************************************************************************/
-static int hcom_nx_config_get_uint32_value(int source, uint8_t *destination, int destination_length)
+static int hcom_nx_config_get_uint32_value(uint32_t source, uint8_t *destination, int destination_length)
 {
     if (destination_length < sizeof(uint32_t))
     {
@@ -2199,9 +2199,11 @@ static int hcom_nx_config_get_string_value(char *source, uint8_t *destination, i
     }
     else
     {
-        if ((strlen(source) + 1) <= destination_length)
+        size_t length = strlen(source);
+        if ((destination_length > 0) && (length < (size_t) destination_length))
         {
-            result = strlen(strcpy((char *) destination, source));
+            strcpy((char *) destination, source);
+            result = (int) length; // Less than destination_length, so it fits.
         }
     }
     return (result);
@@ -2885,7 +2887,7 @@ void hcom_nx_config_process_wifi_credentials_file(void)
  *  None.
  *
  ****************************************************************************/
-int hcom_nx_config_get_cell_module_id(void)
+uint32_t hcom_nx_config_get_cell_module_id(void)
 {
     uint32_t module_id;
     hcom_nx_config_lock();
@@ -2924,7 +2926,7 @@ int hcom_nx_config_get_cell_module_id(void)
  *  None.
  *
  ****************************************************************************/
-int hcom_nx_config_get_cell_turn_on_pin(void)
+uint32_t hcom_nx_config_get_cell_turn_on_pin(void)
 {
     uint32_t turn_on_pin = 0;
     hcom_nx_config_lock();
@@ -3320,7 +3322,7 @@ void hcom_nx_config_init(void)
             return;
         }
         hcom_nx_config_set_host_name(config, config->device_name);
-        config->hardware_version = meadow_hw_version_get();
+        config->hardware_version = (int) meadow_hw_version_get(); // A small MEADOW_F7_HW_VERSION_NUMB_ value, or -1 for an error.
         hcom_nx_config_refresh_mono_version(config);
         config->os_version.major = HCOM_DEVICE_INFO_MAJOR;
         config->os_version.minor = HCOM_DEVICE_INFO_MINOR;
