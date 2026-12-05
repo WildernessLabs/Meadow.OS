@@ -366,15 +366,14 @@ void hcom_nx_config_map_cell_network_mode(meadow_configuration_t *config)
             break;
 
         case CELL_M95_MODULE:
-            switch (mode)
+            if (mode == CELL_GSM_MODE)
             {
-                case CELL_GSM_MODE:
-                    strcpy(config->default_cell_settings->mode, "0");
-                    break;
-                default:
-                    syslog(LOG_INFO, "Mode %" PRIu32 " not supported on M95 module", mode);
-                    strcpy(config->default_cell_settings->mode, "");
-                    break;
+                strcpy(config->default_cell_settings->mode, "0");
+            }
+            else
+            {
+                syslog(LOG_INFO, "Mode %" PRIu32 " not supported on M95 module", mode);
+                strcpy(config->default_cell_settings->mode, "");
             }
             break;
 

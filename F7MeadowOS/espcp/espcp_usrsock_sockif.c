@@ -2251,14 +2251,13 @@ static void espcp_log_socket_option_name(int level, int option)
     {
         if (level == SOL_TCP)
         {
-            switch (option)
+            if (option == TCP_NODELAY)  // NOLINT(bugprone-branch-clone)
             {
-                case TCP_NODELAY:  // NOLINT(bugprone-branch-clone)
-                    MEADOW_TRACE_INFORMATION("TCP option: TCP_NODELAY\n");
-                    break;
-                default:
-                    MEADOW_TRACE_INFORMATION("Unknown TCP option name: 0x%x (%d)\n", option, option);
-                    break;
+                MEADOW_TRACE_INFORMATION("TCP option: TCP_NODELAY\n");
+            }
+            else
+            {
+                MEADOW_TRACE_INFORMATION("Unknown TCP option name: 0x%x (%d)\n", option, option);
             }
         }
     }
@@ -2695,33 +2694,20 @@ static int espcp_usrsock_encode_tcp_option_value(espcp_set_sock_opt_request_t *r
 {
     int result = 0;
 
-    if (value == NULL)
+    if ((value == NULL) || (option != TCP_NODELAY) || (length < sizeof(int)))
     {
         result = -EINVAL;
     }
     else
     {
-        switch (option)
+        request->option_value = espcp_usrsock_encode_integer(value);
+        if (request->option_value == NULL)
         {
-            case TCP_NODELAY:
-                if (length < sizeof(int))
-                {
-                    result = -EINVAL;
-                    break;
-                }
-                request->option_value = espcp_usrsock_encode_integer(value);
-                if (request->option_value == NULL)
-                {
-                    result = -ENOMEM;
-                }
-                else
-                {
-                    request->option_value_length = sizeof(int);
-                }
-                break;
-            default:
-                result = -EINVAL;
-                break;
+            result = -ENOMEM;
+        }
+        else
+        {
+            request->option_value_length = sizeof(int);
         }
     }
 
