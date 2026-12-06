@@ -157,8 +157,8 @@ static void meadow_dac_stream_half(int index, int8_t done, int8_t next)
 
 static void meadow_dac_stream_dma(DMA_HANDLE handle, uint8_t status, void *arg)
 {
-    int index = (int) (uintptr_t) arg;
-    struct meadow_dac_wave_state_s *st = &g_dac_wave[index];
+    struct meadow_dac_wave_state_s *st = arg;
+    int index = (int) (st - g_dac_wave); // At most MEADOW_DAC_NCHANNELS - 1
 
     UNUSED(handle);
 
@@ -204,7 +204,7 @@ static void meadow_dac_stream_run(int index)
      */
 
     stm32_dmasetup(st->dma, chan->dhr, (uint32_t) (uintptr_t) st->buf, st->ring, MEADOW_DAC_DMA_SCR);
-    stm32_dmastart(st->dma, meadow_dac_stream_dma, (void *) (uintptr_t) index, true);
+    stm32_dmastart(st->dma, meadow_dac_stream_dma, st, true);
 
     meadow_dac_set_mode(chan, MEADOW_DAC_CR_TEN | MEADOW_DAC_CR_DMAEN);
     meadow_dac_tim_run();
