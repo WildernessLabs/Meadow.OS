@@ -1569,7 +1569,7 @@ int espcp_usrsock_ioctl(struct socket *psock, int cmd, unsigned long arg)
         return (-ENETDOWN);
     }
 
-    void *argp = (void *) (uintptr_t) arg;
+    void *argp = (void *) (uintptr_t) arg; // NOLINT(performance-no-int-to-ptr): ioctl() passes a pointer argument as unsigned long
 
     if (argp != NULL)
     {
