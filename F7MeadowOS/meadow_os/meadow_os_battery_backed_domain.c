@@ -171,7 +171,7 @@ static bool inline meadow_os_bbd_is_bbr_number_valid(uint32_t number)
  ****************************************************************************/
 static uint32_t inline *meadow_os_bbd_bbr_number_to_address(uint32_t number)
 {
-    return ((uint32_t *) (MEADOW_OS_BBR_BASE_ADDRESS + (number * 4)));
+    return ((uint32_t *) (MEADOW_OS_BBR_BASE_ADDRESS + (number * 4))); // NOLINT(performance-no-int-to-ptr): battery backed register address
 }
 
 /****************************************************************************

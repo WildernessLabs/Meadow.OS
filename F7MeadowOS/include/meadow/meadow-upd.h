@@ -100,7 +100,7 @@ struct upd_pwm_cmd
     uint32_t duty;
 };
 
-int upd_handle_pwm(int cmd, unsigned long arg);
+int upd_handle_pwm(int cmd, struct upd_pwm_cmd *data);
 
 // Meadow UPD definitions
 #define MUPD_SET_REGISTER 1

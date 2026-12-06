@@ -1441,7 +1441,7 @@ espcp_addr_info_t *espcp_extract_addr_info(uint8_t *buffer, uint32_t buffer_leng
     }
     addr_info->canon_name = espcp_extract_string(buffer, espcp_bytes_remaining(payload_start, buffer_length, buffer));
     buffer += espcp_string_length(addr_info->canon_name) + 1;
-    addr_info->next = (void *) espcp_extract_uint32(buffer);
+    addr_info->next = espcp_extract_uint32(buffer);
     return (addr_info);
 }
 

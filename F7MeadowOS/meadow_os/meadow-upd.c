@@ -138,8 +138,8 @@ static int upd_close(struct file *filep);
 static int upd_read(FAR struct file *filep, FAR char *buffer, size_t buflen);
 
 #ifdef CONFIG_MEADOW_HCOM
-static int upd_hcom_get_mcu_ser_numb(unsigned long arg);
-static int upd_hcom_restore_uart_reconfig(unsigned long arg);
+static int upd_hcom_get_mcu_ser_numb(struct hcom_nx_upd_mcu_ser_numb_s *mcu_ser);
+static int upd_hcom_restore_uart_reconfig(struct hcom_nx_upd_uart_reconfig_s *uartReconfig);
 #endif
 
 static int upd_handle_i2c(int cmd, struct upd_i2c_cmd *data);
@@ -181,9 +181,11 @@ static struct spi_dev_s *g_spi2 = NULL; // to ESP32
 // is set to -1
 static int upd_ioctl(FAR struct file *filep, int cmd, unsigned long arg)
 {
+    void *argp = (void *) (uintptr_t) arg; // NOLINT(performance-no-int-to-ptr): ioctl() passes a pointer argument as unsigned long
     struct upd_register_value *register_val;
     struct upd_register_update *register_update;
     struct mint_gpio_int_config *interrupt_cfg;
+    int *last_error;
 
 #ifdef CONFIG_MEADOW_HCOM
     int ret = -1;
@@ -206,64 +208,65 @@ static int upd_ioctl(FAR struct file *filep, int cmd, unsigned long arg)
     switch (cmd)
     {
         case MUPD_SET_REGISTER:
-            register_val = (struct upd_register_value *) arg;
+            register_val = argp;
             putreg32(register_val->value, register_val->address);
             return OK;
         case MUPD_GET_REGISTER:
-            register_val = (struct upd_register_value *) arg;
+            register_val = argp;
             register_val->value = getreg32(register_val->address);
             return OK;
         case MUPD_UPDATE_REGISTER:
             // this does an atomic read/set/write of a register
-            register_update = (struct upd_register_update *) arg;
+            register_update = argp;
             modifyreg32(register_update->address, register_update->clearBits, register_update->setBits);
             return OK;
         case MUPD_REGISTER_GPIO_IRQ:
-            interrupt_cfg = (struct mint_gpio_int_config *) arg;
+            interrupt_cfg = argp;
             return mint_config_interrupt(interrupt_cfg);
 
         case MUPD_PWM_SETUP:
         case MUPD_PWM_SHUTDOWN:
         case MUPD_PWM_START:
         case MUPD_PWM_STOP:
-            return upd_handle_pwm(cmd, arg);
+            return upd_handle_pwm(cmd, argp);
 
         case MUPD_I2C_SHUTDOWN:
         case MUPD_I2C_DATA:
-            return upd_handle_i2c(cmd, (struct upd_i2c_cmd *) arg);
+            return upd_handle_i2c(cmd, argp);
 
         case MUPD_SPI_DATA:
-            return upd_handle_spi_data(cmd, (struct upd_spi_data_cmd *) arg);
+            return upd_handle_spi_data(cmd, argp);
         case MUPD_SPI_SPEED:
-            return upd_handle_spi_speed(cmd, (struct upd_spi_speed_cmd *) arg);
+            return upd_handle_spi_speed(cmd, argp);
         case MUPD_SPI_MODE:
-            return upd_handle_spi_mode(cmd, (struct upd_spi_mode_cmd *) arg);
+            return upd_handle_spi_mode(cmd, argp);
         case MUPD_SPI_BITS:
-            return upd_handle_spi_bits(cmd, (struct upd_spi_bits_cmd *) arg);
+            return upd_handle_spi_bits(cmd, argp);
 
         case MUPD_DIR_ENUM:
-            return upd_handle_dir_enum((struct upd_dir_enum_cmd *) arg);
+            return upd_handle_dir_enum(argp);
             break;
         case MUPD_GET_LAST_ERROR:
-            *((int *) arg) = errno;
+            last_error = argp;
+            *last_error = errno;
             return OK;
 
         case MUPD_ESP32_COMMAND:
-            return upd_handle_esp32_command((upd_esp32_command_t *) arg);
+            return upd_handle_esp32_command(argp);
         case MUPD_ESP32_GET_EVENT_RESULT:
-            return upd_handle_esp32_get_event_result((espcp_event_data_payload_t *) arg);
+            return upd_handle_esp32_get_event_result(argp);
 
         case MUPD_PWR_RESET:
             up_systemreset();
             break;
 
         case MUPD_GET_SET_CONFIGURATION_VALUE:
-            return (upd_get_set_configuration_value((upd_get_set_configuration_value_t *) arg));
+            return (upd_get_set_configuration_value(argp));
             break;
 
         case MUPD_PWR_SLEEP1:
         case MUPD_PWR_SLEEP2:
-            return upd_handle_sleep_command((struct upd_sleep_cmd *) arg);
+            return upd_handle_sleep_command(argp);
 
 #ifdef CONFIG_MEADOW_HCOM
             //=========================================================================
@@ -275,32 +278,32 @@ static int upd_ioctl(FAR struct file *filep, int cmd, unsigned long arg)
 
         // This only works with Battery Backed Registers via 0-31 id value
         case HCOM_NX_UPD_SET_BBR_VALUE:
-            bbr_val = (struct hcom_nx_upd_bbr_value *) arg;
+            bbr_val = argp;
             putreg32(bbr_val->value, HCOM_NX_MEADOW_BATTERY_BACKED_REGISTER);
             return OK;
         case HCOM_NX_UPD_GET_BBR_VALUE:
-            bbr_val = (struct hcom_nx_upd_bbr_value *) arg;
+            bbr_val = argp;
             bbr_val->value = getreg32(HCOM_NX_MEADOW_BATTERY_BACKED_REGISTER);
             return OK;
         case HCOM_NX_UPD_UPDATE_BBR_VALUE:
-            bbr_update = (struct hcom_nx_upd_bbr_update *) arg;
+            bbr_update = argp;
             modifyreg32(HCOM_NX_MEADOW_BATTERY_BACKED_REGISTER, bbr_update->clearBits, bbr_update->setBits);
             return OK;
 
         case HCOM_NX_UPD_CLI_COMMAND:
-            cmdData = (struct hcom_nx_cmd_data *) arg;
+            cmdData = argp;
             ret = hcom_nx_route_in_bound_cli_command(cmdData);
             return ret;
 
         case HCOM_NX_UPD_GET_MCU_ID:
-            stm32_get_uniqueid((uint8_t *) arg);
+            stm32_get_uniqueid(argp);
             return OK;
 
         case HCOM_NX_UPD_GET_MCU_SER_NUMB:
-            return upd_hcom_get_mcu_ser_numb(arg);
+            return upd_hcom_get_mcu_ser_numb(argp);
 
         case HCOM_NX_UPD_IS_PART_MOUNTED:
-            is_mounted = (struct hcom_nx_upd_is_part_mounted *) arg;
+            is_mounted = argp;
             is_mounted->isMounted = hcom_nx_fs_is_mounted(is_mounted->partitionId);
             return OK;
 
@@ -312,7 +315,7 @@ static int upd_ioctl(FAR struct file *filep, int cmd, unsigned long arg)
     #endif
 
         case HCOM_NX_UPD_RESTORE_UART_CONFIG:
-            return upd_hcom_restore_uart_reconfig(arg);
+            return upd_hcom_restore_uart_reconfig(argp);
 
         case HCOM_NX_UPD_HOST_RESTART_MEADOW_MCU:
             hcom_nx_common_utils_host_restart_meadow();
@@ -323,18 +326,19 @@ static int upd_ioctl(FAR struct file *filep, int cmd, unsigned long arg)
             return OK;
 
         case HCOM_NX_UPD_GET_HW_VERSION:
-            hardwareVer = (hcom_nx_upd_get_hw_ver_t *) arg;
+            hardwareVer = argp;
             hardwareVer->hwVer = meadow_hw_version_get();
             return OK;
 
         case HCOM_NX_UPD_ENTER_INTO_DFU_MODE:
+            // NOLINTNEXTLINE(performance-no-int-to-ptr): fixed SRAM word the bootloader checks after the reset
             *((unsigned long *) MEADOW_ENTER_DFU_MODE_MEMORY_ADDR) = MEADOW_ENTER_DFU_MODE_MAGIC_NUMB;
             return OK;
 
     #ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
         case HCOM_NX_UPD_RTC_SET_TIME:
             // Set the time in the RTC hardware from mono
-            rtcSetTime = (hcom_nx_upd_rtc_set_time_t *) arg;
+            rtcSetTime = argp;
             ret = pwrmgmt_mono_cmd_time_set_clock(rtcSetTime->hdrMsg, rtcSetTime->msgLen);
             return ret;
     #endif // defined (CONFIG_MEADOW_PWR_MGMT_SUPPORT)
@@ -342,7 +346,7 @@ static int upd_ioctl(FAR struct file *filep, int cmd, unsigned long arg)
     #if HCOM_INCLUDE_ISO8601_SUPPORT > 0
         case HCOM_NX_UPD_RTC_WAKEUP_TIME:
             // Set the wakeup time in the RTC hardware
-            rtcWakeupTime = (hcom_nx_upd_rtc_wakeup_time_t *) arg;
+            rtcWakeupTime = argp;
             ret = pwrmgmt_mono_cmd_time_wakeup_period(rtcWakeupTime->hdrMsg, rtcWakeupTime->msgLen);
             return ret;
     #endif // HCOM_INCLUDE_ISO8601_SUPPORT > 0
@@ -370,7 +374,7 @@ static int upd_ioctl(FAR struct file *filep, int cmd, unsigned long arg)
     #ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
         case HCOM_NX_UPD_REG_PWR_MGMT_CB:
             {
-                pwr_mgmt_notify_callback *callback = (pwr_mgmt_notify_callback *) arg;
+                pwr_mgmt_notify_callback *callback = (pwr_mgmt_notify_callback *) argp;
                 return pwrmgmt_subscribe_for_low_pwr_notifications(*callback);
             }
     #endif
@@ -380,7 +384,7 @@ static int upd_ioctl(FAR struct file *filep, int cmd, unsigned long arg)
         // hcom_diag_trace_priority_change_trace_level()) takes effect on
         // kernel-space syslog() calls right away instead of only on next reboot.
         case HCOM_NX_UPD_SET_SYSLOG_MASK:
-            syslog_mask = (struct hcom_nx_upd_syslog_mask *) arg;
+            syslog_mask = argp;
             hcom_nx_utils_set_syslog_mask_now(syslog_mask->value);
             return OK;
 
@@ -801,7 +805,7 @@ static void upd_pwm_preserving_pins(struct pwm_lowerhalf_s *pwm, uint32_t timer,
 
 static int upd_handle_pwm_locked(int cmd, struct upd_pwm_cmd *_upd_pwm_cmd);
 
-int upd_handle_pwm(int cmd, unsigned long arg)
+int upd_handle_pwm(int cmd, struct upd_pwm_cmd *data)
 {
     int result = nxmutex_lock(&g_pwm_lock);
     if (result < 0)
@@ -809,7 +813,7 @@ int upd_handle_pwm(int cmd, unsigned long arg)
         return result;
     }
 
-    result = upd_handle_pwm_locked(cmd, (struct upd_pwm_cmd *) arg);
+    result = upd_handle_pwm_locked(cmd, data);
     nxmutex_unlock(&g_pwm_lock);
     return result;
 }
@@ -919,11 +923,9 @@ static int upd_read(FAR struct file *filep, FAR char *buffer, size_t buflen)
 #ifdef CONFIG_MEADOW_HCOM
 // ====================================================================
 // This is also called to add serial number to USB
-static int upd_hcom_get_mcu_ser_numb(unsigned long arg)
+static int upd_hcom_get_mcu_ser_numb(struct hcom_nx_upd_mcu_ser_numb_s *mcu_ser)
 {
     char strMcuSn[16];
-    struct hcom_nx_upd_mcu_ser_numb_s *mcu_ser;
-    mcu_ser = (struct hcom_nx_upd_mcu_ser_numb_s *) arg;
 
     hcom_nx_common_utils_calc_f7_sn(NULL, strMcuSn);
     strcpy(mcu_ser->ser_numb, strMcuSn);
@@ -933,11 +935,8 @@ static int upd_hcom_get_mcu_ser_numb(unsigned long arg)
 // ====================================================================
 // For a UART that has been configured to output etc. reconfig to be
 // Tx or Rx as needed for the following UARTs
-static int upd_hcom_restore_uart_reconfig(unsigned long arg)
+static int upd_hcom_restore_uart_reconfig(struct hcom_nx_upd_uart_reconfig_s *uartReconfig)
 {
-    struct hcom_nx_upd_uart_reconfig_s *uartReconfig;
-    uartReconfig = (struct hcom_nx_upd_uart_reconfig_s *) arg;
-
     switch (uartReconfig->uart_id)
     {
         case MEADOW_RECONFIG_MISCONFIGURED_UART1:

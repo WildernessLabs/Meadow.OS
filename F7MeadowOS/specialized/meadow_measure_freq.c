@@ -181,9 +181,9 @@ static int meadow_measure_freq_isr(int irq, void *context, void *arg)
 
     uint8_t pendingActive = pendingCCBits & mdwFreqTimerInfo->chanActiveBits;
 
-    // CCR1-CCR4 are contiguous 32-bit registers, so index them directly
-    // instead of one getreg32() call per channel.
-    volatile uint32_t *ccr = (volatile uint32_t *) (timerBase + STM32_GTIM_CCR1_OFFSET);
+    // CCR1-CCR4 are contiguous 32-bit registers, so index them from CCR1
+    // instead of looking up each channel's register offset.
+    uint32_t ccr1Address = timerBase + STM32_GTIM_CCR1_OFFSET;
 
     while (pendingActive)
     {
@@ -196,7 +196,7 @@ static int meadow_measure_freq_isr(int irq, void *context, void *arg)
         // (see meadow_measure_freq_configure), so this should never be NULL.
         DEBUGASSERT(mdwFreqChanData != NULL);
 
-        uint32_t isrCapCount = ccr[chan];
+        uint32_t isrCapCount = getreg32(ccr1Address + (chan * sizeof(uint32_t)));
 
         // Issue #560: a hardware capture and the counter's overflow (UIF) can
         // both end up pending by the time this ISR actually runs -- e.g. an

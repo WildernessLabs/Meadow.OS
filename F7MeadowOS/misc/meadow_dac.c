@@ -457,8 +457,8 @@ static void meadow_dac_oneshot_work(void *arg)
 
 static void meadow_dac_oneshot_dma(DMA_HANDLE handle, uint8_t status, void *arg)
 {
-    int index = (int) (uintptr_t) arg;
-    struct meadow_dac_wave_state_s *st = &g_dac_wave[index];
+    struct meadow_dac_wave_state_s *st = arg;
+    int index = (int) (st - g_dac_wave); // At most MEADOW_DAC_NCHANNELS - 1
 
     UNUSED(handle);
     UNUSED(status);
@@ -1136,7 +1136,7 @@ int meadow_dac_wave_start_owned(uint8_t pinid, struct meadow_dac_wave_s *wave, u
 
     if (w.type == MEADOW_DAC_WAVE_ONESHOT)
     {
-        stm32_dmastart(dma, meadow_dac_oneshot_dma, (void *) (uintptr_t) index, false);
+        stm32_dmastart(dma, meadow_dac_oneshot_dma, state, false);
     }
 
     if (w.type != MEADOW_DAC_WAVE_STREAM)

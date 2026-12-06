@@ -451,7 +451,7 @@ static int meadow_dac_player_thread(int argc, char *argv[])
 
     UNUSED(argc);
 
-    pl = (struct meadow_dac_player_s *) (uintptr_t) strtoul(argv[1], NULL, 16);
+    pl = (struct meadow_dac_player_s *) (uintptr_t) strtoul(argv[1], NULL, 16); // NOLINT(performance-no-int-to-ptr): kthread_create() passes arguments as strings, so the player's address arrives in hex
 
     /* Whole frames that fit both buffers */
 

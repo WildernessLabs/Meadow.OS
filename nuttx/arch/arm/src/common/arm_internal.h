@@ -123,6 +123,11 @@
 #define INTSTACK_COLOR 0xdeadbeef
 #define HEAP_COLOR     'h'
 
+/* Register access needs an integer to pointer cast.  The clang-tidy check
+ * performance-no-int-to-ptr is suppressed here, rather than at every use.
+ */
+
+/* NOLINTBEGIN(performance-no-int-to-ptr) */
 #define getreg8(a)     (*(volatile uint8_t *)(a))
 #define putreg8(v,a)   (*(volatile uint8_t *)(a) = (v))
 #define getreg16(a)    (*(volatile uint16_t *)(a))
@@ -131,6 +136,7 @@
 #define putreg32(v,a)  (*(volatile uint32_t *)(a) = (v))
 #define getreg64(a)    (*(volatile uint64_t *)(a))
 #define putreg64(v,a)  (*(volatile uint64_t *)(a) = (v))
+/* NOLINTEND(performance-no-int-to-ptr) */
 
 /* Non-atomic, but more effective modification of registers */
 

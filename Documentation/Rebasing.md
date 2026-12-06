@@ -246,6 +246,15 @@ changes to the rest (13.1 changed `up_fork` to take a `bool`). If upstream adds 
 Meadow user code already defines, the user link fails with "multiple definition" (13.1:
 `mprotect`, removed from `apps/system/mono/mono_nuttx_support.c`).
 
+### arch/arm/src/common/arm_internal.h
+
+The `getreg8()` ... `putreg64()` macro definitions sit between `/* NOLINTBEGIN(performance-no-int-to-ptr) */`
+and `/* NOLINTEND(performance-no-int-to-ptr) */` comments. A NOLINT on a macro definition suppresses the
+finding at every use, so this one block covers all the register accesses in the Meadow sources that
+`./clang-tidy.sh` checks. Keep the block when upstream changes these lines, and move it if the macros
+move. If it is lost, `./clang-tidy.sh` reports a `performance-no-int-to-ptr` finding for each
+`getreg`/`putreg` call (324 when it was added).
+
 ## Upstream breaking changes
 
 Upstream marks breaking changes with a `!` at the start of the commit subject. List the ones

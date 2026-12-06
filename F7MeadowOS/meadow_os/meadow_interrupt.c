@@ -164,7 +164,7 @@ struct interruptPinMap_s
 
     // Address of correct "Input Data Register" which holds GPIO's hardware port
     // state bits
-    volatile uint32_t *IDRAddress; // Calculated during configuration
+    uint32_t IDRAddress; // Calculated during configuration
 
     // CurrentProcessState - tracks the current processing state for this GPIO
     // defined by an entry in MeadowInterruptProcState_e enum
@@ -845,7 +845,7 @@ static inline int mint_forward_interrupt_to_core(struct interruptPinMap_s *gpioI
 static inline uint8_t mint_read_current_gpio_state(struct interruptPinMap_s *gpioInfoAddr)
 {
     uint8_t pinNumb = gpioInfoAddr->PinId & 0x0f;
-    uint32_t idrRegisterValues = *(gpioInfoAddr->IDRAddress);
+    uint32_t idrRegisterValues = getreg32(gpioInfoAddr->IDRAddress);
     return (idrRegisterValues & (1 << pinNumb)) > 0 ? 1 : 0;
 }
 
@@ -1173,7 +1173,7 @@ int mint_config_interrupt(struct mint_gpio_int_config *cfg)
     gpioInfoAddr->PinId = pinDesignation;
 
     // Find the correct offset for this GPIO
-    gpioInfoAddr->IDRAddress = (volatile uint32_t *) inputDataRegAddrs[cfg->port];
+    gpioInfoAddr->IDRAddress = inputDataRegAddrs[cfg->port];
     gpioInfoAddr->CurrentProcessState = mint_state_uncfg;
     gpioInfoAddr->LastKnownGpioState = 0xff;
     gpioInfoAddr->InputUsage = cfg->configType;

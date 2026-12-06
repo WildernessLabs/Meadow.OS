@@ -155,7 +155,7 @@ struct espcp_addr_info_s
     uint32_t addr_length;
     uint8_t *addr;
     char *canon_name;
-    void *next;
+    uint32_t next; // ESP32 heap address, not valid on the STM32
 };
 typedef struct espcp_addr_info_s espcp_addr_info_t;
 

@@ -139,7 +139,8 @@ static struct work_s g_meadow_watchdog_work[MEADOW_WATCHDOG_METHOD_COUNT];
  *   expiry callback itself.
  *
  * Input Parameters:
- *   arg - The meadow_watchdog_methods_e value of the expired watchdog.
+ *   arg - The expired watchdog's entry in g_meadow_watchdog_work, whose
+ *         index is its meadow_watchdog_methods_e value.
  *
  * Returned Value:
  *   None
@@ -147,10 +148,11 @@ static struct work_s g_meadow_watchdog_work[MEADOW_WATCHDOG_METHOD_COUNT];
  ****************************************************************************/
 static void meadow_watchdog_worker(void *arg)
 {
+    const struct work_s *work = arg;
     meadow_watchdog_methods_e method;
     espcp_status_codes_t status;
 
-    method = (meadow_watchdog_methods_e) (uintptr_t) arg;
+    method = (meadow_watchdog_methods_e) (work - g_meadow_watchdog_work);
     syslog(
         LOG_ERR,
         "Detected a network deadlock in method %" PRIu32 ".  Propagating "
@@ -219,7 +221,7 @@ static void meadow_watchdog_expired(wdparm_t arg)
     {
         return;
     }
-    work_queue(LPWORK, &g_meadow_watchdog_work[method], meadow_watchdog_worker, (void *) (uintptr_t) method, 0);
+    work_queue(LPWORK, &g_meadow_watchdog_work[method], meadow_watchdog_worker, &g_meadow_watchdog_work[method], 0);
 }
 
 /****************************************************************************
