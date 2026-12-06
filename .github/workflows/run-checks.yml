@@ -2,9 +2,9 @@ name: Code checks
 
 on:
   push:
-    branches: [ main, MergeManagedCode ]
+    branches: [ main ]
   pull_request:
-    branches: [ main, MergeManagedCode ]
+    branches: [ main ]
 
 jobs:
   checks:
