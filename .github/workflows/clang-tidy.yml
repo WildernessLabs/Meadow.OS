@@ -1,0 +1,52 @@
+name: clang-tidy
+
+on:
+  repository_dispatch:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  clang-tidy:
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 45
+
+    steps:
+    #
+    #   Full history is needed because the build number is the count of commits
+    #   since version.txt last changed.  blob:none keeps the fetch small.
+    #
+    - name: Checkout source code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+        filter: blob:none
+
+    #
+    #   The build links the Mono runtime built from the WildernessLabs/runtime
+    #   commit recorded in MONO_RUNTIME_COMMIT, as in build-system.yml.
+    #
+    - name: Fetch the pinned Mono runtime
+      run: |
+        repository=$(sed -n 's/^repository=//p' MONO_RUNTIME_COMMIT)
+        commit=$(sed -n 's/^commit=//p' MONO_RUNTIME_COMMIT)
+        git init -q runtime-src
+        git -C runtime-src fetch -q --depth 1 "$repository" "$commit"
+        git -C runtime-src checkout -q FETCH_HEAD
+        git -C runtime-src log -1 --format='Runtime: %H %s'
+
+    - name: Build Docker image for the OS build.
+      run: docker build -t nuttx-build -f ./DockerFiles/Build/Dockerfile .
+
+    - name: Build Docker image for clang-tidy.
+      run: docker build -t nuttx-clang-tidy ./DockerFiles/ClangTidy
+
+    #
+    #   clang-tidy-ci.sh builds the OS under bear for the compile commands and
+    #   fails if clang-tidy reports any issue, or cannot parse a file.
+    #
+    - name: Run clang-tidy
+      run: docker run --rm -v $PWD:/project -w /project -e MEADOW_RUNTIME_DIR=/project/runtime-src --user "$(id -u):$(id -g)" nuttx-clang-tidy ./clang-tidy-ci.sh

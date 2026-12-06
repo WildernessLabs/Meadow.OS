@@ -15,6 +15,12 @@
 #   the ESP-IDF esp-clang one does not.  --fix also needs clang-apply-replacements, which
 #   Homebrew's llvm provides.
 #
+#   The clang-tidy workflow (.github/workflows/clang-tidy.yml) runs clang-tidy-ci.sh, which
+#   uses clang-tidy 23 from apt.llvm.org (DockerFiles/ClangTidy/Dockerfile) and fails on any
+#   issue.  Other versions can report different issues: LLVM 22 reports
+#   readability-implicit-bool-conversion for C logical expressions returned as bool, which
+#   LLVM 23 and later do not.
+#
 
 scriptdir="$( cd "$(dirname "$0")" ; pwd -P )"
 
