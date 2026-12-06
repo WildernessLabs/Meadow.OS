@@ -59,6 +59,7 @@
     #include <string.h>
     #include <stdbool.h>
     #include <arch/board/board.h>
+    #include "arm_internal.h"
     #include "stm32_gpio.h"
     #include <nuttx/arch.h>
     #include <nuttx/kmalloc.h>
@@ -133,7 +134,7 @@ static void meadow_rotary_encoder_read_now(rotaryEncoderInfo_t *rotaryEncoderInf
 static int rotenc_config_interrupt_remove(uint32_t encoderNumb);
 static rotaryEncoderInfo_t *rotenc_acquire(uint32_t encoderNumb);
 static void rotenc_release(rotaryEncoderInfo_t *rotaryEncoderInfo);
-static bool rotenc_read_gpio_bit(const volatile uint32_t *idrAddress, uint8_t pinInfo);
+static bool rotenc_read_gpio_bit(uint32_t idrAddress, uint8_t pinInfo);
 static int rotenc_config_gpio_arm(uint32_t cfgset, xcpt_t isr, rotaryEncoderInfo_t *rotaryEncoderInfo, uint32_t encoderNumb, char pinLetter);
 
 /****************************************************************************
@@ -188,12 +189,12 @@ static void rotenc_calc_dir_count(rotaryEncoderInfo_t *rotaryEncoderInfo, uint32
 }
 
 //========================================================================
-// Static - Read one GPIO pin's current level from its cached IDR pointer.
+// Static - Read one GPIO pin's current level from its cached IDR address.
 // Shared by both ISRs below.
-static bool rotenc_read_gpio_bit(const volatile uint32_t *idrAddress, uint8_t pinInfo)
+static bool rotenc_read_gpio_bit(uint32_t idrAddress, uint8_t pinInfo)
 {
     uint8_t pinNumb = pinInfo & 0x0f;
-    return (*idrAddress & (1 << pinNumb)) != 0;
+    return (getreg32(idrAddress) & (1 << pinNumb)) != 0;
 }
 
 //========================================================================
@@ -445,8 +446,8 @@ int meadow_rotary_encoder_config(rotEncConfigParms_t *cfg)
     rotaryEncoderInfo->pinInfoB = pinDesignationB;
 
     // Find the correct static offset for both GPIOs
-    rotaryEncoderInfo->idrAddressA = (volatile uint32_t *) rotencInputDataReg[cfg->portA];
-    rotaryEncoderInfo->idrAddressB = (volatile uint32_t *) rotencInputDataReg[cfg->portB];
+    rotaryEncoderInfo->idrAddressA = rotencInputDataReg[cfg->portA];
+    rotaryEncoderInfo->idrAddressB = rotencInputDataReg[cfg->portB];
 
     // cfgset contains 20-bits of data. It is required by the Nuttx stm32_gpiosetevent
     // function. If the 20 bits of data are not correct, this Nuttx function will
