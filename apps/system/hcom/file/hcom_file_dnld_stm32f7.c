@@ -293,10 +293,11 @@ static int hcom_file_dnld_stm32f7_file_begin_steps(const HcomProtoHdrMsg_t *hdrM
             return -ENOMEM;
         }
 
-        // Align to correct boundary
-        uintptr_t raw_addr = (uintptr_t) _sdcardWriteBufferRaw;
-        uintptr_t aligned_addr = (raw_addr + HCOM_FILE_DNLD_SDCARD_ALIGNMENT - 1) & ~(HCOM_FILE_DNLD_SDCARD_ALIGNMENT - 1);
-        _sdcardWriteBuffer = (void *) aligned_addr;
+        // Align to correct boundary.  The padding is added to the pointer, rather
+        // than turning an aligned integer back into a pointer.
+        uintptr_t misalignment = (uintptr_t) _sdcardWriteBufferRaw & (HCOM_FILE_DNLD_SDCARD_ALIGNMENT - 1);
+        size_t padding = (HCOM_FILE_DNLD_SDCARD_ALIGNMENT - misalignment) & (HCOM_FILE_DNLD_SDCARD_ALIGNMENT - 1);
+        _sdcardWriteBuffer = (uint8_t *) _sdcardWriteBufferRaw + padding;
         _sdcardBufferOffset = 0;
 
         syslog(LOG_INFO, "%s@%d-SD-Card aligned write buffer allocated (%d bytes)\n", __FILE__, __LINE__, HCOM_FILE_DNLD_SDCARD_BLOCK_SIZE);
