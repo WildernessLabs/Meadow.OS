@@ -1392,6 +1392,19 @@ int meadow_mono_main(int hcom_argc, char *hcom_argv[])
 
   set_mono_env_options(hcom_argc, hcom_argv);
 
+  /* hcom passes --debugger-agent= only when a debug session was requested. */
+
+  const char *debugger_supported = "false";
+
+  for (int i = 0; i < hcom_argc; i++)
+    {
+      if ((hcom_argv[i] != NULL) &&
+          (strncmp(hcom_argv[i], "--debugger-agent=", 17) == 0))
+        {
+          debugger_supported = "true";
+        }
+    }
+
   /* Constrain GC heap for limited SDRAM (~29MB user heap).
    * SDRAM budget: GC heap + CoreLib cache (6MB) + thread stacks + Mono metadata.
    * Thread stacks capped at 64KB each (pal_threading.c NuttX path).
@@ -1488,7 +1501,7 @@ int meadow_mono_main(int hcom_argc, char *hcom_argv[])
     "true",
     "false",  /* System.Diagnostics.Tracing.EventSource.IsSupported */
     "false",  /* System.Net.Http.EnableActivityPropagation */
-    "false",  /* System.Diagnostics.Debugger.IsSupported */
+    debugger_supported,  /* System.Diagnostics.Debugger.IsSupported */
     "false",  /* System.Runtime.TieredCompilation */
     tpa_list,
     MONO_MEADOW_EXECUTABLE_PARTITION_NAME,
