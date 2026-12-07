@@ -464,6 +464,16 @@ static int espcp_usrsock_sockif_setup(struct socket *psock)
         return (-ENOSYS);
     }
 
+    //
+    //  The ESP32 has no local sockets.  ENOTSUP makes psock_socket() fall back to
+    //  the kernel's, which the remote debugger needs.  This must come before
+    //  psock->s_type is cleared, as the fallback uses it.
+    //
+    if (psock->s_domain == PF_LOCAL)
+    {
+        return (-ENOTSUP);
+    }
+
     int domain = psock->s_domain;
     int type = psock->s_type;
 
