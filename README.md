@@ -1,6 +1,7 @@
 # Meadow.OS
 
 [![Build System](https://github.com/WildernessLabs/Meadow.OS/actions/workflows/build-system.yml/badge.svg?branch=main)](https://github.com/WildernessLabs/Meadow.OS/actions/workflows/build-system.yml)
+[![MemBrowse Memory Report](https://github.com/WildernessLabs/Meadow.OS/actions/workflows/membrowse.yml/badge.svg)](https://github.com/WildernessLabs/Meadow.OS/actions/workflows/membrowse.yml)
 
 An open-source, high-security, high-reliability POSIX-based embedded micro-RTOS built on the [NuttX](https://nuttx.apache.org/) kernel. Developed by [Wilderness Labs](https://www.wildernesslabs.co/) and targeting the custom **STM32F777ZIT6 Meadow F7** microcontroller board.
 
