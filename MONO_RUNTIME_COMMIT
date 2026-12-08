@@ -14,5 +14,5 @@
 
 repository=https://github.com/WildernessLabs/runtime
 branch=MergeManagedCode
-commit=4df5ce8c182de6050b7449fb0088362ba4c820ff
+commit=032485c2519fc19168fb680e8f7347f6b7345cb0
 tree=51876931f9b1338f1a10dd500f6f0eea371605c4
