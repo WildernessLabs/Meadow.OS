@@ -140,7 +140,7 @@ check_command_status
 ARCHIVES="mono/mini/libmonosgen-2.0.a
 mono/mini/libmono-component-marshal-ilgen-static.a
 mono/mini/libmono-component-hot_reload-stub-static.a
-mono/mini/libmono-component-debugger-stub-static.a
+mono/mini/libmono-component-debugger-static.a
 mono/mini/libmono-component-diagnostics_tracing-stub-static.a
 mono/minipal/minipal/libminipal.a
 mono/minipal/minipal/libaotminipal.a

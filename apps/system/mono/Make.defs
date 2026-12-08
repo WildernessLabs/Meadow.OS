@@ -20,7 +20,7 @@ MONO_RUNTIME_LIB_DIR = $(APPDIR)/../monoruntime/$(MONO_BUILD_TYPE)
 MONO_AOBJS = $(MONO_RUNTIME_LIB_DIR)/mono/mini/libmonosgen-2.0.a \
              $(MONO_RUNTIME_LIB_DIR)/mono/mini/libmono-component-marshal-ilgen-static.a \
              $(MONO_RUNTIME_LIB_DIR)/mono/mini/libmono-component-hot_reload-stub-static.a \
-             $(MONO_RUNTIME_LIB_DIR)/mono/mini/libmono-component-debugger-stub-static.a \
+             $(MONO_RUNTIME_LIB_DIR)/mono/mini/libmono-component-debugger-static.a \
              $(MONO_RUNTIME_LIB_DIR)/mono/mini/libmono-component-diagnostics_tracing-stub-static.a \
              $(MONO_RUNTIME_LIB_DIR)/mono/minipal/minipal/libminipal.a \
              $(MONO_RUNTIME_LIB_DIR)/mono/minipal/minipal/libaotminipal.a \
