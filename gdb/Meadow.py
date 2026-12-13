@@ -544,9 +544,9 @@ class EspcpStatus(gdb.Command):
         super(EspcpStatus, self).__init__("espcp_status", gdb.COMMAND_STATUS)
 
     def invoke(self, arg, from_tty):
-        configuration = _espcp_static("g_espcp_configuration")
+        configuration = _espcp_static("_espcp_configuration")
         if (configuration is None) or (int(configuration) == 0):
-            raise gdb.GdbError("g_espcp_configuration is not set (espcp not started?).")
+            raise gdb.GdbError("_espcp_configuration is not set (espcp not started?).")
         tasks = [("%s(%d)" % (tcb.dereference()["name"].string(), int(tcb.dereference()["pid"])),
                   int(tcb.dereference()["waitobj"])) for tcb in nx_tcbs()]
         config = configuration.dereference()
@@ -561,35 +561,35 @@ class EspcpStatus(gdb.Command):
         for label, field in (("request queue", "request_queue"), ("managed event queue", "managed_event_queue"),
                              ("incoming event queue", "incoming_event_queue")):
             print("  %-22s %s" % (label, _queue_state(config[field], tasks)))
-        for label, name in (("dispatcher queue", "g_message_queue"),
-                            ("non-blocking requests", "g_request_queue_nonblocking")):
+        for label, name in (("dispatcher queue", "_message_queue"),
+                            ("non-blocking requests", "_request_queue_nonblocking")):
             value = _espcp_static(name)
             if value is not None:
                 print("  %-22s %s" % (label, _queue_state(value, tasks)))
         counters = []
-        for label, name in (("last message id", "g_last_message_id"),
-                            ("responses pending send", "g_send_responses_pending"),
-                            ("get-message failures", "g_get_message_failures"),
-                            ("response timeouts", "g_espcp_response_timeouts"),
+        for label, name in (("last message id", "_last_message_id"),
+                            ("responses pending send", "_send_responses_pending"),
+                            ("get-message failures", "_get_message_failures"),
+                            ("response timeouts", "_espcp_response_timeouts"),
                             ("events with payloads", "_events_with_payloads_count")):
             value = _espcp_static(name)
             if value is not None:
                 counters.append("%s %d" % (label, int(value)))
-        for label, name in (("SPI ready timed out", "g_spi_ready_timed_out"),
-                            ("core dump in progress", "g_core_dump_in_progress")):
+        for label, name in (("SPI ready timed out", "_spi_ready_timed_out"),
+                            ("core dump in progress", "_core_dump_in_progress")):
             value = _espcp_static(name)
             if (value is not None) and bool(value):
                 counters.append(label)
         print("Counters: %s" % ", ".join(counters))
         #
-        #   g_request_response_message is a permanent message, reused every time the
+        #   _request_response_message is a permanent message, reused every time the
         #   dispatcher asks the ESP32 for a response; its id is the last one used.
         #
-        current = _espcp_static("g_request_response_message")
+        current = _espcp_static("_request_response_message")
         if (current is not None) and (int(current) != 0):
             message_id = int(current.dereference()["message_id"])
             print("Last send-response request: id 0x%08x" % message_id)
-        waiting = _espcp_static("g_messages_waiting_for_a_response")
+        waiting = _espcp_static("_messages_waiting_for_a_response")
         lists = []
         if (waiting is not None) and (int(waiting) != 0):
             lists.append(("waiting for a response", waiting.dereference()))
