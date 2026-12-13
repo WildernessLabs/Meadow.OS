@@ -257,6 +257,14 @@ static char **hcom_mono_ctrl_extract_mono_options(char *options, int *count)
 
                     if (match)
                     {
+                        //
+                        //  The match ignores case but Mono does not: it rejects an option it does not
+                        //  recognise (for example --Gc-Params=) and exits, and hcom then resets the board.
+                        //  Pass the option with the spelling from the table.  The text after a prefix
+                        //  match (for example a class name after --interp=jit=) is passed as written.
+                        //
+                        memcpy(option, _mono_options[index].option, strlen(_mono_options[index].option));
+
                         if (strcasecmp(option, MONO_OPTION_AOT) == 0)
                         {
                             aot = true;
