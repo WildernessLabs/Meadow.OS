@@ -58,10 +58,6 @@
  * Pre-processor Definitions
  ****************************************************************************/
 
-#ifndef ARRAY_SIZE
-    #define ARRAY_SIZE(x) (sizeof(x) / sizeof((x)[0]))
-#endif
-
 /* Internal socket type/domain for marking usrsock sockets */
 
 #define SOCK_USRSOCK_TYPE 0x7f

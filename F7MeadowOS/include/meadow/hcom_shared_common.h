@@ -62,14 +62,6 @@
     #define OK 0
 #endif
 
-#ifndef MIN
-    #define MIN(a, b) (((a) < (b)) ? (a) : (b))
-#endif
-
-#ifndef MAX
-    #define MAX(a, b) (((a) > (b)) ? (a) : (b))
-#endif
-
 // Used by OS and apps (hcom_mono_control.c, hcom_nx_littlefs.c, etc.)
 #define MONO_MEADOW_FILE_SYSTEM_MOUNTED_NAME "/meadow0"
 
