@@ -74,7 +74,7 @@
 static int _activeFd;
 
 // 46 total characters
-static char textForTesting[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyz\n";
+static char _textForTesting[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyz\n";
 
 /****************************************************************************
  * Private Function Prototypes
@@ -145,16 +145,16 @@ static int hcom_nx_sdcard_write_test_file(void)
         return -EBADFD;
     }
 
-    ssize_t nbytes = write(_activeFd, textForTesting, sizeof(textForTesting));
+    ssize_t nbytes = write(_activeFd, _textForTesting, sizeof(_textForTesting));
     if (nbytes < 0)
     {
         syslog(LOG_MTEST, "%s@%d-ERROR: write failed. ret(nbytes):%zd, errno:%d\n", __FILE__, __LINE__, nbytes, errno);
         return nbytes;
     }
 
-    if (nbytes != sizeof(textForTesting))
+    if (nbytes != sizeof(_textForTesting))
     {
-        syslog(LOG_MTEST, "%s@%d-Warning: write only wrote:%zd out of:%zd\n", __FILE__, __LINE__, nbytes, sizeof(textForTesting));
+        syslog(LOG_MTEST, "%s@%d-Warning: write only wrote:%zd out of:%zd\n", __FILE__, __LINE__, nbytes, sizeof(_textForTesting));
         return OK;
     }
 

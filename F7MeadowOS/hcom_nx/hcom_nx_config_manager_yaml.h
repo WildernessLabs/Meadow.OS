@@ -16,7 +16,7 @@ cyaml_config_t cyaml_config = {
  *
  *  This is used in the DNS and NTP server sequences.
  */
-static const cyaml_schema_value_t string_ptr_schema = {
+static const cyaml_schema_value_t _string_ptr_schema = {
     CYAML_VALUE_STRING(CYAML_FLAG_POINTER, char, 0, CYAML_UNLIMITED),
 };
 
@@ -58,7 +58,7 @@ typedef struct yaml_device_s yaml_device_t;
  *
  *  This is an array of the field definitions.
  */
-static const cyaml_schema_field_t configuration_device_section_schema[] = {
+static const cyaml_schema_field_t _configuration_device_section_schema[] = {
     CYAML_FIELD_STRING_PTR("Name", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_device_t, name, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("InitializationTimeoutSeconds", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_device_t, initialisation_timeout_seconds, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("RebootOnUnhandledException", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_device_t, reboot_on_unhandled_exceptions, 0, CYAML_UNLIMITED),
@@ -86,7 +86,7 @@ typedef struct yaml_mono_control_s yaml_mono_control_t;
  *
  *  This is an array of the field definitions.
  */
-static const cyaml_schema_field_t configuration_mono_control_section_schema[] = {CYAML_FIELD_STRING_PTR("Options", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_mono_control_t, options, 0, CYAML_UNLIMITED), CYAML_FIELD_END};
+static const cyaml_schema_field_t _configuration_mono_control_section_schema[] = {CYAML_FIELD_STRING_PTR("Options", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_mono_control_t, options, 0, CYAML_UNLIMITED), CYAML_FIELD_END};
 
 /**
  *  Configuration of the coprocessor from the YAML configuration file.
@@ -147,7 +147,7 @@ typedef struct yaml_coprocessor_s yaml_coprocessor_t;
  *
  *  This is an array of the field definitions.
  */
-static const cyaml_schema_field_t configuration_coprocessor_section_schema[] = {
+static const cyaml_schema_field_t _configuration_coprocessor_section_schema[] = {
     CYAML_FIELD_STRING_PTR("SpiSpeedHz", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_coprocessor_t, spi_speed_hz, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("AutomaticallyStartNetwork", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_coprocessor_t, automatically_start_network, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("AutomaticallyReconnect", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_coprocessor_t, automatically_reconnect, 0, CYAML_UNLIMITED),
@@ -190,7 +190,7 @@ struct yaml_network_interface_s
 };
 typedef struct yaml_network_interface_s yaml_network_interface_t;
 
-static const cyaml_schema_field_t configuration_network_interface_section_schema[] = {
+static const cyaml_schema_field_t _configuration_network_interface_section_schema[] = {
     CYAML_FIELD_STRING_PTR("Name", CYAML_FLAG_POINTER, yaml_network_interface_t, name, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("UseDHCP", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_network_interface_t, use_dhcp, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("IPAddress", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_network_interface_t, ip_address, 0, CYAML_UNLIMITED),
@@ -203,7 +203,7 @@ static const cyaml_schema_field_t configuration_network_interface_section_schema
  *
  * This is used below to allow for a variable length list of interfaces.
  */
-static const cyaml_schema_value_t interface_schema_value = {CYAML_VALUE_MAPPING(CYAML_FLAG_DEFAULT, yaml_network_interface_t, configuration_network_interface_section_schema)};
+static const cyaml_schema_value_t _interface_schema_value = {CYAML_VALUE_MAPPING(CYAML_FLAG_DEFAULT, yaml_network_interface_t, _configuration_network_interface_section_schema)};
 
 /**
  * Network configuration section of the configuration file.
@@ -257,14 +257,14 @@ typedef struct yaml_network_s yaml_network_t;
  *
  *  This is an array of the field definitions.
  */
-static const cyaml_schema_field_t configuration_network_section_schema[] = {
+static const cyaml_schema_field_t _configuration_network_section_schema[] = {
     CYAML_FIELD_STRING_PTR("GetNetworkTimeAtStartup", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_network_t, get_network_time_at_startup, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("NtpRefreshPeriodSeconds", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_network_t, ntp_refresh_period_seconds, 0, CYAML_UNLIMITED),
-    CYAML_FIELD_SEQUENCE("NtpServers", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_network_t, ntp_servers, &string_ptr_schema, 0, CYAML_UNLIMITED),
-    CYAML_FIELD_SEQUENCE("DnsServers", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_network_t, dns_servers, &string_ptr_schema, 0, CYAML_UNLIMITED),
+    CYAML_FIELD_SEQUENCE("NtpServers", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_network_t, ntp_servers, &_string_ptr_schema, 0, CYAML_UNLIMITED),
+    CYAML_FIELD_SEQUENCE("DnsServers", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_network_t, dns_servers, &_string_ptr_schema, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("DefaultInterface", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_network_t, default_interface, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("CountryCode", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_network_t, country_code, 0, CYAML_UNLIMITED),
-    CYAML_FIELD_SEQUENCE("Interfaces", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_network_t, interfaces, &interface_schema_value, 0, CYAML_UNLIMITED),
+    CYAML_FIELD_SEQUENCE("Interfaces", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_network_t, interfaces, &_interface_schema_value, 0, CYAML_UNLIMITED),
     CYAML_FIELD_END};
 
 /**
@@ -302,7 +302,7 @@ typedef struct yaml_internal_debug_s yaml_internal_debug_t;
  *
  *  This is an array of the field definitions.
  */
-static const cyaml_schema_field_t configuration_debug_section_schema[] = {
+static const cyaml_schema_field_t _configuration_debug_section_schema[] = {
     CYAML_FIELD_STRING_PTR("TraceLevel", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_internal_debug_t, trace_level, 0, CYAML_UNLIMITED), CYAML_FIELD_STRING_PTR("Uart1Use", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_internal_debug_t, uart1_use, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("DebuggerAttachedToEsp", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_internal_debug_t, debugger_attached_to_esp, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("CopyApplicationOutputToUart", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_internal_debug_t, copy_application_output_to_uart, 0, CYAML_UNLIMITED), CYAML_FIELD_END};
@@ -349,18 +349,18 @@ typedef struct yaml_configuration_s yaml_configuration_t;
  *
  *  This is an array of the field definitions.
  */
-static const cyaml_schema_field_t configuration_fields_schema[] = {
-    CYAML_FIELD_MAPPING_PTR("Device", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_configuration_t, device, configuration_device_section_schema),
-    CYAML_FIELD_MAPPING_PTR("InternalDebug", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_configuration_t, internal_debug, configuration_debug_section_schema),
-    CYAML_FIELD_MAPPING_PTR("Coprocessor", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_configuration_t, coprocessor, configuration_coprocessor_section_schema),
-    CYAML_FIELD_MAPPING_PTR("Network", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_configuration_t, network, configuration_network_section_schema),
-    CYAML_FIELD_MAPPING_PTR("MonoControl", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_configuration_t, mono_control, configuration_mono_control_section_schema),
+static const cyaml_schema_field_t _configuration_fields_schema[] = {
+    CYAML_FIELD_MAPPING_PTR("Device", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_configuration_t, device, _configuration_device_section_schema),
+    CYAML_FIELD_MAPPING_PTR("InternalDebug", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_configuration_t, internal_debug, _configuration_debug_section_schema),
+    CYAML_FIELD_MAPPING_PTR("Coprocessor", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_configuration_t, coprocessor, _configuration_coprocessor_section_schema),
+    CYAML_FIELD_MAPPING_PTR("Network", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_configuration_t, network, _configuration_network_section_schema),
+    CYAML_FIELD_MAPPING_PTR("MonoControl", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_configuration_t, mono_control, _configuration_mono_control_section_schema),
     CYAML_FIELD_END};
 
 /**
  *  Top level schema for the data from the YAML configuration file is a mapping.
  */
-static const cyaml_schema_value_t configuration_schema = {CYAML_VALUE_MAPPING(CYAML_FLAG_POINTER, yaml_configuration_t, configuration_fields_schema)};
+static const cyaml_schema_value_t _configuration_schema = {CYAML_VALUE_MAPPING(CYAML_FLAG_POINTER, yaml_configuration_t, _configuration_fields_schema)};
 
 /********************************************************************************************************************************************************
  *
@@ -395,7 +395,7 @@ typedef struct yaml_credentials_s yaml_credentials_t;
  *
  *  This is an array of the field definitions.
  */
-static const cyaml_schema_field_t wifi_credentials_section_schema[] = {
+static const cyaml_schema_field_t _wifi_credentials_section_schema[] = {
     CYAML_FIELD_STRING_PTR("Ssid", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_credentials_t, ssid, 0, CYAML_UNLIMITED), CYAML_FIELD_STRING_PTR("Password", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_credentials_t, password, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("ClearDefaultCredentials", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_credentials_t, clear_default_credentials, 0, CYAML_UNLIMITED), CYAML_FIELD_END};
 
@@ -422,12 +422,12 @@ typedef struct yaml_wifi_credentials_s yaml_wifi_credentials_t;
  *
  *  This is an array of the field definitions.
  */
-static const cyaml_schema_field_t wifi_credentials_fields_schema[] = {CYAML_FIELD_MAPPING_PTR("Credentials", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_wifi_credentials_t, credentials, wifi_credentials_section_schema), CYAML_FIELD_END};
+static const cyaml_schema_field_t _wifi_credentials_fields_schema[] = {CYAML_FIELD_MAPPING_PTR("Credentials", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_wifi_credentials_t, credentials, _wifi_credentials_section_schema), CYAML_FIELD_END};
 
 /**
  *  Top level schema for the data from the YAML configuration file is a mapping.
  */
-static const cyaml_schema_value_t wifi_credentials_schema = {CYAML_VALUE_MAPPING(CYAML_FLAG_POINTER, yaml_wifi_credentials_t, wifi_credentials_fields_schema)};
+static const cyaml_schema_value_t _wifi_credentials_schema = {CYAML_VALUE_MAPPING(CYAML_FLAG_POINTER, yaml_wifi_credentials_t, _wifi_credentials_fields_schema)};
 
 /********************************************************************************************************************************************************
  *
@@ -498,7 +498,7 @@ typedef struct yaml_cell_settings_s yaml_cell_settings_t;
  *
  *  This is an array of the field definitions.
  */
-static const cyaml_schema_field_t cell_settings_section_schema[] = {
+static const cyaml_schema_field_t _cell_settings_section_schema[] = {
     CYAML_FIELD_STRING_PTR("APN", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_cell_settings_t, apn, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("User", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_cell_settings_t, user, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("Password", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_cell_settings_t, password, 0, CYAML_UNLIMITED),
@@ -525,12 +525,12 @@ typedef struct yaml_cell_config_s yaml_cell_config_t;
  *
  *  This is an array of the field definitions.
  */
-static const cyaml_schema_field_t cell_settings_fields_schema[] = {CYAML_FIELD_MAPPING_PTR("Settings", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_cell_config_t, settings, cell_settings_section_schema), CYAML_FIELD_END};
+static const cyaml_schema_field_t _cell_settings_fields_schema[] = {CYAML_FIELD_MAPPING_PTR("Settings", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_cell_config_t, settings, _cell_settings_section_schema), CYAML_FIELD_END};
 
 /**
  *  Top level schema for the data from the YAML configuration file is a mapping.
  */
-static const cyaml_schema_value_t cell_settings_schema = {CYAML_VALUE_MAPPING(CYAML_FLAG_POINTER, yaml_cell_config_t, cell_settings_fields_schema)};
+static const cyaml_schema_value_t _cell_settings_schema = {CYAML_VALUE_MAPPING(CYAML_FLAG_POINTER, yaml_cell_config_t, _cell_settings_fields_schema)};
 
 /********************************************************************************************************************************************************
  *
@@ -602,7 +602,7 @@ typedef struct yaml_parameters_s yaml_parameters_t;
  *
  *  This is an array of the field definitions.
  */
-static const cyaml_schema_field_t test_parameters_schema[] = {
+static const cyaml_schema_field_t _test_parameters_schema[] = {
     CYAML_FIELD_STRING_PTR("Parameter1", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_parameters_t, parameter1, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("Parameter2", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_parameters_t, parameter2, 0, CYAML_UNLIMITED),
     CYAML_FIELD_STRING_PTR("Parameter3", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_parameters_t, parameter3, 0, CYAML_UNLIMITED),
@@ -638,11 +638,11 @@ typedef struct yaml_test_parameters_s yaml_test_parameters_t;
  *
  *  This is an array of the field definitions.
  */
-static const cyaml_schema_field_t unit_test_parameters_fields_schema[] = {CYAML_FIELD_MAPPING_PTR("TestParameters", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_test_parameters_t, parameters, test_parameters_schema), CYAML_FIELD_END};
+static const cyaml_schema_field_t _unit_test_parameters_fields_schema[] = {CYAML_FIELD_MAPPING_PTR("TestParameters", CYAML_FLAG_POINTER | CYAML_FLAG_OPTIONAL, yaml_test_parameters_t, parameters, _test_parameters_schema), CYAML_FIELD_END};
 
 /**
  *  Top level schema for the data from the YAML configuration file is a mapping.
  */
-static const cyaml_schema_value_t unit_test_parameters_schema = {CYAML_VALUE_MAPPING(CYAML_FLAG_POINTER, yaml_test_parameters_t, unit_test_parameters_fields_schema)};
+static const cyaml_schema_value_t _unit_test_parameters_schema = {CYAML_VALUE_MAPPING(CYAML_FLAG_POINTER, yaml_test_parameters_t, _unit_test_parameters_fields_schema)};
 
 #endif /* CONFIG_KERNEL_TESTS_SYSCALL */

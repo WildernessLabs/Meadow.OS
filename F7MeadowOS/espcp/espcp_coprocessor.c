@@ -128,17 +128,17 @@ typedef struct espcp_pins_s espcp_pins_t;
 /*
  *  Object holding the configuration of the ESP32 coprocessor system.
  */
-static espcp_configuration_t *g_espcp_configuration = NULL;
+static espcp_configuration_t *_espcp_configuration = NULL;
 
 /*
  *  Object holding the SPI configuration.
  */
-static struct spi_dev_s *g_esp_spi_dev;
+static struct spi_dev_s *_esp_spi_dev;
 
 /**
  *  Mutex to be used by any code that wants access to the configuration.
  */
-static sem_t config_lock = {};
+static sem_t _config_lock = {};
 
 /**
  *  Pin definitions for the F7V1 board.
@@ -173,13 +173,13 @@ static espcp_pins_t *_active_pins = &_f7v1_pins;
  *  the value is normally 1, as each conversation ends with a "+++SIR" that is only
  *  consumed by the next transfer.
  */
-static sem_t espcp_spi_lock;
+static sem_t _espcp_spi_lock;
 
 /**
  *  true when the last wait for the SPI ready signal timed out and marked the ESP32 as not
  *  responding.  Only the espcp thread waits for the signal, so only it uses this.
  */
-static bool g_spi_ready_timed_out = false;
+static bool _spi_ready_timed_out = false;
 
 /****************************************************************************
  * Public Data
@@ -206,12 +206,12 @@ static bool g_spi_ready_timed_out = false;
  *      None.
  *
  *  Assumptions/Limitations:
- *      The config_lock semaphore has been created and initialised correctly.
+ *      The _config_lock semaphore has been created and initialised correctly.
  *
  ****************************************************************************/
 void espcp_config_lock()
 {
-    nxsem_wait_uninterruptible(&config_lock);
+    nxsem_wait_uninterruptible(&_config_lock);
 }
 
 /****************************************************************************
@@ -227,12 +227,12 @@ void espcp_config_lock()
  *      None.
  *
  *  Assumptions/Limitations:
- *      The config_lock semaphore has been created and initialised correctly.
+ *      The _config_lock semaphore has been created and initialised correctly.
  *
  ****************************************************************************/
 void espcp_config_unlock()
 {
-    nxsem_post(&config_lock);
+    nxsem_post(&_config_lock);
 }
 
 /****************************************************************************
@@ -259,17 +259,17 @@ void espcp_config_unlock()
  ****************************************************************************/
 int espcp_wait_for_spi_ready(void)
 {
-    int result = nxsem_tickwait_uninterruptible(&espcp_spi_lock, MSEC2TICK(ESPCP_SPI_READY_TIMEOUT_MILLISECONDS));
+    int result = nxsem_tickwait_uninterruptible(&_espcp_spi_lock, MSEC2TICK(ESPCP_SPI_READY_TIMEOUT_MILLISECONDS));
     if (result == OK)
     {
-        if (g_spi_ready_timed_out)
+        if (_spi_ready_timed_out)
         {
-            g_spi_ready_timed_out = false;
+            _spi_ready_timed_out = false;
             syslog(LOG_INFO, "espcp: ESP32 SPI ready signal received after an earlier timeout\n");
             espcp_config_lock();
-            if (g_espcp_configuration != NULL)
+            if (_espcp_configuration != NULL)
             {
-                g_espcp_configuration->esp_not_responding = false;
+                _espcp_configuration->esp_not_responding = false;
             }
             espcp_config_unlock();
         }
@@ -278,11 +278,11 @@ int espcp_wait_for_spi_ready(void)
     {
         result = -ETIMEDOUT;
         syslog(LOG_ERR, "espcp: no SPI ready signal from the ESP32 in %d ms, marking the ESP32 as not responding\n", ESPCP_SPI_READY_TIMEOUT_MILLISECONDS);
-        g_spi_ready_timed_out = true;
+        _spi_ready_timed_out = true;
         espcp_config_lock();
-        if (g_espcp_configuration != NULL)
+        if (_espcp_configuration != NULL)
         {
-            g_espcp_configuration->esp_not_responding = true;
+            _espcp_configuration->esp_not_responding = true;
         }
         espcp_config_unlock();
     }
@@ -315,12 +315,12 @@ void espcp_signal_spi_ready(void)
     //  request start before the ESP32 is ready.
     //
     int value = 0;
-    if ((nxsem_get_value(&espcp_spi_lock, &value) == OK) && (value > 0))
+    if ((nxsem_get_value(&_espcp_spi_lock, &value) == OK) && (value > 0))
     {
         return;
     }
 
-    nxsem_post(&espcp_spi_lock);
+    nxsem_post(&_espcp_spi_lock);
 }
 
 /****************************************************************************
@@ -343,14 +343,14 @@ void espcp_signal_spi_ready(void)
  ****************************************************************************/
 static espcp_configuration_t *espcp_get_default_configuration(void)
 {
-    nxsem_init(&config_lock, 0, 0); //  This will lock the configuration (initial value = 0).
-    nxsem_set_protocol(&config_lock, SEM_PRIO_NONE);
+    nxsem_init(&_config_lock, 0, 0); //  This will lock the configuration (initial value = 0).
+    nxsem_set_protocol(&_config_lock, SEM_PRIO_NONE);
 
     espcp_configuration_t *config = (espcp_configuration_t *) kmm_zalloc(sizeof(espcp_configuration_t));
     if (config != NULL)
     {
-        nxsem_init(&espcp_spi_lock, 0, 0); // This will lock the SPI interface (initial value = 0).
-        nxsem_set_protocol(&espcp_spi_lock, SEM_PRIO_NONE);
+        nxsem_init(&_espcp_spi_lock, 0, 0); // This will lock the SPI interface (initial value = 0).
+        nxsem_set_protocol(&_espcp_spi_lock, SEM_PRIO_NONE);
         config->current_mode = espcp_mode_unknown;
         config->thread_running = false;
         config->esp_not_responding = true;
@@ -381,7 +381,7 @@ static espcp_configuration_t *espcp_get_default_configuration(void)
  *      OK if successful, ERROR otherwise.
  *
  *  Assumptions/Limitations:
- *      g_espcp_configuration is setup prior to calling this method.
+ *      _espcp_configuration is setup prior to calling this method.
  *
  ****************************************************************************/
 static int espcp_spi_init(void)
@@ -431,16 +431,16 @@ static int espcp_spi_init(void)
         }
         stm32_gpiowrite(_active_pins->chip_select, true); // SPI CS is active low so deselect SPI.
 
-        g_esp_spi_dev = stm32_spibus_initialize(ESP32CP_SPI_COMMS_PORT);
-        if (g_esp_spi_dev == 0)
+        _esp_spi_dev = stm32_spibus_initialize(ESP32CP_SPI_COMMS_PORT);
+        if (_esp_spi_dev == 0)
         {
             syslog(LOG_ERR, "%s@%d Error:Failed init ESP32 SPI port %d\n", __FILE__, __LINE__, result);
             return (ERROR);
         }
 
-        SPI_SETFREQUENCY(g_esp_spi_dev, frequency);
-        SPI_SETBITS(g_esp_spi_dev, 8);
-        SPI_SETMODE(g_esp_spi_dev, SPIDEV_MODE3); /* CPOL=1 CHPHA=1 */
+        SPI_SETFREQUENCY(_esp_spi_dev, frequency);
+        SPI_SETBITS(_esp_spi_dev, 8);
+        SPI_SETMODE(_esp_spi_dev, SPIDEV_MODE3); /* CPOL=1 CHPHA=1 */
     }
 
     MEADOW_TRACE_INFORMATION("SPI Configuration complete\n");
@@ -459,7 +459,7 @@ static int espcp_spi_init(void)
  *      OK if successful, ERROR otherwise.
  *
  *  Assumptions/Limitations:
- *      g_espcp_configuration is setup prior to calling this method.
+ *      _espcp_configuration is setup prior to calling this method.
  *
  ****************************************************************************/
 static int espcp_gpio_init(void)
@@ -526,30 +526,30 @@ static int espcp_gpio_init(void)
  ****************************************************************************/
 void espcp_send_data_over_spi(void *tx, void *rx, size_t buffer_length)
 {
-    if (((tx == NULL) && (rx == NULL)) || (g_esp_spi_dev == NULL))
+    if (((tx == NULL) && (rx == NULL)) || (_esp_spi_dev == NULL))
     {
         return;
     }
 
-    SPI_LOCK(g_esp_spi_dev, true);
+    SPI_LOCK(_esp_spi_dev, true);
     stm32_gpiowrite(_active_pins->chip_select, false);
     if (tx == NULL)
     {
-        SPI_RECVBLOCK(g_esp_spi_dev, rx, buffer_length);
+        SPI_RECVBLOCK(_esp_spi_dev, rx, buffer_length);
     }
     else
     {
         if (rx == NULL)
         {
-            SPI_SNDBLOCK(g_esp_spi_dev, tx, buffer_length);
+            SPI_SNDBLOCK(_esp_spi_dev, tx, buffer_length);
         }
         else
         {
-            SPI_EXCHANGE(g_esp_spi_dev, tx, rx, buffer_length);
+            SPI_EXCHANGE(_esp_spi_dev, tx, rx, buffer_length);
         }
     }
     stm32_gpiowrite(_active_pins->chip_select, true);
-    SPI_LOCK(g_esp_spi_dev, false);
+    SPI_LOCK(_esp_spi_dev, false);
 }
 
 /****************************************************************************
@@ -652,7 +652,7 @@ void espcp_reset(void)
     //  The ESP32 loses its "SPI ready" state on reset.  A signal left over from the last
     //  conversation would let the first transfer start before the ESP32 has booted.
     //
-    nxsem_reset(&espcp_spi_lock, 0);
+    nxsem_reset(&_espcp_spi_lock, 0);
     //
     //  The ESP32 datasheet wants EN held low for at least 1 ms once the
     //  supply is stable; 2 ms gives some margin.
@@ -871,7 +871,7 @@ void espcp_wakeup(void)
  ****************************************************************************/
 espcp_configuration_t *espcp_get_configuration(void)
 {
-    return g_espcp_configuration;
+    return _espcp_configuration;
 }
 
 /****************************************************************************
@@ -888,7 +888,7 @@ espcp_configuration_t *espcp_get_configuration(void)
  ****************************************************************************/
 bool espcp_is_ready(void)
 {
-    espcp_configuration_t *config = g_espcp_configuration;
+    espcp_configuration_t *config = _espcp_configuration;
     return ((config != NULL) && !config->esp_not_responding);
 }
 
@@ -912,15 +912,15 @@ bool espcp_is_ready(void)
  ****************************************************************************/
 void espcp_early_init(void)
 {
-    g_espcp_configuration = espcp_get_default_configuration();
+    _espcp_configuration = espcp_get_default_configuration();
     uint32_t hardware_version = meadow_hw_version_get();
     if ((hardware_version == MEADOW_F7_HW_VERSION_NUMB_F7V2) || (hardware_version == MEADOW_F7_HW_VERSION_NUMB_CCMV2))
     {
         _active_pins = &_f7v2_pins;
     }
-    if (g_espcp_configuration != NULL)
+    if (_espcp_configuration != NULL)
     {
-        if (espcp_create_message_queues(g_espcp_configuration))
+        if (espcp_create_message_queues(_espcp_configuration))
         {
             if (espcp_setup_message_dispatcher() == OK)
             {
@@ -929,7 +929,7 @@ void espcp_early_init(void)
             else
             {
                 MEADOW_TRACE_CRITICAL("%s@%d Error setting up the message dispatcher.\n", __FILE__, __LINE__);
-                g_espcp_configuration->esp_not_responding = true;
+                _espcp_configuration->esp_not_responding = true;
             }
             //
             //  The dispatcher has opened its own handle on the request queue by name, so the
@@ -940,7 +940,7 @@ void espcp_early_init(void)
         else
         {
             syslog(LOG_ERR, "%s@%d Error creating ESP32 message queues.\n", __FILE__, __LINE__);
-            g_espcp_configuration->esp_not_responding = true;
+            _espcp_configuration->esp_not_responding = true;
         }
     }
 }
@@ -966,7 +966,7 @@ int espcp_late_init(void)
 {
     int result = -ENETDOWN;
 
-    if (g_espcp_configuration != NULL)
+    if (_espcp_configuration != NULL)
     {
         //
         //  The hardware is set up before the thread that uses it is started.  If any
@@ -982,13 +982,13 @@ int espcp_late_init(void)
         if (result == OK)
         {
             espcp_usrsock_init();
-            result = espcp_thread_start(g_espcp_configuration);
+            result = espcp_thread_start(_espcp_configuration);
         }
 
         if (result != OK)
         {
             MEADOW_TRACE_CRITICAL("%s@%d Late initialisation of the coprocessor failed:%d\n", __FILE__, __LINE__, result);
-            g_espcp_configuration->esp_not_responding = true;
+            _espcp_configuration->esp_not_responding = true;
         }
     }
 

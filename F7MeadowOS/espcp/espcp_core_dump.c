@@ -100,7 +100,7 @@
  *  started while one is still talking to the ESP32.  Only accessed inside a
  *  critical section.
  */
-static bool g_core_dump_in_progress = false;
+static bool _core_dump_in_progress = false;
 
 /****************************************************************************
  * Private Functions
@@ -579,7 +579,7 @@ static int espcp_core_dump_thread(int argc, char *argv[])
     }
 
     irqstate_t flags = enter_critical_section();
-    g_core_dump_in_progress = false;
+    _core_dump_in_progress = false;
     leave_critical_section(flags);
 
     MEADOW_TRACE_INFORMATION("%s: Exit\n", __func__);
@@ -637,8 +637,8 @@ int espcp_get_core_dump(void)
     }
 
     irqstate_t flags = enter_critical_section();
-    bool already_running = g_core_dump_in_progress;
-    g_core_dump_in_progress = true;
+    bool already_running = _core_dump_in_progress;
+    _core_dump_in_progress = true;
     leave_critical_section(flags);
 
     int result = -EALREADY;
@@ -653,7 +653,7 @@ int espcp_get_core_dump(void)
         {
             syslog(LOG_ERR, "%s: Failed to start the core dump thread (%d)\n", __func__, result);
             flags = enter_critical_section();
-            g_core_dump_in_progress = false;
+            _core_dump_in_progress = false;
             leave_critical_section(flags);
         }
         else

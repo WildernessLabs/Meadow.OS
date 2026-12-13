@@ -83,22 +83,22 @@
  * Private Data
  ****************************************************************************/
 
-static struct sdio_dev_s *_SdioDev;
+static struct sdio_dev_s *_sdioDev;
 
     #ifdef HAVE_MEADOW_NCD
-static bool _PreviousSdInserted = false;
-static bool _CurrentSdInserted;
+static bool _previousSdInserted = false;
+static bool _currentSdInserted;
 
 // Set by the automounter through the hooks below
-static automount_handler_t _AutomountHandler;
-static FAR void *_AutomountArg;
-static bool _AutomountEnabled;
+static automount_handler_t _automountHandler;
+static FAR void *_automountArg;
+static bool _automountEnabled;
 
 static int meadow_sdcard_am_attach(FAR const struct automount_lower_s *lower, automount_handler_t isr, FAR void *arg);
 static void meadow_sdcard_am_enable(FAR const struct automount_lower_s *lower, bool enable);
 static bool meadow_sdcard_am_inserted(FAR const struct automount_lower_s *lower);
 
-static const struct automount_lower_s _AutomountLower = {
+static const struct automount_lower_s _automountLower = {
     .fstype = MEADOW_SDCARD_FILE_SYS_TYPE,
     .blockdev = MEADOW_SDCARD_BLOCK_NAME,
     .mountpoint = MEADOW_SDCARD_MOUNT_POINT_NAME,
@@ -129,8 +129,8 @@ static const struct automount_lower_s _AutomountLower = {
 static int meadow_sdcard_am_attach(FAR const struct automount_lower_s *lower, automount_handler_t isr, FAR void *arg)
 {
     irqstate_t flags = enter_critical_section();
-    _AutomountHandler = isr;
-    _AutomountArg = arg;
+    _automountHandler = isr;
+    _automountArg = arg;
     leave_critical_section(flags);
     return OK;
 }
@@ -138,7 +138,7 @@ static int meadow_sdcard_am_attach(FAR const struct automount_lower_s *lower, au
 static void meadow_sdcard_am_enable(FAR const struct automount_lower_s *lower, bool enable)
 {
     irqstate_t flags = enter_critical_section();
-    _AutomountEnabled = enable;
+    _automountEnabled = enable;
     leave_critical_section(flags);
 }
 
@@ -161,20 +161,20 @@ static bool meadow_sdcard_am_inserted(FAR const struct automount_lower_s *lower)
     #ifdef HAVE_MEADOW_NCD
 static int stm32_ncd_interrupt(int irq, FAR void *context, void *arg)
 {
-    _CurrentSdInserted = !stm32_gpioread(GPIO_MEADOW_SDIO_NCD);
+    _currentSdInserted = !stm32_gpioread(GPIO_MEADOW_SDIO_NCD);
 
     // Contact bounce gives extra edges with no change, only log a real one
-    if (_CurrentSdInserted != _PreviousSdInserted)
+    if (_currentSdInserted != _previousSdInserted)
     {
-        syslog(LOG_INFO, "%s@%d-SDMMC interrupt. Card was %s, now is %s\n", __FILE__, __LINE__, _PreviousSdInserted ? "In" : "Out", _CurrentSdInserted ? "In" : "Out");
+        syslog(LOG_INFO, "%s@%d-SDMMC interrupt. Card was %s, now is %s\n", __FILE__, __LINE__, _previousSdInserted ? "In" : "Out", _currentSdInserted ? "In" : "Out");
 
-        sdio_mediachange(_SdioDev, _CurrentSdInserted);
-        _PreviousSdInserted = _CurrentSdInserted;
+        sdio_mediachange(_sdioDev, _currentSdInserted);
+        _previousSdInserted = _currentSdInserted;
     }
 
-    if (_AutomountEnabled && _AutomountHandler != NULL)
+    if (_automountEnabled && _automountHandler != NULL)
     {
-        _AutomountHandler(&_AutomountLower, _AutomountArg, _CurrentSdInserted);
+        _automountHandler(&_automountLower, _automountArg, _currentSdInserted);
     }
 
     return OK;
@@ -205,11 +205,11 @@ int stm32_sdio_initialize_meadow(void)
     // stm32_gpiosetevent() synchronously unmasks the NVIC/EXTI path before
     // returning, so registering it this early would let stm32_ncd_interrupt()
     // fire (e.g. a card already inserted at boot, or an EXTI edge latched
-    // during pin reconfiguration) before _SdioDev is assigned by
-    // sdio_initialize() below, or before the initial _CurrentSdInserted/
-    // _PreviousSdInserted state is established -- either a NULL-pointer crash
+    // during pin reconfiguration) before _sdioDev is assigned by
+    // sdio_initialize() below, or before the initial _currentSdInserted/
+    // _previousSdInserted state is established -- either a NULL-pointer crash
     // in sdio_mediachange() or a race on those unsynchronized globals. The
-    // event is armed at the end of this function instead, once _SdioDev is
+    // event is armed at the end of this function instead, once _sdioDev is
     // valid, the block driver is bound, and the initial card state matches
     // real hardware.
     stm32_configgpio(GPIO_MEADOW_SDIO_NCD);
@@ -217,9 +217,9 @@ int stm32_sdio_initialize_meadow(void)
 
     // syslog(LOG_DEBUG, "Initializing SDIO slot %d\n", SDIO_SLOTNO);
 
-    _SdioDev = sdio_initialize(SDIO_SLOTNO);
+    _sdioDev = sdio_initialize(SDIO_SLOTNO);
 
-    if (!_SdioDev)
+    if (!_sdioDev)
     {
         syslog(LOG_ERR, "ERROR: Failed to initialize SDIO slot %d\n", SDIO_SLOTNO);
         return -ENODEV;
@@ -229,7 +229,7 @@ int stm32_sdio_initialize_meadow(void)
     // syslog(LOG_DEBUG, "Bind SDIO to the MMC/SD driver, minor=%d\n", SDIO_MINOR);
 
     // Also setup insert/remove card interrupt callback
-    ret = mmcsd_slotinitialize(SDIO_MINOR, _SdioDev);
+    ret = mmcsd_slotinitialize(SDIO_MINOR, _sdioDev);
     if (ret != OK)
     {
         syslog(LOG_ERR, "%s@%d-ERROR: Failed to bind SDIO to the MMC/SD driver: %d\n", __FILE__, __LINE__, ret);
@@ -240,29 +240,29 @@ int stm32_sdio_initialize_meadow(void)
 
     #ifdef HAVE_MEADOW_NCD
     // Use SD card detect pin to check if a card is inserted
-    _CurrentSdInserted = !stm32_gpioread(GPIO_MEADOW_SDIO_NCD);
+    _currentSdInserted = !stm32_gpioread(GPIO_MEADOW_SDIO_NCD);
 
     // syslog(LOG_MDIAG, "%s@%d-At startup. Card was %s, now is %s\n",
     //           __FILE__, __LINE__,
-    //           _PreviousSdInserted ? "In" : "Out",
-    //           _CurrentSdInserted ? "In" : "Out");
+    //           _previousSdInserted ? "In" : "Out",
+    //           _currentSdInserted ? "In" : "Out");
 
-    sdio_mediachange(_SdioDev, _CurrentSdInserted);
-    _PreviousSdInserted = _CurrentSdInserted;
+    sdio_mediachange(_sdioDev, _currentSdInserted);
+    _previousSdInserted = _currentSdInserted;
 
     // From here on the automounter owns mounting the SD-Card on /sdcard. It
     // reads the card detect pin itself and does the first mount after
     // MEADOW_SDCARD_AUTOMOUNT_DDELAY on the low priority work queue, so boot
     // does not wait for it. Nothing else should mount or unmount the card.
-    if (automount_initialize(&_AutomountLower) == NULL)
+    if (automount_initialize(&_automountLower) == NULL)
     {
         syslog(LOG_ERR, "%s@%d-ERROR: SD-Card automounter initialization failed\n", __FILE__, __LINE__);
         return -ENOMEM;
     }
 
-    syslog(LOG_DEBUG, "%s@%d-SD-Card configured, card %s\n", __FILE__, __LINE__, _CurrentSdInserted ? "inserted" : "not inserted");
+    syslog(LOG_DEBUG, "%s@%d-SD-Card configured, card %s\n", __FILE__, __LINE__, _currentSdInserted ? "inserted" : "not inserted");
 
-    // Now that _SdioDev is valid, the block driver is bound, and the initial
+    // Now that _sdioDev is valid, the block driver is bound, and the initial
     // card state matches real hardware, it's safe to register the interrupt
     // handler for the card detect pin -- see the comment above
     // stm32_configgpio(GPIO_MEADOW_SDIO_NCD) for why this can't happen
@@ -270,7 +270,7 @@ int stm32_sdio_initialize_meadow(void)
     (void) stm32_gpiosetevent(GPIO_MEADOW_SDIO_NCD, true, true, true, stm32_ncd_interrupt, NULL);
     #else
     /* Assume that the SD card is inserted.  What choice do we have? */
-    sdio_mediachange(_SdioDev, true);
+    sdio_mediachange(_sdioDev, true);
     #endif
 
     return OK;

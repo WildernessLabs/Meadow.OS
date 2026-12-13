@@ -81,7 +81,7 @@
 #define MEADOW_ISO_8601_Z_ELEMENT_OFFSET (19)
 #define MEADOW_ISO_8601_MIN_INPUT_STR_LEN (19)
 
-// These are for the sscanfArgs array
+// These are for the _sscanfArgs array
 #define MEADOW_RTC_CONDENSED_TIME_PARSER_OFFSET (0)
 #define MEADOW_RTC_STANDARD_TIME_PARSER_OFFSET (1)
 #define MEADOW_RTC_STD_NO_T_TIME_PARSER_OFFSET (2)
@@ -91,7 +91,7 @@
  ************************************************************************************/
 
 // These are the sscanf supported iso 8601 date/time formats
-static char *sscanfArgs[] = {
+static char *_sscanfArgs[] = {
     "%04d%02d%02dT%02d%02d%02dZ",    // Condensed
     "%04d-%02d-%02dT%02d:%02d:%02d", // Standard
     "%04d-%02d-%02d %02d:%02d:%02d"  // Standard no 'T'
@@ -231,7 +231,7 @@ int meadow_parse_iso8601_date_time(char *isoDateTime, size_t isoDateTimeLen, str
         }
     }
 
-    int sscanfCnt = sscanf(isoDateTime, sscanfArgs[sscanfArgOff], &tmResult->tm_year, &tmResult->tm_mon, &tmResult->tm_mday, &tmResult->tm_hour, &tmResult->tm_min, &tmResult->tm_sec);
+    int sscanfCnt = sscanf(isoDateTime, _sscanfArgs[sscanfArgOff], &tmResult->tm_year, &tmResult->tm_mon, &tmResult->tm_mday, &tmResult->tm_hour, &tmResult->tm_min, &tmResult->tm_sec);
 
     if (sscanfCnt != 6)
     {

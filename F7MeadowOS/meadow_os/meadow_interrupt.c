@@ -146,10 +146,10 @@ enum GlitchDebouceReturnValues_e {
 
 // All F7 possible input data registers addresses, used for ISR access to GPIO
 // state value.
-static uint32_t inputDataRegAddrs[] = {
+static uint32_t _inputDataRegAddrs[] = {
     STM32_GPIOA_IDR, STM32_GPIOB_IDR, STM32_GPIOC_IDR, STM32_GPIOD_IDR, STM32_GPIOE_IDR, STM32_GPIOF_IDR, STM32_GPIOG_IDR, STM32_GPIOH_IDR, STM32_GPIOI_IDR, STM32_GPIOJ_IDR, STM32_GPIOK_IDR,
 };
-#define MEADOW_HW_INPUT_DATA_REGS_TOTAL (sizeof(inputDataRegAddrs) / sizeof(uint32_t))
+#define MEADOW_HW_INPUT_DATA_REGS_TOTAL (sizeof(_inputDataRegAddrs) / sizeof(uint32_t))
 
 // The following struct defines the information needed for debounce and glitch
 // processing
@@ -1173,7 +1173,7 @@ int mint_config_interrupt(struct mint_gpio_int_config *cfg)
     gpioInfoAddr->PinId = pinDesignation;
 
     // Find the correct offset for this GPIO
-    gpioInfoAddr->IDRAddress = inputDataRegAddrs[cfg->port];
+    gpioInfoAddr->IDRAddress = _inputDataRegAddrs[cfg->port];
     gpioInfoAddr->CurrentProcessState = mint_state_uncfg;
     gpioInfoAddr->LastKnownGpioState = 0xff;
     gpioInfoAddr->InputUsage = cfg->configType;

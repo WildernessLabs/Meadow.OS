@@ -202,23 +202,23 @@ typedef struct mdwFreqChanPortPin_s mdwFreqChanPortPin_t;
 // (TIM1, TIM6, TIM7 and TIM8 are not usable) and some timer numbers don't
 // exist in the STM32F777IIK6 we use.
 // See 'struct mdwFreqTimerInfo_s' for exact field usage.
-static mdwFreqTimerInfo_t mdwFreqTimerInfoArray[] = {//   |--- bit-field---|---------------------- Fixed by hardware -----------------------|--------- Runtime Data ---------|
-                                                     //   #  32b 216 apb use    Base Addr       Clk Timer Enable      IRQ Vector*   Alt Func OvF Acv  Chan1 Chan2 Chan3 Chan4
-                                                     /* TIM1   */ {1, 0, 1, 1, 0, STM32_TIM1_BASE, RCC_APB2ENR_TIM1EN, 0, GPIO_AF1, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM2   */ {2, 1, 0, 0, 1, STM32_TIM2_BASE, RCC_APB1ENR_TIM2EN, STM32_IRQ_TIM2, GPIO_AF1, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM3   */ {3, 0, 0, 0, 1, STM32_TIM3_BASE, RCC_APB1ENR_TIM3EN, STM32_IRQ_TIM3, GPIO_AF2, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM4   */ {4, 0, 0, 0, 1, STM32_TIM4_BASE, RCC_APB1ENR_TIM4EN, STM32_IRQ_TIM4, GPIO_AF2, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM5   */ {5, 1, 0, 0, 1, STM32_TIM5_BASE, RCC_APB1ENR_TIM5EN, STM32_IRQ_TIM5, GPIO_AF2, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM6   */ {6, 0, 0, 0, 0, STM32_TIM6_BASE, RCC_APB1ENR_TIM6EN, STM32_IRQ_TIM6, 0, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM7   */ {7, 0, 0, 0, 0, STM32_TIM7_BASE, RCC_APB1ENR_TIM7EN, STM32_IRQ_TIM7, 0, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM8   */ {8, 0, 1, 1, 0, STM32_TIM8_BASE, RCC_APB2ENR_TIM8EN, 0, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM9   */ {9, 0, 1, 1, 1, STM32_TIM9_BASE, RCC_APB2ENR_TIM9EN, STM32_IRQ_TIM9, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM10  */ {10, 0, 1, 1, 1, STM32_TIM10_BASE, RCC_APB2ENR_TIM10EN, STM32_IRQ_TIM10, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM11  */ {11, 0, 1, 1, 1, STM32_TIM11_BASE, RCC_APB2ENR_TIM11EN, STM32_IRQ_TIM11, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM12  */ {12, 0, 0, 0, 1, STM32_TIM12_BASE, RCC_APB1ENR_TIM12EN, STM32_IRQ_TIM12, GPIO_AF9, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM13  */ {13, 0, 0, 0, 1, STM32_TIM13_BASE, RCC_APB1ENR_TIM13EN, STM32_IRQ_TIM13, GPIO_AF9, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM14  */ {14, 0, 0, 0, 1, STM32_TIM14_BASE, RCC_APB1ENR_TIM14EN, STM32_IRQ_TIM14, GPIO_AF9, 0, 0, {NULL, NULL, NULL, NULL}}};
-#define MEADOW_FREQ_TOTAL_TIMERS_AVAILABLE (sizeof(mdwFreqTimerInfoArray) / sizeof(mdwFreqTimerInfo_t))
+static mdwFreqTimerInfo_t _mdwFreqTimerInfoArray[] = {//   |--- bit-field---|---------------------- Fixed by hardware -----------------------|--------- Runtime Data ---------|
+                                                      //   #  32b 216 apb use    Base Addr       Clk Timer Enable      IRQ Vector*   Alt Func OvF Acv  Chan1 Chan2 Chan3 Chan4
+                                                      /* TIM1   */ {1, 0, 1, 1, 0, STM32_TIM1_BASE, RCC_APB2ENR_TIM1EN, 0, GPIO_AF1, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM2   */ {2, 1, 0, 0, 1, STM32_TIM2_BASE, RCC_APB1ENR_TIM2EN, STM32_IRQ_TIM2, GPIO_AF1, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM3   */ {3, 0, 0, 0, 1, STM32_TIM3_BASE, RCC_APB1ENR_TIM3EN, STM32_IRQ_TIM3, GPIO_AF2, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM4   */ {4, 0, 0, 0, 1, STM32_TIM4_BASE, RCC_APB1ENR_TIM4EN, STM32_IRQ_TIM4, GPIO_AF2, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM5   */ {5, 1, 0, 0, 1, STM32_TIM5_BASE, RCC_APB1ENR_TIM5EN, STM32_IRQ_TIM5, GPIO_AF2, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM6   */ {6, 0, 0, 0, 0, STM32_TIM6_BASE, RCC_APB1ENR_TIM6EN, STM32_IRQ_TIM6, 0, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM7   */ {7, 0, 0, 0, 0, STM32_TIM7_BASE, RCC_APB1ENR_TIM7EN, STM32_IRQ_TIM7, 0, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM8   */ {8, 0, 1, 1, 0, STM32_TIM8_BASE, RCC_APB2ENR_TIM8EN, 0, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM9   */ {9, 0, 1, 1, 1, STM32_TIM9_BASE, RCC_APB2ENR_TIM9EN, STM32_IRQ_TIM9, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM10  */ {10, 0, 1, 1, 1, STM32_TIM10_BASE, RCC_APB2ENR_TIM10EN, STM32_IRQ_TIM10, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM11  */ {11, 0, 1, 1, 1, STM32_TIM11_BASE, RCC_APB2ENR_TIM11EN, STM32_IRQ_TIM11, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM12  */ {12, 0, 0, 0, 1, STM32_TIM12_BASE, RCC_APB1ENR_TIM12EN, STM32_IRQ_TIM12, GPIO_AF9, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM13  */ {13, 0, 0, 0, 1, STM32_TIM13_BASE, RCC_APB1ENR_TIM13EN, STM32_IRQ_TIM13, GPIO_AF9, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM14  */ {14, 0, 0, 0, 1, STM32_TIM14_BASE, RCC_APB1ENR_TIM14EN, STM32_IRQ_TIM14, GPIO_AF9, 0, 0, {NULL, NULL, NULL, NULL}}};
+#define MEADOW_FREQ_TOTAL_TIMERS_AVAILABLE (sizeof(_mdwFreqTimerInfoArray) / sizeof(mdwFreqTimerInfo_t))
 
 // Unused Timers TIM1, TIM6, TIM7 and TIM8
 // TIM1 and TIM8 are "Advanced-control timers" For example, instead of 1 IRQ
@@ -231,7 +231,7 @@ static mdwFreqTimerInfo_t mdwFreqTimerInfoArray[] = {//   |--- bit-field---|----
 // This table contains all of the STM32F7's timers and their valid GPIOs with
 // channel. It is used for F7v1 and F7v2 and CCM. It should be able to verify
 // any timer, GPIO combination.
-static mdwFreqChanPortPin_t validStm32F7GpioArray[][MEADOW_MEAS_FREQ_MAX_CCM_ENTRIES_PER_TIMER] = {
+static mdwFreqChanPortPin_t _validStm32F7GpioArray[][MEADOW_MEAS_FREQ_MAX_CCM_ENTRIES_PER_TIMER] = {
     /* Tim 1 */
     {
         {GPIO_PORTA | GPIO_PIN8, 1},  // PA8
@@ -355,7 +355,7 @@ static mdwFreqChanPortPin_t validStm32F7GpioArray[][MEADOW_MEAS_FREQ_MAX_CCM_ENT
 
 //-------------------------------------------------
 // Used to verify port and pin availability on F7FeatherV1
-static uint8_t validF7v1GpioArray[][MEADOW_MEAS_FREQ_MAX_F7_BYTES_PER_TIMER] = {
+static uint8_t _validF7v1GpioArray[][MEADOW_MEAS_FREQ_MAX_F7_BYTES_PER_TIMER] = {
     /* TIM1 No GPIO exposed */
     {},
 
@@ -420,17 +420,17 @@ static uint8_t validF7v1GpioArray[][MEADOW_MEAS_FREQ_MAX_F7_BYTES_PER_TIMER] = {
     },
 };
 
-// Number of real (non-padding) entries in each validF7v1GpioArray[] row.
+// Number of real (non-padding) entries in each _validF7v1GpioArray[] row.
 // GPIO_PORTA | GPIO_PIN0 encodes as 0, identical to an unfilled trailing
 // slot's implicit zero-fill, so the lookup loop must stop at the real
 // entry count for a timer rather than scanning the whole fixed-size row --
 // otherwise a request for PA0 could falsely match a padding slot on a
 // timer that doesn't actually expose it.
-static const uint8_t validF7v1GpioArrayCount[MEADOW_MEAS_FREQ_NUMB_OF_F7_TIMERS] = {0, 0, 4, 4, 1, 0, 0, 0, 1, 1, 1, 2, 0, 1};
+static const uint8_t _validF7v1GpioArrayCount[MEADOW_MEAS_FREQ_NUMB_OF_F7_TIMERS] = {0, 0, 4, 4, 1, 0, 0, 0, 1, 1, 1, 2, 0, 1};
 
 //-------------------------------------------------
 // Used to verify port and pin availability on F7FeatherV2
-static uint8_t validF7v2GpioArray[][MEADOW_MEAS_FREQ_MAX_F7_BYTES_PER_TIMER] = {
+static uint8_t _validF7v2GpioArray[][MEADOW_MEAS_FREQ_MAX_F7_BYTES_PER_TIMER] = {
     /* TIM1 No GPIO exposed */
     {},
 
@@ -492,8 +492,8 @@ static uint8_t validF7v2GpioArray[][MEADOW_MEAS_FREQ_MAX_F7_BYTES_PER_TIMER] = {
     {},
 };
 
-// Number of real (non-padding) entries in each validF7v2GpioArray[] row.
-// See validF7v1GpioArrayCount above for why this is needed.
-static const uint8_t validF7v2GpioArrayCount[MEADOW_MEAS_FREQ_NUMB_OF_F7_TIMERS] = {0, 0, 4, 4, 2, 0, 0, 0, 0, 1, 1, 2, 0, 0};
+// Number of real (non-padding) entries in each _validF7v2GpioArray[] row.
+// See _validF7v1GpioArrayCount above for why this is needed.
+static const uint8_t _validF7v2GpioArrayCount[MEADOW_MEAS_FREQ_NUMB_OF_F7_TIMERS] = {0, 0, 4, 4, 2, 0, 0, 0, 0, 1, 1, 2, 0, 0};
 
 #endif // __CONFIGS_MEADOW_SPEC_MEADOW_FREQ_LOCAL__H

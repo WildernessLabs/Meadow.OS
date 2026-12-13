@@ -158,7 +158,7 @@ static int upd_get_set_configuration_value(upd_get_set_configuration_value_t *da
  * Private Data
  ****************************************************************************/
 
-static const struct file_operations g_driver_operations = {.open = upd_open, .close = upd_close, .read = upd_read, .ioctl = upd_ioctl};
+static const struct file_operations _driver_operations = {.open = upd_open, .close = upd_close, .read = upd_read, .ioctl = upd_ioctl};
 
 #define MEADOW_I2C_PORT1 1
 #define MEADOW_I2C_PORT3 3
@@ -166,16 +166,16 @@ static const struct file_operations g_driver_operations = {.open = upd_open, .cl
 #define MEADOW_SPI_PORT3 3 // external
 #define MEADOW_SPI_PORT2 2 // EXP32
 
-static struct i2c_master_s *g_i2c1 = NULL;
-static struct i2c_master_s *g_i2c3 = NULL;
+static struct i2c_master_s *_i2c1 = NULL;
+static struct i2c_master_s *_i2c3 = NULL;
 
 // Serialises the I2C bus lifecycle (initialise, shutdown) with transfers, so that a shutdown
 // cannot tear a bus down while a transfer is using it.
-static mutex_t g_i2c_lock = NXMUTEX_INITIALIZER;
+static mutex_t _i2c_lock = NXMUTEX_INITIALIZER;
 
-static struct spi_dev_s *g_spi5 = NULL; // external
-static struct spi_dev_s *g_spi3 = NULL; // external
-static struct spi_dev_s *g_spi2 = NULL; // to ESP32
+static struct spi_dev_s *_spi5 = NULL; // external
+static struct spi_dev_s *_spi3 = NULL; // external
+static struct spi_dev_s *_spi2 = NULL; // to ESP32
 
 // Note ioctl calls put any returned value into errno and the returned int
 // is set to -1
@@ -434,23 +434,23 @@ static struct spi_dev_s *get_spi_bus(uint32_t busNumber)
     switch (busNumber)
     {
         case 2:
-            if (g_spi2 == NULL)
+            if (_spi2 == NULL)
             {
-                g_spi2 = stm32_spibus_initialize(MEADOW_SPI_PORT2);
+                _spi2 = stm32_spibus_initialize(MEADOW_SPI_PORT2);
             }
-            return g_spi2;
+            return _spi2;
         case 3:
-            if (g_spi3 == NULL)
+            if (_spi3 == NULL)
             {
-                g_spi3 = stm32_spibus_initialize(MEADOW_SPI_PORT3);
+                _spi3 = stm32_spibus_initialize(MEADOW_SPI_PORT3);
             }
-            return g_spi3;
+            return _spi3;
         case 5:
-            if (g_spi5 == NULL)
+            if (_spi5 == NULL)
             {
-                g_spi5 = stm32_spibus_initialize(MEADOW_SPI_PORT5);
+                _spi5 = stm32_spibus_initialize(MEADOW_SPI_PORT5);
             }
-            return g_spi5;
+            return _spi5;
         default:
             // Not a bus Meadow exposes; the caller reports ENODEV.
             break;
@@ -588,10 +588,10 @@ static int upd_handle_i2c_locked(int cmd, struct upd_i2c_cmd *data)
 {
     if (cmd == MUPD_I2C_SHUTDOWN)
     {
-        if (g_i2c1 != NULL)
+        if (_i2c1 != NULL)
         {
-            stm32_i2cbus_uninitialize(g_i2c1);
-            g_i2c1 = NULL;
+            stm32_i2cbus_uninitialize(_i2c1);
+            _i2c1 = NULL;
         }
         return OK;
     }
@@ -604,19 +604,19 @@ static int upd_handle_i2c_locked(int cmd, struct upd_i2c_cmd *data)
 
     if (data->busNumber == 0 || data->busNumber == 1)
     {
-        if (g_i2c1 == NULL)
+        if (_i2c1 == NULL)
         {
-            g_i2c1 = stm32_i2cbus_initialize(MEADOW_I2C_PORT1);
+            _i2c1 = stm32_i2cbus_initialize(MEADOW_I2C_PORT1);
         }
-        pBus = g_i2c1;
+        pBus = _i2c1;
     }
     else if (data->busNumber == 3)
     {
-        if (g_i2c3 == NULL)
+        if (_i2c3 == NULL)
         {
-            g_i2c3 = stm32_i2cbus_initialize(MEADOW_I2C_PORT3);
+            _i2c3 = stm32_i2cbus_initialize(MEADOW_I2C_PORT3);
         }
-        pBus = g_i2c3;
+        pBus = _i2c3;
     }
     else
     {
@@ -672,14 +672,14 @@ static int upd_handle_i2c_locked(int cmd, struct upd_i2c_cmd *data)
 
 static int upd_handle_i2c(int cmd, struct upd_i2c_cmd *data)
 {
-    int result = nxmutex_lock(&g_i2c_lock);
+    int result = nxmutex_lock(&_i2c_lock);
     if (result < 0)
     {
         return -result;
     }
 
     result = upd_handle_i2c_locked(cmd, data);
-    nxmutex_unlock(&g_i2c_lock);
+    nxmutex_unlock(&_i2c_lock);
     return result;
 }
 
@@ -694,7 +694,7 @@ static int upd_handle_i2c(int cmd, struct upd_i2c_cmd *data)
 #define UPD_PWM_MAX_TIMER 14
 #define UPD_PWM_MAX_CHANNEL 4
 
-static const uint32_t g_upd_pwm_pincfg[UPD_PWM_MAX_TIMER + 1][UPD_PWM_MAX_CHANNEL] = {
+static const uint32_t _upd_pwm_pincfg[UPD_PWM_MAX_TIMER + 1][UPD_PWM_MAX_CHANNEL] = {
     [1] = {PWM_TIM1_CH1CFG, PWM_TIM1_CH2CFG, PWM_TIM1_CH3CFG, PWM_TIM1_CH4CFG},
     [2] = {PWM_TIM2_CH1CFG, PWM_TIM2_CH2CFG, PWM_TIM2_CH3CFG, PWM_TIM2_CH4CFG},
     [3] = {PWM_TIM3_CH1CFG, PWM_TIM3_CH2CFG, PWM_TIM3_CH3CFG, PWM_TIM3_CH4CFG},
@@ -710,9 +710,9 @@ static const uint32_t g_upd_pwm_pincfg[UPD_PWM_MAX_TIMER + 1][UPD_PWM_MAX_CHANNE
 };
 
 // Bit (channel - 1) is set once that channel of the timer has been started through this driver.
-static uint8_t g_upd_pwm_started[UPD_PWM_MAX_TIMER + 1];
+static uint8_t _upd_pwm_started[UPD_PWM_MAX_TIMER + 1];
 
-static mutex_t g_pwm_lock = NXMUTEX_INITIALIZER;
+static mutex_t _pwm_lock = NXMUTEX_INITIALIZER;
 
 struct upd_pwm_pin_state
 {
@@ -732,7 +732,7 @@ static uint32_t upd_pwm_get_pincfg(uint32_t timer, uint32_t channel)
     {
         return 0;
     }
-    return g_upd_pwm_pincfg[timer][channel - 1];
+    return _upd_pwm_pincfg[timer][channel - 1];
 }
 
 static void upd_pwm_save_pin(uint32_t pincfg, struct upd_pwm_pin_state *state)
@@ -781,7 +781,7 @@ static void upd_pwm_preserving_pins(struct pwm_lowerhalf_s *pwm, uint32_t timer,
     for (uint32_t channel = 1; channel <= UPD_PWM_MAX_CHANNEL; channel++)
     {
         uint32_t pincfg = upd_pwm_get_pincfg(timer, channel);
-        if ((pincfg != 0) && ((g_upd_pwm_started[timer] & (1u << (channel - 1))) == 0))
+        if ((pincfg != 0) && ((_upd_pwm_started[timer] & (1u << (channel - 1))) == 0))
         {
             upd_pwm_save_pin(pincfg, &saved[count]);
             count++;
@@ -807,14 +807,14 @@ static int upd_handle_pwm_locked(int cmd, struct upd_pwm_cmd *_upd_pwm_cmd);
 
 int upd_handle_pwm(int cmd, struct upd_pwm_cmd *data)
 {
-    int result = nxmutex_lock(&g_pwm_lock);
+    int result = nxmutex_lock(&_pwm_lock);
     if (result < 0)
     {
         return result;
     }
 
     result = upd_handle_pwm_locked(cmd, data);
-    nxmutex_unlock(&g_pwm_lock);
+    nxmutex_unlock(&_pwm_lock);
     return result;
 }
 
@@ -846,7 +846,7 @@ static int upd_handle_pwm_locked(int cmd, struct upd_pwm_cmd *_upd_pwm_cmd)
             {
                 // Shutting down returns the started channels' pins to their default (input) state.
                 upd_pwm_preserving_pins(pwm, _upd_pwm_cmd->timer, false);
-                g_upd_pwm_started[_upd_pwm_cmd->timer] = 0;
+                _upd_pwm_started[_upd_pwm_cmd->timer] = 0;
                 return OK;
             }
         case MUPD_PWM_START:
@@ -859,7 +859,7 @@ static int upd_handle_pwm_locked(int cmd, struct upd_pwm_cmd *_upd_pwm_cmd)
                 if (pincfg != 0)
                 {
                     stm32_configgpio(pincfg);
-                    g_upd_pwm_started[_upd_pwm_cmd->timer] |= (uint8_t) (1u << (_upd_pwm_cmd->channel - 1));
+                    _upd_pwm_started[_upd_pwm_cmd->timer] |= (uint8_t) (1u << (_upd_pwm_cmd->channel - 1));
                 }
 
                 struct pwm_info_s info = {};
@@ -1177,7 +1177,7 @@ int meadow_upd_initialize(void)
     syslog(LOG_INFO, "meadow_upd_initialize\n");
 
     // register the driver, passing in our entry points
-    int ret = register_driver(MEADOW_UPD_DRIVER_NAME, &g_driver_operations, 0666, NULL);
+    int ret = register_driver(MEADOW_UPD_DRIVER_NAME, &_driver_operations, 0666, NULL);
     if (ret)
     {
         return ERROR;

@@ -31,7 +31,7 @@ wrappers HCOM uses, and the path by which a host request is forwarded into the k
 ## The `/dev/upd` Driver
 
 `meadow_upd_initialize()` registers the driver with
-`register_driver("/dev/upd", &g_driver_operations, 0666, NULL)`. The file operations are `open`, `close`,
+`register_driver("/dev/upd", &_driver_operations, 0666, NULL)`. The file operations are `open`, `close`,
 `read` and `ioctl`; only `ioctl` does real work. The mode is 0666, so any task can open it.
 
 **One driver, two command sets.** The `ioctl` switch handles both:

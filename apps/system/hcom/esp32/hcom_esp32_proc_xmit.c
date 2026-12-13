@@ -51,8 +51,8 @@
  * Private Data
  ****************************************************************************/
 
-static mqd_t xmitMsgQueue;
-static struct mq_attr xmitMsgQAttr;
+static mqd_t _xmitMsgQueue;
+static struct mq_attr _xmitMsgQAttr;
 
 // True SLIP worst case for the largest message this file ever sends
 // (FLASH_DATA): every byte can be escaped to 2 bytes, plus the leading
@@ -75,13 +75,13 @@ static int hcom_esp32_xmit_send_complete_msg(uint8_t *completeMsg, ssize_t compl
 // We'll do a minimum of initialization because this is a rarely used feature
 int hcom_esp32_xmit_setup_lazy()
 {
-    xmitMsgQAttr.mq_maxmsg = HCOM_ESP_COMMS_MSG_QUEUE_MAX_MSGS;
-    xmitMsgQAttr.mq_msgsize = HCOM_ESP32_MQ_RECVD_DATA_STRUCT_LENGTH;
-    xmitMsgQAttr.mq_flags = 0;
-    xmitMsgQAttr.mq_curmsgs = 0;
+    _xmitMsgQAttr.mq_maxmsg = HCOM_ESP_COMMS_MSG_QUEUE_MAX_MSGS;
+    _xmitMsgQAttr.mq_msgsize = HCOM_ESP32_MQ_RECVD_DATA_STRUCT_LENGTH;
+    _xmitMsgQAttr.mq_flags = 0;
+    _xmitMsgQAttr.mq_curmsgs = 0;
 
-    xmitMsgQueue = mq_open(HCOM_ESP_COMMS_MSG_QUEUE_NAME, O_RDONLY | O_CREAT, 0666, &xmitMsgQAttr);
-    if (xmitMsgQueue == (mqd_t) -1)
+    _xmitMsgQueue = mq_open(HCOM_ESP_COMMS_MSG_QUEUE_NAME, O_RDONLY | O_CREAT, 0666, &_xmitMsgQAttr);
+    if (_xmitMsgQueue == (mqd_t) -1)
     {
         int errcode = get_errno();
         syslog(LOG_ERR, "%s@%d-mq_open(%s) errno:%d\n", __FILE__, __LINE__, HCOM_ESP_COMMS_MSG_QUEUE_NAME, errcode);
@@ -101,7 +101,7 @@ int hcom_esp32_xmit_setup_lazy()
 //====================================================================
 void hcom_esp32_xmit_shutdown()
 {
-    mq_close(xmitMsgQueue);
+    mq_close(_xmitMsgQueue);
     mq_unlink(HCOM_ESP_COMMS_MSG_QUEUE_NAME);
     free(_encodedMsgBuffer);
 }
@@ -291,7 +291,7 @@ int hcom_esp32_xmit_wait_for_response(struct HcomEsp32MqRecvdData_s *mqRecvdData
             timeoutTime.tv_nsec -= 1000 * 1000 * 1000;
         }
 
-        bytes_read = mq_timedreceive(xmitMsgQueue, (char *) mqRecvdData, HCOM_ESP32_MQ_RECVD_DATA_STRUCT_LENGTH, NULL, &timeoutTime);
+        bytes_read = mq_timedreceive(_xmitMsgQueue, (char *) mqRecvdData, HCOM_ESP32_MQ_RECVD_DATA_STRUCT_LENGTH, NULL, &timeoutTime);
         if (bytes_read >= 0)
         {
             if (mqRecvdData->espMqHdr.command != espCommand)

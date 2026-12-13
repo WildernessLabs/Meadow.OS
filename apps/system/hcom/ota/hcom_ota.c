@@ -314,12 +314,12 @@ int firmware_update(void)
 
     #include "meadow/meadow_cloud.h"
 
-static mbedtls_pk_context key;
-static mbedtls_entropy_context entropy;
-static mbedtls_ctr_drbg_context ctr_drbg;
+static mbedtls_pk_context _key;
+static mbedtls_entropy_context _entropy;
+static mbedtls_ctr_drbg_context _ctr_drbg;
 
-static const char *pers = "meadow_cloud_key_generator";
-static mbedtls_pk_type_t key_type = MBEDTLS_PK_RSA;
+static const char *_pers = "meadow_cloud_key_generator";
+static mbedtls_pk_type_t _key_type = MBEDTLS_PK_RSA;
 static const int KEY_SIZE = 4096;
 static const int PEM_SIZE = 4096;
 
@@ -383,33 +383,33 @@ static void ota_rsa_init(void)
     mbedtls_mpi_init(&DQ);
     mbedtls_mpi_init(&QP);
 
-    mbedtls_pk_init(&key);
-    mbedtls_ctr_drbg_init(&ctr_drbg);
+    mbedtls_pk_init(&_key);
+    mbedtls_ctr_drbg_init(&_ctr_drbg);
 
-    mbedtls_entropy_init(&entropy);
+    mbedtls_entropy_init(&_entropy);
 
-    ret = mbedtls_entropy_add_source(&entropy, dev_random_entropy_poll, NULL, DEV_RANDOM_THRESHOLD, MBEDTLS_ENTROPY_SOURCE_STRONG);
+    ret = mbedtls_entropy_add_source(&_entropy, dev_random_entropy_poll, NULL, DEV_RANDOM_THRESHOLD, MBEDTLS_ENTROPY_SOURCE_STRONG);
     if (ret != 0)
     {
         printf(" failed\n  ! adding /dev/random entropy returned -0x%04x\n", (unsigned int) -ret);
         return;
     }
 
-    ret = mbedtls_entropy_add_source(&entropy, mbedtls_platform_entropy_poll, NULL, DEV_URANDOM_THRESHOLD, MBEDTLS_ENTROPY_SOURCE_STRONG);
+    ret = mbedtls_entropy_add_source(&_entropy, mbedtls_platform_entropy_poll, NULL, DEV_URANDOM_THRESHOLD, MBEDTLS_ENTROPY_SOURCE_STRONG);
     if (ret != 0)
     {
         printf(" failed\n  ! adding /dev/urandom entropy returned -0x%04x\n", (unsigned int) -ret);
         return;
     }
 
-    ret = mbedtls_ctr_drbg_seed(&ctr_drbg, mbedtls_entropy_func, &entropy, (const unsigned char *) pers, strlen(pers));
+    ret = mbedtls_ctr_drbg_seed(&_ctr_drbg, mbedtls_entropy_func, &_entropy, (const unsigned char *) _pers, strlen(_pers));
     if (ret != 0)
     {
         printf(" failed\n  ! mbedtls_ctr_drbg_seed returned -0x%04x\n", (unsigned int) -ret);
         return;
     }
 
-    ret = mbedtls_pk_setup(&key, mbedtls_pk_info_from_type(key_type));
+    ret = mbedtls_pk_setup(&_key, mbedtls_pk_info_from_type(_key_type));
     if (ret != 0)
     {
         printf(" failed\n  !  mbedtls_pk_setup returned -0x%04x", (unsigned int) -ret);
@@ -426,12 +426,12 @@ static void ota_rsa_keygen(unsigned char *private_key_pem, unsigned char *public
     int __attribute__((unused)) ret;
     ota_rsa_init();
 
-    ret = mbedtls_rsa_gen_key(mbedtls_pk_rsa(key), mbedtls_ctr_drbg_random, &ctr_drbg, KEY_SIZE, 65537);
+    ret = mbedtls_rsa_gen_key(mbedtls_pk_rsa(_key), mbedtls_ctr_drbg_random, &_ctr_drbg, KEY_SIZE, 65537);
     assert(ret == 0);
 
-    ret = mbedtls_pk_write_key_pem(&key, private_key_pem, PEM_SIZE);
+    ret = mbedtls_pk_write_key_pem(&_key, private_key_pem, PEM_SIZE);
     assert(ret == 0);
-    ret = mbedtls_pk_write_pubkey_pem(&key, public_key_pem, PEM_SIZE);
+    ret = mbedtls_pk_write_pubkey_pem(&_key, public_key_pem, PEM_SIZE);
     assert(ret == 0);
 }
 
@@ -494,7 +494,7 @@ int meadow_cloud_decrypt_buf(const unsigned char *encrypted_buf, int encrypted_l
         result = -3;
         goto cleanup;
     }
-    ret = mbedtls_ctr_drbg_seed(&dec_ctr_drbg, mbedtls_entropy_func, &dec_entropy, (const unsigned char *) pers, strlen(pers));
+    ret = mbedtls_ctr_drbg_seed(&dec_ctr_drbg, mbedtls_entropy_func, &dec_entropy, (const unsigned char *) _pers, strlen(_pers));
     if (ret != 0)
     {
         printf(" failed\n  ! mbedtls_ctr_drbg_seed returned -0x%04x\n", (unsigned int) -ret);
