@@ -37,6 +37,7 @@
 #include "espcp_mapping.h"
 #include <syslog.h>
 #include <sys/socket.h>
+#include <nuttx/crc32.h>
 #include <meadow/meadow_debug_helpers.h>
 
 //
@@ -477,64 +478,6 @@ uint8_t espcp_crc8(const uint8_t *data, uint16_t len)
 }
 
 /****************************************************************************
- * Name: espcp_crc32
- *
- * Description:
- *  Calculate the 32-bit CRC value for the specified data buffer.
- *
- * Input Parameters:
- *  data - Pointer to the buffer containing the data for which the CRC should
- *         be calculated.
- *  len - Number of bytes in the data buffer.
- *
- * Returned Value:
- *  32-bit checksum of the bytes in the buffer.
- *
- * Assumptions/Limitations:
- *  None
- *
- ****************************************************************************/
-uint32_t espcp_crc32(const uint8_t *data, uint16_t len)
-{
-    uint32_t crc = ESPCP_CRC32_SEED;
-
-    for (uint16_t byteCounter = 0; byteCounter < len; byteCounter++)
-    {
-        crc = espcp_progressive_crc32(crc, data[byteCounter]);
-    }
-    return (crc);
-}
-
-/****************************************************************************
- * Name: espcp_progressive_crc32
- *
- * Description:
- *  Calculate the CRC32 value change for the specified byte.
- *
- * Input Parameters:
- *  byte - Next byte to use in the checksum calculation.
- *  currentChecksum - Current value of the checksum.
- *
- * Returned Value:
- *  Next checksum value.
- *
- * Assumptions/Limitations:
- *  None
- *
- ****************************************************************************/
-uint32_t espcp_progressive_crc32(uint32_t currentChecksum, uint8_t byte)
-{
-    uint32_t crc = currentChecksum;
-    crc ^= byte;
-    for (uint32_t index = 0; index < 8; index++)
-    {
-        uint32_t mask = -(crc & 0x01);
-        crc = (crc >> 1) ^ (0xedb88320 & mask);
-    }
-    return (crc);
-}
-
-/****************************************************************************
  * Name: espcp_extract_message
  *
  * Description:
@@ -573,7 +516,7 @@ espcp_message_t *espcp_extract_message(uint8_t *buffer, uint32_t bufferLength, b
     uint32_t crc = espcp_extract_uint32(buffer + ESPCP_MESSAGE_CRC_OFFSET);
     espcp_encode_uint32(0, buffer + ESPCP_MESSAGE_CRC_OFFSET);
 
-    if (crc != espcp_crc32(buffer, bufferLength - ESPCP_SPI_MESSAGE_OVERHEAD)) // See note in comment above.
+    if (crc != crc32part(buffer, bufferLength - ESPCP_SPI_MESSAGE_OVERHEAD, ESPCP_CRC32_SEED)) // See note in comment above.
     {
         return (NULL);
     }
@@ -690,7 +633,7 @@ bool espcp_encode_message(espcp_message_t *message, uint8_t *buffer, uint32_t bu
         {
             memcpy(next_location, message->payload + message->packet_offset, message->packet_length);
         }
-        uint32_t crc = espcp_crc32(buffer, buffer_size - 4); // See note in espcp_extract_message comment.
+        uint32_t crc = crc32part(buffer, buffer_size - 4, ESPCP_CRC32_SEED); // See note in espcp_extract_message comment.
         espcp_encode_uint32(crc, buffer + ESPCP_MESSAGE_CRC_OFFSET);
     }
     else

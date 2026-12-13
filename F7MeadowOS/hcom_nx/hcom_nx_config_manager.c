@@ -1056,25 +1056,17 @@ static uint8_t hcom_nx_config_parse_boolean(const char *config_value, uint8_t de
 
     if (config_value != NULL)
     {
-        char *lowercase = kmm_zalloc(strlen(config_value) + 1);
-
-        for (int index = 0; index < strlen(config_value); index++)
-        {
-            lowercase[index] = tolower(config_value[index]);
-        }
-        lowercase[strlen(config_value)] = 0;
-        if ((strcmp(lowercase, "true") == 0) || (strcmp(lowercase, "yes") == 0) || (config_value[0] == '1'))
+        if ((strcasecmp(config_value, "true") == 0) || (strcasecmp(config_value, "yes") == 0) || (config_value[0] == '1'))
         {
             value = 1;
         }
         else
         {
-            if ((strcmp(lowercase, "false") == 0) || (strcmp(lowercase, "no") == 0) || (config_value[0] == '0'))
+            if ((strcasecmp(config_value, "false") == 0) || (strcasecmp(config_value, "no") == 0) || (config_value[0] == '0'))
             {
                 value = 0;
             }
         }
-        kmm_free(lowercase);
     }
 
     return (value);

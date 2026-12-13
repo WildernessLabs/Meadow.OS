@@ -660,8 +660,6 @@ char *espcp_extract_string(uint8_t *buffer, uint32_t maximum_length);
 void espcp_encode_string(char *source, uint8_t *buffer);
 uint32_t espcp_string_length(char *string);
 uint8_t espcp_crc8(const uint8_t *data, uint16_t len);
-uint32_t espcp_crc32(const uint8_t *data, uint16_t len);
-uint32_t espcp_progressive_crc32(uint32_t currentChecksum, uint8_t byte);
 espcp_message_t *espcp_extract_message(uint8_t *buffer, uint32_t bufferLength, bool);
 bool espcp_encode_message(espcp_message_t *message, uint8_t *buffer, uint32_t buffer_capacity, uint32_t *buffer_length, bool);
 uint32_t espcp_message_buffer_size(espcp_message_t *, bool);
