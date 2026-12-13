@@ -108,7 +108,7 @@
 
 // This is not a new idea, its been around for years.
 static int _rotEncLookup[] = {// Notice the values forward and backward match
-                             0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
+                              0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
 
 // All F7 possible input data register addresses, used for ISR access to read
 // GPIO state value.

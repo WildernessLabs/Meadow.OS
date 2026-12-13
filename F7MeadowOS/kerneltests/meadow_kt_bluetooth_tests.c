@@ -97,10 +97,10 @@ static uint _tests_passed = 0;
 static uint _tests_failed = 0;
 
     #define TEST_PASSED                                                                                                                                                                                                                                                                                    \
-        _tests_run++;                                                                                                                                                                                                                                                                                       \
+        _tests_run++;                                                                                                                                                                                                                                                                                      \
         _tests_passed++;
     #define TEST_FAILED                                                                                                                                                                                                                                                                                    \
-        _tests_run++;                                                                                                                                                                                                                                                                                       \
+        _tests_run++;                                                                                                                                                                                                                                                                                      \
         _tests_failed++;
 
     #define ALLOCATE_HEAP_STRUCTURES                                                                                                                                                                                                                                                                       \

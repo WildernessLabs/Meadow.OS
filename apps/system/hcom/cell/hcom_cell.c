@@ -888,8 +888,9 @@ int hcom_cell_start(void)
     }
 
     syslog(
-        LOG_INFO, "%s-%d-cell module: %s (%" PRIu32 "), apn: %s, operator: %s, mode: %s, ttyname: %s, timeout: %s, user: %s, password: %s\n", __FILE__, __LINE__, hcom_cell_str(_cell_settings->module), _cell_settings->module_id, hcom_cell_str(_cell_settings->apn), hcom_cell_str(_cell_settings->operator),
-        hcom_cell_str(_cell_settings->mode), hcom_cell_str(_cell_settings->ttyname), hcom_cell_str(_cell_settings->timeout), hcom_cell_str(_cell_settings->pap_user), ((_cell_settings->pap_password != NULL) && (_cell_settings->pap_password[0] != '\0')) ? "set" : "not set");
+        LOG_INFO, "%s-%d-cell module: %s (%" PRIu32 "), apn: %s, operator: %s, mode: %s, ttyname: %s, timeout: %s, user: %s, password: %s\n", __FILE__, __LINE__, hcom_cell_str(_cell_settings->module), _cell_settings->module_id, hcom_cell_str(_cell_settings->apn),
+        hcom_cell_str(_cell_settings->operator), hcom_cell_str(_cell_settings->mode), hcom_cell_str(_cell_settings->ttyname), hcom_cell_str(_cell_settings->timeout), hcom_cell_str(_cell_settings->pap_user),
+        ((_cell_settings->pap_password != NULL) && (_cell_settings->pap_password[0] != '\0')) ? "set" : "not set");
 
     if (_cell_settings->scan_mode)
     {

@@ -203,21 +203,21 @@ typedef struct mdwFreqChanPortPin_s mdwFreqChanPortPin_t;
 // exist in the STM32F777IIK6 we use.
 // See 'struct mdwFreqTimerInfo_s' for exact field usage.
 static mdwFreqTimerInfo_t _mdwFreqTimerInfoArray[] = {//   |--- bit-field---|---------------------- Fixed by hardware -----------------------|--------- Runtime Data ---------|
-                                                     //   #  32b 216 apb use    Base Addr       Clk Timer Enable      IRQ Vector*   Alt Func OvF Acv  Chan1 Chan2 Chan3 Chan4
-                                                     /* TIM1   */ {1, 0, 1, 1, 0, STM32_TIM1_BASE, RCC_APB2ENR_TIM1EN, 0, GPIO_AF1, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM2   */ {2, 1, 0, 0, 1, STM32_TIM2_BASE, RCC_APB1ENR_TIM2EN, STM32_IRQ_TIM2, GPIO_AF1, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM3   */ {3, 0, 0, 0, 1, STM32_TIM3_BASE, RCC_APB1ENR_TIM3EN, STM32_IRQ_TIM3, GPIO_AF2, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM4   */ {4, 0, 0, 0, 1, STM32_TIM4_BASE, RCC_APB1ENR_TIM4EN, STM32_IRQ_TIM4, GPIO_AF2, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM5   */ {5, 1, 0, 0, 1, STM32_TIM5_BASE, RCC_APB1ENR_TIM5EN, STM32_IRQ_TIM5, GPIO_AF2, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM6   */ {6, 0, 0, 0, 0, STM32_TIM6_BASE, RCC_APB1ENR_TIM6EN, STM32_IRQ_TIM6, 0, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM7   */ {7, 0, 0, 0, 0, STM32_TIM7_BASE, RCC_APB1ENR_TIM7EN, STM32_IRQ_TIM7, 0, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM8   */ {8, 0, 1, 1, 0, STM32_TIM8_BASE, RCC_APB2ENR_TIM8EN, 0, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM9   */ {9, 0, 1, 1, 1, STM32_TIM9_BASE, RCC_APB2ENR_TIM9EN, STM32_IRQ_TIM9, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM10  */ {10, 0, 1, 1, 1, STM32_TIM10_BASE, RCC_APB2ENR_TIM10EN, STM32_IRQ_TIM10, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM11  */ {11, 0, 1, 1, 1, STM32_TIM11_BASE, RCC_APB2ENR_TIM11EN, STM32_IRQ_TIM11, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM12  */ {12, 0, 0, 0, 1, STM32_TIM12_BASE, RCC_APB1ENR_TIM12EN, STM32_IRQ_TIM12, GPIO_AF9, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM13  */ {13, 0, 0, 0, 1, STM32_TIM13_BASE, RCC_APB1ENR_TIM13EN, STM32_IRQ_TIM13, GPIO_AF9, 0, 0, {NULL, NULL, NULL, NULL}},
-                                                     /* TIM14  */ {14, 0, 0, 0, 1, STM32_TIM14_BASE, RCC_APB1ENR_TIM14EN, STM32_IRQ_TIM14, GPIO_AF9, 0, 0, {NULL, NULL, NULL, NULL}}};
+                                                      //   #  32b 216 apb use    Base Addr       Clk Timer Enable      IRQ Vector*   Alt Func OvF Acv  Chan1 Chan2 Chan3 Chan4
+                                                      /* TIM1   */ {1, 0, 1, 1, 0, STM32_TIM1_BASE, RCC_APB2ENR_TIM1EN, 0, GPIO_AF1, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM2   */ {2, 1, 0, 0, 1, STM32_TIM2_BASE, RCC_APB1ENR_TIM2EN, STM32_IRQ_TIM2, GPIO_AF1, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM3   */ {3, 0, 0, 0, 1, STM32_TIM3_BASE, RCC_APB1ENR_TIM3EN, STM32_IRQ_TIM3, GPIO_AF2, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM4   */ {4, 0, 0, 0, 1, STM32_TIM4_BASE, RCC_APB1ENR_TIM4EN, STM32_IRQ_TIM4, GPIO_AF2, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM5   */ {5, 1, 0, 0, 1, STM32_TIM5_BASE, RCC_APB1ENR_TIM5EN, STM32_IRQ_TIM5, GPIO_AF2, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM6   */ {6, 0, 0, 0, 0, STM32_TIM6_BASE, RCC_APB1ENR_TIM6EN, STM32_IRQ_TIM6, 0, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM7   */ {7, 0, 0, 0, 0, STM32_TIM7_BASE, RCC_APB1ENR_TIM7EN, STM32_IRQ_TIM7, 0, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM8   */ {8, 0, 1, 1, 0, STM32_TIM8_BASE, RCC_APB2ENR_TIM8EN, 0, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM9   */ {9, 0, 1, 1, 1, STM32_TIM9_BASE, RCC_APB2ENR_TIM9EN, STM32_IRQ_TIM9, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM10  */ {10, 0, 1, 1, 1, STM32_TIM10_BASE, RCC_APB2ENR_TIM10EN, STM32_IRQ_TIM10, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM11  */ {11, 0, 1, 1, 1, STM32_TIM11_BASE, RCC_APB2ENR_TIM11EN, STM32_IRQ_TIM11, GPIO_AF3, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM12  */ {12, 0, 0, 0, 1, STM32_TIM12_BASE, RCC_APB1ENR_TIM12EN, STM32_IRQ_TIM12, GPIO_AF9, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM13  */ {13, 0, 0, 0, 1, STM32_TIM13_BASE, RCC_APB1ENR_TIM13EN, STM32_IRQ_TIM13, GPIO_AF9, 0, 0, {NULL, NULL, NULL, NULL}},
+                                                      /* TIM14  */ {14, 0, 0, 0, 1, STM32_TIM14_BASE, RCC_APB1ENR_TIM14EN, STM32_IRQ_TIM14, GPIO_AF9, 0, 0, {NULL, NULL, NULL, NULL}}};
 #define MEADOW_FREQ_TOTAL_TIMERS_AVAILABLE (sizeof(_mdwFreqTimerInfoArray) / sizeof(mdwFreqTimerInfo_t))
 
 // Unused Timers TIM1, TIM6, TIM7 and TIM8
