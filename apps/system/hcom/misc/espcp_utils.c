@@ -52,7 +52,7 @@
 /**
  * @brief Handle for the event queue.
  */
-static mqd_t espcp_events_queue_handle = (mqd_t) -1;
+static mqd_t _espcp_events_queue_handle = (mqd_t) -1;
 
 /****************************************************************************
  * Private Functions
@@ -101,7 +101,7 @@ void espcp_encode_uint32(uint32_t value, uint8_t *buffer)
  ****************************************************************************/
 int espcp_open_esp32_events_message_queue()
 {
-    if (espcp_events_queue_handle == (mqd_t) -1)
+    if (_espcp_events_queue_handle == (mqd_t) -1)
     {
         struct mq_attr queue_attributes = {0};
 
@@ -109,8 +109,8 @@ int espcp_open_esp32_events_message_queue()
         queue_attributes.mq_msgsize = ESPCP_EVENT_DATA_SIZE;
         queue_attributes.mq_flags = 0;
 
-        espcp_events_queue_handle = mq_open(ESPCP_EVENT_MESSAGE_QUEUE_NAME, O_RDWR | O_CREAT, 0666, &queue_attributes);
-        if (espcp_events_queue_handle == (mqd_t) -1)
+        _espcp_events_queue_handle = mq_open(ESPCP_EVENT_MESSAGE_QUEUE_NAME, O_RDWR | O_CREAT, 0666, &queue_attributes);
+        if (_espcp_events_queue_handle == (mqd_t) -1)
         {
             syslog(LOG_ERR, "Failed to open queue for sending event messages\n");
             return EXIT_FAILURE;
@@ -168,14 +168,14 @@ int espcp_queue_event_messages(uint8_t *message)
 {
     int result;
 
-    if (espcp_events_queue_handle == (mqd_t) -1)
+    if (_espcp_events_queue_handle == (mqd_t) -1)
     {
         syslog(LOG_ERR, "ESP32 events message queue is not opened\n");
         return -1;
     }
 
     // Send the message to the queue
-    result = mq_send(espcp_events_queue_handle, (const char *) message, ESPCP_EVENT_DATA_SIZE, ESPCP_DEFAULT_MESSAGE_PRIORITY);
+    result = mq_send(_espcp_events_queue_handle, (const char *) message, ESPCP_EVENT_DATA_SIZE, ESPCP_DEFAULT_MESSAGE_PRIORITY);
     if (result == -1)
     {
         syslog(LOG_ERR, "Failed to queue the event message\n");

@@ -116,7 +116,7 @@ struct meadow_watchdog_slot_s
 /*
  *  One entry per concurrently armed watchdog.
  */
-static struct meadow_watchdog_slot_s g_meadow_watchdogs[CONFIG_MEADOW_WATCHDOG_SLOTS];
+static struct meadow_watchdog_slot_s _meadow_watchdogs[CONFIG_MEADOW_WATCHDOG_SLOTS];
 
 /*
  * One work item per method, so that two watchdogs guarding different
@@ -124,7 +124,7 @@ static struct meadow_watchdog_slot_s g_meadow_watchdogs[CONFIG_MEADOW_WATCHDOG_S
  * is already queued replaces it, which here can only discard a duplicate of
  * the exception already pending for that same operation.
  */
-static struct work_s g_meadow_watchdog_work[MEADOW_WATCHDOG_METHOD_COUNT];
+static struct work_s _meadow_watchdog_work[MEADOW_WATCHDOG_METHOD_COUNT];
 
 /****************************************************************************
  * Private Functions
@@ -139,7 +139,7 @@ static struct work_s g_meadow_watchdog_work[MEADOW_WATCHDOG_METHOD_COUNT];
  *   expiry callback itself.
  *
  * Input Parameters:
- *   arg - The expired watchdog's entry in g_meadow_watchdog_work, whose
+ *   arg - The expired watchdog's entry in _meadow_watchdog_work, whose
  *         index is its meadow_watchdog_methods_e value.
  *
  * Returned Value:
@@ -152,7 +152,7 @@ static void meadow_watchdog_worker(void *arg)
     meadow_watchdog_methods_e method;
     espcp_status_codes_t status;
 
-    method = (meadow_watchdog_methods_e) (work - g_meadow_watchdog_work);
+    method = (meadow_watchdog_methods_e) (work - _meadow_watchdog_work);
     syslog(
         LOG_ERR,
         "Detected a network deadlock in method %" PRIu32 ".  Propagating "
@@ -212,16 +212,16 @@ static void meadow_watchdog_expired(wdparm_t arg)
     //  make once it unwinds is ignored.
     //
     flags = enter_critical_section();
-    method = g_meadow_watchdogs[index].method;
-    g_meadow_watchdogs[index].generation++;
-    g_meadow_watchdogs[index].inuse = false;
+    method = _meadow_watchdogs[index].method;
+    _meadow_watchdogs[index].generation++;
+    _meadow_watchdogs[index].inuse = false;
     leave_critical_section(flags);
 
     if ((unsigned int) method >= MEADOW_WATCHDOG_METHOD_COUNT)
     {
         return;
     }
-    work_queue(LPWORK, &g_meadow_watchdog_work[method], meadow_watchdog_worker, &g_meadow_watchdog_work[method], 0);
+    work_queue(LPWORK, &_meadow_watchdog_work[method], meadow_watchdog_worker, &_meadow_watchdog_work[method], 0);
 }
 
 /****************************************************************************
@@ -265,11 +265,11 @@ meadow_watchdog_t meadow_watchdog_activate(uint32_t timeout, meadow_watchdog_met
     flags = enter_critical_section();
     for (slot = 0; slot < CONFIG_MEADOW_WATCHDOG_SLOTS; slot++)
     {
-        if (!g_meadow_watchdogs[slot].inuse)
+        if (!_meadow_watchdogs[slot].inuse)
         {
-            g_meadow_watchdogs[slot].inuse = true;
-            g_meadow_watchdogs[slot].method = method;
-            generation = g_meadow_watchdogs[slot].generation;
+            _meadow_watchdogs[slot].inuse = true;
+            _meadow_watchdogs[slot].method = method;
+            generation = _meadow_watchdogs[slot].generation;
             break;
         }
     }
@@ -291,13 +291,13 @@ meadow_watchdog_t meadow_watchdog_activate(uint32_t timeout, meadow_watchdog_met
     //  rest of the structure, so there is nothing to clear here - clearing it
     //  would be what corrupts the timer list if the slot were still linked.
     //
-    ret = wd_start(&g_meadow_watchdogs[slot].wdog, MSEC2TICK(timeout), meadow_watchdog_expired, (wdparm_t) slot);
+    ret = wd_start(&_meadow_watchdogs[slot].wdog, MSEC2TICK(timeout), meadow_watchdog_expired, (wdparm_t) slot);
     if (ret < 0)
     {
         syslog(LOG_ERR, "Failed to activate watchdog: %d\n", ret);
         flags = enter_critical_section();
-        g_meadow_watchdogs[slot].generation++;
-        g_meadow_watchdogs[slot].inuse = false;
+        _meadow_watchdogs[slot].generation++;
+        _meadow_watchdogs[slot].inuse = false;
         leave_critical_section(flags);
 
         return (MEADOW_WATCHDOG_NO_SLOT);
@@ -336,7 +336,7 @@ void meadow_watchdog_deactivate(meadow_watchdog_t watchdog)
         return;
     }
 
-    slot = &g_meadow_watchdogs[index];
+    slot = &_meadow_watchdogs[index];
     flags = enter_critical_section();
     //
     //  A handle left over from an earlier use of this slot is ignored.  Its

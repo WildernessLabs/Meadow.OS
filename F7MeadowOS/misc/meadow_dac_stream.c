@@ -82,7 +82,7 @@
  * it when its stream is stopped.
  */
 
-static sem_t g_dac_space[MEADOW_DAC_NCHANNELS] = {NXSEM_INITIALIZER(0, SEM_PRIO_NONE), NXSEM_INITIALIZER(0, SEM_PRIO_NONE)};
+static sem_t _dac_space[MEADOW_DAC_NCHANNELS] = {NXSEM_INITIALIZER(0, SEM_PRIO_NONE), NXSEM_INITIALIZER(0, SEM_PRIO_NONE)};
 
 /****************************************************************************
  * Private Functions
@@ -101,10 +101,10 @@ void meadow_dac_space_post(int index)
 {
     int value = 0;
 
-    nxsem_get_value(&g_dac_space[index], &value);
+    nxsem_get_value(&_dac_space[index], &value);
     if (value < 1)
     {
-        nxsem_post(&g_dac_space[index]);
+        nxsem_post(&_dac_space[index]);
     }
 }
 
@@ -494,7 +494,7 @@ int meadow_dac_stream_write(uint8_t pinid, const uint16_t *samples, uint32_t cou
             return (int) taken;
         }
 
-        ret = nxsem_tickwait(&g_dac_space[index], (uint32_t) (deadline - now));
+        ret = nxsem_tickwait(&_dac_space[index], (uint32_t) (deadline - now));
         if (ret < 0 && ret != -ETIMEDOUT)
         {
             /* Interrupted, for example because the app is being stopped */

@@ -336,7 +336,7 @@ static void meadow_measure_freq_enable(const uint32_t timerBase)
 // The following returns the specified timer's information or NULL
 static mdwFreqTimerInfo_t *meadow_measure_freq_chk_get_timer_info(const uint32_t timerNumb)
 {
-    mdwFreqTimerInfo_t *timerInfo = &(mdwFreqTimerInfoArray[timerNumb - 1]);
+    mdwFreqTimerInfo_t *timerInfo = &(_mdwFreqTimerInfoArray[timerNumb - 1]);
     if (timerInfo->timerUsable)
     {
         return timerInfo;
@@ -461,13 +461,13 @@ static uint8_t meadow_measure_freq_verify_portpin_get_chan(const uint32_t timerN
         syslog(LOG_MDIAG, "--->%s@%d  This is a F7FeatherV1\n", __FILE__, __LINE__);
 #endif
         // Find offset to top of array
-        uint8_t *featherArrayTop = &validF7v1GpioArray[gpioArrayOff][0];
+        uint8_t *featherArrayTop = &_validF7v1GpioArray[gpioArrayOff][0];
 
         // We now have the right channel look for the GPIO match. Bound the
         // scan by the real entry count, not the fixed row size -- GPIO_PORTA |
         // GPIO_PIN0 encodes as 0, identical to an unfilled slot's implicit
         // zero-fill, so scanning past the real entries risks a false PA0 match.
-        uint8_t validEntryCount = validF7v1GpioArrayCount[gpioArrayOff];
+        uint8_t validEntryCount = _validF7v1GpioArrayCount[gpioArrayOff];
         for (entryCnt = 0; entryCnt < validEntryCount; entryCnt++)
         {
             entryPtr = featherArrayTop + entryCnt;
@@ -494,12 +494,12 @@ static uint8_t meadow_measure_freq_verify_portpin_get_chan(const uint32_t timerN
     else if (hardwareVersion == MEADOW_F7_HW_VERSION_NUMB_F7V2)
     {
         // Find offset to top of array
-        uint8_t *featherArrayTop = &validF7v2GpioArray[gpioArrayOff][0];
+        uint8_t *featherArrayTop = &_validF7v2GpioArray[gpioArrayOff][0];
 
         // We know we have the right channel so we need to look for the GPIO
         // match. Bound the scan by the real entry count, not the fixed row
         // size -- see the matching comment in the F7v1 branch above.
-        uint8_t validEntryCount = validF7v2GpioArrayCount[gpioArrayOff];
+        uint8_t validEntryCount = _validF7v2GpioArrayCount[gpioArrayOff];
         for (entryCnt = 0; entryCnt < validEntryCount; entryCnt++)
         {
             entryPtr = featherArrayTop + entryCnt;
@@ -537,7 +537,7 @@ static uint8_t meadow_measure_freq_verify_portpin_get_chan(const uint32_t timerN
     // We need to trust the the users have some idea of what they are doing.
 
     // Get top of array
-    mdwFreqChanPortPin_t *ccmArrayTop = &validStm32F7GpioArray[gpioArrayOff][0];
+    mdwFreqChanPortPin_t *ccmArrayTop = &_validStm32F7GpioArray[gpioArrayOff][0];
     mdwFreqChanPortPin_t *ccmEntryPtr;
 
     // Look for a port and pin match

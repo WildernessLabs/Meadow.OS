@@ -107,12 +107,12 @@
 // effects the count. Either add 1 or subtract 1 or no change
 
 // This is not a new idea, its been around for years.
-static int rotEncLookup[] = {// Notice the values forward and backward match
+static int _rotEncLookup[] = {// Notice the values forward and backward match
                              0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0};
 
 // All F7 possible input data register addresses, used for ISR access to read
 // GPIO state value.
-static uint32_t rotencInputDataReg[] = {
+static uint32_t _rotencInputDataReg[] = {
     STM32_GPIOA_IDR, STM32_GPIOB_IDR, STM32_GPIOC_IDR, STM32_GPIOD_IDR, STM32_GPIOE_IDR, STM32_GPIOF_IDR, STM32_GPIOG_IDR, STM32_GPIOH_IDR, STM32_GPIOI_IDR, STM32_GPIOJ_IDR, STM32_GPIOK_IDR,
 };
 
@@ -167,7 +167,7 @@ static void rotenc_calc_dir_count(rotaryEncoderInfo_t *rotaryEncoderInfo, uint32
     rotaryEncoderInfo->lookupOff = lookupOff;
 
     // Use the new state bits to lookup direction (only 3 possible values)
-    int newDir = rotEncLookup[lookupOff];
+    int newDir = _rotEncLookup[lookupOff];
 
     switch (newDir)
     {
@@ -446,8 +446,8 @@ int meadow_rotary_encoder_config(rotEncConfigParms_t *cfg)
     rotaryEncoderInfo->pinInfoB = pinDesignationB;
 
     // Find the correct static offset for both GPIOs
-    rotaryEncoderInfo->idrAddressA = rotencInputDataReg[cfg->portA];
-    rotaryEncoderInfo->idrAddressB = rotencInputDataReg[cfg->portB];
+    rotaryEncoderInfo->idrAddressA = _rotencInputDataReg[cfg->portA];
+    rotaryEncoderInfo->idrAddressB = _rotencInputDataReg[cfg->portB];
 
     // cfgset contains 20-bits of data. It is required by the Nuttx stm32_gpiosetevent
     // function. If the 20 bits of data are not correct, this Nuttx function will

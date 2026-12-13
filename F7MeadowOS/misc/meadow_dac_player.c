@@ -141,13 +141,13 @@ struct meadow_dac_player_s
 
 /* KSDATAFORMAT_SUBTYPE_PCM, the sub-format GUID of an extensible PCM file */
 
-static const uint8_t g_dac_wav_pcm_guid[16] = {0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71};
+static const uint8_t _dac_wav_pcm_guid[16] = {0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00, 0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71};
 
 /* The number given to the last stream the player started; 0 is never used.
  * Changed under the driver lock.
  */
 
-static uint32_t g_dac_player_owner;
+static uint32_t _dac_player_owner;
 
 /****************************************************************************
  * Private Functions
@@ -271,7 +271,7 @@ static int meadow_dac_player_parse(struct meadow_dac_player_s *pl)
 
             if (tag == MEADOW_DAC_WAV_EXTENSIBLE)
             {
-                if (n < MEADOW_DAC_WAV_FMT_MAX || memcmp(hdr + 24, g_dac_wav_pcm_guid, 16) != 0)
+                if (n < MEADOW_DAC_WAV_FMT_MAX || memcmp(hdr + 24, _dac_wav_pcm_guid, 16) != 0)
                 {
                     return -ENOTSUP;
                 }
@@ -613,12 +613,12 @@ int meadow_dac_play_file(uint8_t pinid, const char *path, uint32_t flags)
     pl->loop = (flags & MEADOW_DAC_PLAY_LOOP) != 0;
 
     nxmutex_lock(&g_dac_lock);
-    if (++g_dac_player_owner == 0)
+    if (++_dac_player_owner == 0)
     {
-        g_dac_player_owner = 1;
+        _dac_player_owner = 1;
     }
 
-    pl->owner = g_dac_player_owner;
+    pl->owner = _dac_player_owner;
     nxmutex_unlock(&g_dac_lock);
 
     /* A stream at the file's rate with the default ring, owned by the player.

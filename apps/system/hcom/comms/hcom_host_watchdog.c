@@ -52,7 +52,7 @@
 /****************************************************************************
  * Private Data
  ****************************************************************************/
-static struct work_s wdog_work_queue;
+static struct work_s _wdog_work_queue;
 static bool _shutting_down;
 static hcom_dnld_shared_t *_dnldShared;
 
@@ -74,7 +74,7 @@ int hcom_host_watchdog_dnld_starting(hcom_dnld_shared_t *dnldShared)
     _shutting_down = false;
 
     // One time setup
-    memset(&wdog_work_queue, 0, sizeof(struct work_s));
+    memset(&_wdog_work_queue, 0, sizeof(struct work_s));
     return OK;
 }
 
@@ -182,7 +182,7 @@ int hcom_host_watchdog_dnld_timer_set_delay(time_t delayInSeconds)
     int ret;
 
     // Wrote like this to allow breakpoint
-    ret = work_queue(USRWORK, &wdog_work_queue, hcom_host_watchdog_worker, NULL, SEC2TICK(delayInSeconds));
+    ret = work_queue(USRWORK, &_wdog_work_queue, hcom_host_watchdog_worker, NULL, SEC2TICK(delayInSeconds));
     return ret;
 }
 
@@ -193,14 +193,14 @@ int hcom_host_watchdog_dnld_timer_set_delay(time_t delayInSeconds)
 void hcom_host_watchdog_dnld_timer_cancel()
 {
     // syslog(LOG_INFO, "%s@%d-Cancelling the watchdog timer, ptr:%p\n",
-    //   __FILE__, __LINE__, wdog_work_queue.worker);
+    //   __FILE__, __LINE__, _wdog_work_queue.worker);
 
     // If worker is not active return. Otherwise cancel the work
-    if (work_available(&wdog_work_queue))
+    if (work_available(&_wdog_work_queue))
     {
         return;
     }
 
     // Only possible error is -ENOENT no such work queued, we can ignore
-    work_cancel(USRWORK, &wdog_work_queue);
+    work_cancel(USRWORK, &_wdog_work_queue);
 }

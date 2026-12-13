@@ -80,7 +80,7 @@ static int overload_main(int argc, char *argv[]);
 #endif
 
 #ifdef CONFIG_USR_WORK_TESTS
-static struct work_s qtest_work_queue;
+static struct work_s _qtest_work_queue;
 static FAR void *diag_misc_tests_verify_thread(FAR void *arg);
 
 #endif
@@ -308,7 +308,7 @@ static int diag_misc_tests_verify_usrwork_set_delay(int delayInSeconds, void *ar
     {
         // Set the delay and wait for the callback
         ret = work_queue(
-            USRWORK, &qtest_work_queue, diag_misc_tests_verify_usrwork_callback,
+            USRWORK, &_qtest_work_queue, diag_misc_tests_verify_usrwork_callback,
             NULL, // No string so NULL
             SEC2TICK(delayInSeconds));
         return ret;
@@ -321,7 +321,7 @@ static int diag_misc_tests_verify_usrwork_set_delay(int delayInSeconds, void *ar
         snprintf(txtBuf, HCOM_USRWORK_QUEUE_TEXT_BUFFER_SIZE, "This text for CLI via USRWORK callback (TID:%d, PID:%d)", gettid(), getpid());
     }
 
-    ret = work_queue(USRWORK, &qtest_work_queue, diag_misc_tests_verify_usrwork_callback, (void *) txtBuf, SEC2TICK(delayInSeconds));
+    ret = work_queue(USRWORK, &_qtest_work_queue, diag_misc_tests_verify_usrwork_callback, (void *) txtBuf, SEC2TICK(delayInSeconds));
     return ret;
 }
 
@@ -381,7 +381,7 @@ static FAR void *diag_misc_tests_verify_thread(FAR void *arg)
         //----------------------------------------------------------------
         case 2:
             // Check if usrwork crashes OS when time cancelled
-            ret = work_cancel(USRWORK, &qtest_work_queue);
+            ret = work_cancel(USRWORK, &_qtest_work_queue);
             syslog(LOG_MTEST, "%s@%d-Cancelled USRWORK via work_cancel(), ret:%d\n", __FILE__, __LINE__, ret);
             usleep(20 * 1000);
             break;

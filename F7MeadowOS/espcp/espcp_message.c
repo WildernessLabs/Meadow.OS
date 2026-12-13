@@ -230,7 +230,7 @@ typedef struct meadow_debug_mapping_s meadow_debug_mapping_t;
 /**
  *  @brief Mapping of the status code enum to the a text representation of the status code.
  */
-static meadow_debug_mapping_t status_codes[] = {
+static meadow_debug_mapping_t _status_codes[] = {
     {espcp_status_codes_completed_ok, "espcp_status_codes_completed_ok"},
     {espcp_status_codes_crc_error, "espcp_status_codes_crc_error"},
     {espcp_status_codes_restart, "espcp_status_codes_restart"},
@@ -299,7 +299,7 @@ static meadow_debug_mapping_t status_codes[] = {
 /**
  *  @brief Mapping of the ESP32 interfaces enum to the a text representation of the ESP32 interfaces.
  */
-static meadow_debug_mapping_t interfaces[] = {
+static meadow_debug_mapping_t _interfaces[] = {
     {espcp_esp32_interfaces_none, "espcp_esp32_interfaces_none"},
     {espcp_esp32_interfaces_wi_fi, "espcp_esp32_interfaces_wi_fi"},
     {espcp_esp32_interfaces_blue_tooth, "espcp_esp32_interfaces_blue_tooth"},
@@ -312,7 +312,7 @@ static meadow_debug_mapping_t interfaces[] = {
 /**
  *  @brief Mapping of the WiFi function enum to the a text representation of the WiFi function.
  */
-static meadow_debug_mapping_t wifi_functions[] = {
+static meadow_debug_mapping_t _wifi_functions[] = {
     {espcp_wi_fi_function_start_wi_fi_interface, "espcp_wi_fi_function_start_wi_fi_interface"},
     {espcp_wi_fi_function_stop_wi_fi_interface, "espcp_wi_fi_function_stop_wi_fi_interface"},
     {espcp_wi_fi_function_connect_to_access_point, "espcp_wi_fi_function_connect_to_access_point"},
@@ -367,7 +367,7 @@ static meadow_debug_mapping_t wifi_functions[] = {
 /**
  *  @brief Mapping of the system function enum to the a text representation of the system function.
  */
-static meadow_debug_mapping_t system_functions[] = {
+static meadow_debug_mapping_t _system_functions[] = {
     {espcp_system_function_get_configuration, "espcp_system_function_get_configuration"},
     {espcp_system_function_set_configuration_item, "espcp_system_function_set_configuration_item"},
     {espcp_system_function_deep_sleep, "espcp_system_function_deep_sleep"},
@@ -391,7 +391,7 @@ static meadow_debug_mapping_t system_functions[] = {
 /**
  *  @brief Mapping of the transport function enum to the a text representation of the transport function.
  */
-static meadow_debug_mapping_t transport_functions[] = {
+static meadow_debug_mapping_t _transport_functions[] = {
     {espcp_transport_function_response_ready, "espcp_transport_function_response_ready"},
     {espcp_transport_function_send_response, "espcp_transport_function_send_response"},
     {espcp_transport_function_kill_nuttx_thread, "espcp_transport_function_kill_nuttx_thread"},
@@ -400,7 +400,7 @@ static meadow_debug_mapping_t transport_functions[] = {
 /**
  *  @brief Mapping of the Bluetooth function enum to the a text representation of the Bluetooth function.
  */
-static meadow_debug_mapping_t bluetooth_functions[] = {
+static meadow_debug_mapping_t _bluetooth_functions[] = {
     {espcp_bluetooth_function_start, "espcp_bluetooth_function_start"},
     {espcp_bluetooth_function_stop, "espcp_bluetooth_function_stop"},
     {espcp_bluetooth_function_get_handles, "espcp_bluetooth_function_get_handles"},
@@ -417,7 +417,7 @@ static meadow_debug_mapping_t bluetooth_functions[] = {
 /**
  *  @brief Mapping of the message type enum to the a text representation of the message type.
  */
-static meadow_debug_mapping_t message_types[] = {
+static meadow_debug_mapping_t _message_types[] = {
     {espcp_message_types_ack, "espcp_message_types_ack"},
     {espcp_message_types_nak, "espcp_message_types_nak"},
     {espcp_message_types_reset, "espcp_message_types_reset"},
@@ -435,7 +435,7 @@ static meadow_debug_mapping_t message_types[] = {
 /**
  *  @brief, Somewhere to store dynamic messages.
  */
-static char meadow_debug_message_buffer[MEADOW_DEBUG_MESSAGE_BUFFER_LENGTH];
+static char _meadow_debug_message_buffer[MEADOW_DEBUG_MESSAGE_BUFFER_LENGTH];
 
 /**
  *  @brief Lookup the uint32_t value and convert it to a text representation using the mapping table.
@@ -461,8 +461,8 @@ static char *lookup_value(uint32_t value, meadow_debug_mapping_t table[], uint32
     }
     if (result == NULL)
     {
-        snprintf(meadow_debug_message_buffer, MEADOW_DEBUG_MESSAGE_BUFFER_LENGTH, "Unknown value %" PRIu32, value);
-        result = meadow_debug_message_buffer;
+        snprintf(_meadow_debug_message_buffer, MEADOW_DEBUG_MESSAGE_BUFFER_LENGTH, "Unknown value %" PRIu32, value);
+        result = _meadow_debug_message_buffer;
     }
     return (result);
 }
@@ -475,8 +475,8 @@ void espcp_dump_message(espcp_message_t *message)
     MEADOW_TRACE_INFORMATION("\n");
     MEADOW_TRACE_INFORMATION("********************** Message Details **********************\n");
     MEADOW_TRACE_INFORMATION("\n");
-    MEADOW_TRACE_INFORMATION("Message type: 0x%02x (%s)\n", message->message_type, lookup_value(message->message_type, message_types, sizeof(message_types) / sizeof(meadow_debug_mapping_t)));
-    MEADOW_TRACE_INFORMATION("ESP32 Interface: 0x%02x (%s)\n", message->interface, lookup_value(message->interface, interfaces, sizeof(interfaces) / sizeof(meadow_debug_mapping_t)));
+    MEADOW_TRACE_INFORMATION("Message type: 0x%02x (%s)\n", message->message_type, lookup_value(message->message_type, _message_types, sizeof(_message_types) / sizeof(meadow_debug_mapping_t)));
+    MEADOW_TRACE_INFORMATION("ESP32 Interface: 0x%02x (%s)\n", message->interface, lookup_value(message->interface, _interfaces, sizeof(_interfaces) / sizeof(meadow_debug_mapping_t)));
     MEADOW_TRACE_INFORMATION("Message ID: 0x%08" PRIx32 "\n", message->message_id);
     MEADOW_TRACE_INFORMATION("Packet offset (length): %d (%d) bytes\n", message->packet_offset, message->packet_length);
     //
@@ -493,25 +493,25 @@ void espcp_dump_message(espcp_message_t *message)
     {
         case espcp_esp32_interfaces_wired_ethernet:
         case espcp_esp32_interfaces_wi_fi:
-            mapping = wifi_functions;
-            mapping_length = sizeof(wifi_functions);
+            mapping = _wifi_functions;
+            mapping_length = sizeof(_wifi_functions);
             break;
         case espcp_esp32_interfaces_system:
-            mapping = system_functions;
-            mapping_length = sizeof(system_functions);
+            mapping = _system_functions;
+            mapping_length = sizeof(_system_functions);
             break;
         case espcp_esp32_interfaces_transport:
-            mapping = transport_functions;
-            mapping_length = sizeof(transport_functions);
+            mapping = _transport_functions;
+            mapping_length = sizeof(_transport_functions);
             break;
         case espcp_esp32_interfaces_blue_tooth:
-            mapping = bluetooth_functions;
-            mapping_length = sizeof(bluetooth_functions);
+            mapping = _bluetooth_functions;
+            mapping_length = sizeof(_bluetooth_functions);
             break;
     }
     mapping_length /= sizeof(meadow_debug_mapping_t);
     MEADOW_TRACE_INFORMATION("Function: 0x%08" PRIx32 " (%s)\n", message->function, lookup_value(message->function, mapping, mapping_length));
-    MEADOW_TRACE_INFORMATION("Status code: 0x%08" PRIx32 " (%s)\n", message->status_code, lookup_value(message->status_code, status_codes, sizeof(status_codes) / sizeof(meadow_debug_mapping_t)));
+    MEADOW_TRACE_INFORMATION("Status code: 0x%08" PRIx32 " (%s)\n", message->status_code, lookup_value(message->status_code, _status_codes, sizeof(_status_codes) / sizeof(meadow_debug_mapping_t)));
     MEADOW_TRACE_INFORMATION("Payload length: %" PRIu32 "\n", message->payload_length);
     MEADOW_TRACE_INFORMATION("\n");
     MEADOW_TRACE_INFORMATION("************************************************************\n");

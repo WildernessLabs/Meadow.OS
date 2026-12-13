@@ -15,7 +15,7 @@
     #define MEADOW_CLOUD_PRIVATE_KEY_FILE "meadow_cloud_private.pem"
     #define MEADOW_CLOUD_PUBLIC_KEY_FILE "meadow_cloud_public.pem"
 
-static int private_key_buf_size = 0;
+static int _private_key_buf_size = 0;
 
 int meadow_cloud_provision(FAR const char *private_key_buf, int private_key_len, FAR const char *public_key_buf, int public_key_len, FAR void *unused)
 {
@@ -42,19 +42,19 @@ int meadow_cloud_retrieve_private_key(FAR const char **private_key_buf_ptr, int 
         return -1;
     }
 
-    private_key_buf_size = length;
+    _private_key_buf_size = length;
     *len = length;
     return 0;
 }
 
 int meadow_cloud_release_private_key(char ** const private_key_buf_ptr)
 {
-    if (private_key_buf_size == 0)
+    if (_private_key_buf_size == 0)
     {
         PANIC(); // release without retrieve
     }
 
-    memset(*private_key_buf_ptr, 0, private_key_buf_size);
+    memset(*private_key_buf_ptr, 0, _private_key_buf_size);
     free(*private_key_buf_ptr);
     *private_key_buf_ptr = NULL;
     return 0;

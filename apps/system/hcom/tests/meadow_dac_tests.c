@@ -200,7 +200,7 @@
     #define DAC_TEST_WAV_SUBDIR "dactest"
     #define DAC_TEST_USER_WAV "/meadow0/dactest.wav"
 
-/* Indexes into g_dac_test_wavs[] */
+/* Indexes into _dac_test_wavs[] */
 
     #define DAC_TEST_WAV_T16 0  /* -v 25, 26, 30 */
     #define DAC_TEST_WAV_T8 1   /* -v 27 */
@@ -233,20 +233,20 @@ struct dac_test_wav_s
  * Private Data
  ****************************************************************************/
 
-static const uint32_t g_dac_test_steps[] = {0, 1024, 2048, 3072, DAC_TEST_MAX_VALUE};
+static const uint32_t _dac_test_steps[] = {0, 1024, 2048, 3072, DAC_TEST_MAX_VALUE};
 
-    #define DAC_TEST_NSTEPS (sizeof(g_dac_test_steps) / sizeof(g_dac_test_steps[0]))
+    #define DAC_TEST_NSTEPS (sizeof(_dac_test_steps) / sizeof(_dac_test_steps[0]))
 
 /* One cycle of a full-scale sine wave, 60 samples */
 
-static const uint16_t g_dac_test_sine[DAC_TEST_SINE_SAMPLES] = {2048, 2262, 2473, 2680, 2880, 3071, 3251, 3418, 3569, 3704, 3821, 3918, 3995, 4050, 4084, 4095, 4084, 4050, 3995, 3918, 3821, 3704, 3569, 3418, 3251, 3071, 2880, 2680, 2473, 2262,
+static const uint16_t _dac_test_sine[DAC_TEST_SINE_SAMPLES] = {2048, 2262, 2473, 2680, 2880, 3071, 3251, 3418, 3569, 3704, 3821, 3918, 3995, 4050, 4084, 4095, 4084, 4050, 3995, 3918, 3821, 3704, 3569, 3418, 3251, 3071, 2880, 2680, 2473, 2262,
                                                                 2048, 1833, 1622, 1415, 1215, 1024, 844,  677,  526,  391,  274,  177,  100,  45,   11,   0,    11,   45,   100,  177,  274,  391,  526,  677,  844,  1024, 1215, 1415, 1622, 1833};
 
 /* The file player tests' .WAV files. 1 kHz at 16,000 Hz is 16 samples a
  * cycle, so the 0.5 s loop file holds whole cycles and loops seamlessly.
  */
 
-static const struct dac_test_wav_s g_dac_test_wavs[] = {
+static const struct dac_test_wav_s _dac_test_wavs[] = {
     {"t16.wav", 1, 16, 16000, 3 * 16000, 500, 1000, 2000, 0}, {"t8.wav", 1, 8, 8000, 3 * 8000, 500, 1000, 2000, 0}, {"st.wav", 2, 16, 22050, 3 * 22050, 500, 0, 0, 750}, {"loop.wav", 1, 16, 16000, 8000, 1000, 0, 0, 0}, {"fast.wav", 2, 16, 48000, 5 * 48000, 500, 0, 0, 1000}};
 
 /****************************************************************************
@@ -448,17 +448,17 @@ static void dac_test_steps(uint8_t pinid, bool buffered)
 
     for (i = 0; i < DAC_TEST_NSTEPS; i++)
     {
-        ret = meadow_dac_write(pinid, g_dac_test_steps[i]);
+        ret = meadow_dac_write(pinid, _dac_test_steps[i]);
         if (ret < 0)
         {
-            syslog(LOG_MTEST, "    FAIL: write %lu returned %d\n", (unsigned long) g_dac_test_steps[i], ret);
+            syslog(LOG_MTEST, "    FAIL: write %lu returned %d\n", (unsigned long) _dac_test_steps[i], ret);
             failures++;
             continue;
         }
 
-        snprintf(label, sizeof(label), "Value %4lu", (unsigned long) g_dac_test_steps[i]);
-        dac_test_log_expected(label, g_dac_test_steps[i], buffered);
-        dac_test_check_value("read back", pinid, g_dac_test_steps[i], &failures);
+        snprintf(label, sizeof(label), "Value %4lu", (unsigned long) _dac_test_steps[i]);
+        dac_test_log_expected(label, _dac_test_steps[i], buffered);
+        dac_test_check_value("read back", pinid, _dac_test_steps[i], &failures);
         sleep(DAC_TEST_HOLD_SECONDS);
     }
 
@@ -537,7 +537,7 @@ static void dac_test_close_all(void)
  * Stepping through it 2 or 4 samples at a time gives 1 kHz or 2 kHz.
  */
 
-static const uint16_t g_dac_test_tone[DAC_TEST_TONE_SAMPLES] = {2048, 2181, 2315, 2447, 2577, 2706, 2831, 2953, 3071, 3185, 3294, 3398, 3495, 3587, 3672, 3750, 3821, 3884, 3939, 3986, 4025, 4056, 4077, 4091, 4095, 4091, 4077, 4056, 4025, 3986, 3939, 3884,
+static const uint16_t _dac_test_tone[DAC_TEST_TONE_SAMPLES] = {2048, 2181, 2315, 2447, 2577, 2706, 2831, 2953, 3071, 3185, 3294, 3398, 3495, 3587, 3672, 3750, 3821, 3884, 3939, 3986, 4025, 4056, 4077, 4091, 4095, 4091, 4077, 4056, 4025, 3986, 3939, 3884,
                                                                 3821, 3750, 3672, 3587, 3495, 3398, 3294, 3185, 3071, 2953, 2831, 2706, 2577, 2447, 2315, 2181, 2048, 1914, 1780, 1648, 1518, 1389, 1264, 1142, 1024, 910,  801,  697,  600,  508,  423,  345,
                                                                 274,  211,  156,  109,  70,   39,   18,   4,    0,    4,    18,   39,   70,   109,  156,  211,  274,  345,  423,  508,  600,  697,  801,  910,  1024, 1142, 1264, 1389, 1518, 1648, 1780, 1914};
 
@@ -643,7 +643,7 @@ static void dac_test_wave_api(void)
     meadow_dac_close(DAC_TEST_PIN_A00);
     meadow_dac_close(DAC_TEST_PIN_A01);
 
-    dac_test_check("start before open", dac_test_start_buffer(DAC_TEST_PIN_A00, g_dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_SINE_RATE, NULL), -EBADF, &failures);
+    dac_test_check("start before open", dac_test_start_buffer(DAC_TEST_PIN_A00, _dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_SINE_RATE, NULL), -EBADF, &failures);
     dac_test_check("stop before open", meadow_dac_wave_stop(DAC_TEST_PIN_A00), -EBADF, &failures);
 
     dac_test_check("open A00", meadow_dac_open(DAC_TEST_PIN_A00, 0), OK, &failures);
@@ -658,10 +658,10 @@ static void dac_test_wave_api(void)
     dac_test_wave_init(&wave, 0, DAC_TEST_TRI_RATE);
     dac_test_check("unknown type", meadow_dac_wave_start(DAC_TEST_PIN_A00, &wave), -EINVAL, &failures);
 
-    dac_test_check("rate 0", dac_test_start_buffer(DAC_TEST_PIN_A00, g_dac_test_sine, DAC_TEST_SINE_SAMPLES, 0, NULL), -EINVAL, &failures);
-    dac_test_check("rate above 1,000,000", dac_test_start_buffer(DAC_TEST_PIN_A00, g_dac_test_sine, DAC_TEST_SINE_SAMPLES, 1000001, NULL), -EINVAL, &failures);
-    dac_test_check("count 0", dac_test_start_buffer(DAC_TEST_PIN_A00, g_dac_test_sine, 0, DAC_TEST_SINE_RATE, NULL), -EINVAL, &failures);
-    dac_test_check("count above 8192", dac_test_start_buffer(DAC_TEST_PIN_A00, g_dac_test_sine, DAC_TEST_WAVE_MAX_SAMPLES + 1, DAC_TEST_SINE_RATE, NULL), -EINVAL, &failures);
+    dac_test_check("rate 0", dac_test_start_buffer(DAC_TEST_PIN_A00, _dac_test_sine, DAC_TEST_SINE_SAMPLES, 0, NULL), -EINVAL, &failures);
+    dac_test_check("rate above 1,000,000", dac_test_start_buffer(DAC_TEST_PIN_A00, _dac_test_sine, DAC_TEST_SINE_SAMPLES, 1000001, NULL), -EINVAL, &failures);
+    dac_test_check("count 0", dac_test_start_buffer(DAC_TEST_PIN_A00, _dac_test_sine, 0, DAC_TEST_SINE_RATE, NULL), -EINVAL, &failures);
+    dac_test_check("count above 8192", dac_test_start_buffer(DAC_TEST_PIN_A00, _dac_test_sine, DAC_TEST_WAVE_MAX_SAMPLES + 1, DAC_TEST_SINE_RATE, NULL), -EINVAL, &failures);
     dac_test_check("NULL samples", dac_test_start_buffer(DAC_TEST_PIN_A00, NULL, DAC_TEST_SINE_SAMPLES, DAC_TEST_SINE_RATE, NULL), -EINVAL, &failures);
     dac_test_check("a sample above 4095", dac_test_start_buffer(DAC_TEST_PIN_A00, bad, 4, DAC_TEST_SINE_RATE, NULL), -EINVAL, &failures);
 
@@ -678,20 +678,20 @@ static void dac_test_wave_api(void)
 
     /* A real waveform */
 
-    dac_test_check("start a sine on A00", dac_test_start_buffer(DAC_TEST_PIN_A00, g_dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_SINE_RATE, &actual), OK, &failures);
+    dac_test_check("start a sine on A00", dac_test_start_buffer(DAC_TEST_PIN_A00, _dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_SINE_RATE, &actual), OK, &failures);
     dac_test_check("actual rate is 60000", (int) actual, DAC_TEST_SINE_RATE, &failures);
 
     changes = dac_test_output_changes(DAC_TEST_PIN_A00);
     dac_test_check("A00 output changes while playing", changes, true, &failures);
 
-    dac_test_check("start again on the same channel", dac_test_start_buffer(DAC_TEST_PIN_A00, g_dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_SINE_RATE, NULL), -EBUSY, &failures);
+    dac_test_check("start again on the same channel", dac_test_start_buffer(DAC_TEST_PIN_A00, _dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_SINE_RATE, NULL), -EBUSY, &failures);
     dac_test_check("write during a waveform", meadow_dac_write(DAC_TEST_PIN_A00, 0), -EBUSY, &failures);
 
     /* The second channel shares TIM6 */
 
     dac_test_check("open A01", meadow_dac_open(DAC_TEST_PIN_A01, 0), OK, &failures);
-    dac_test_check("start A01 at a different rate", dac_test_start_buffer(DAC_TEST_PIN_A01, g_dac_test_sine, DAC_TEST_SINE_SAMPLES, 50000, NULL), -EBUSY, &failures);
-    dac_test_check("start A01 at the same rate", dac_test_start_buffer(DAC_TEST_PIN_A01, g_dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_SINE_RATE, NULL), OK, &failures);
+    dac_test_check("start A01 at a different rate", dac_test_start_buffer(DAC_TEST_PIN_A01, _dac_test_sine, DAC_TEST_SINE_SAMPLES, 50000, NULL), -EBUSY, &failures);
+    dac_test_check("start A01 at the same rate", dac_test_start_buffer(DAC_TEST_PIN_A01, _dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_SINE_RATE, NULL), OK, &failures);
 
     /* Stopping A00 must leave A01 playing */
 
@@ -758,7 +758,7 @@ static void dac_test_wave_sine(bool both)
     int i;
 
     meadow_dac_open(DAC_TEST_PIN_A00, 0);
-    ret = dac_test_start_buffer(DAC_TEST_PIN_A00, g_dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_SINE_RATE, &actual);
+    ret = dac_test_start_buffer(DAC_TEST_PIN_A00, _dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_SINE_RATE, &actual);
     if (!both)
     {
         dac_test_wave_report(8, "1 kHz sine on A00", ret, actual);
@@ -767,7 +767,7 @@ static void dac_test_wave_sine(bool both)
 
     for (i = 0; i < DAC_TEST_SINE_SAMPLES; i++)
     {
-        cosine[i] = g_dac_test_sine[(i + DAC_TEST_SINE_SAMPLES / 4) % DAC_TEST_SINE_SAMPLES];
+        cosine[i] = _dac_test_sine[(i + DAC_TEST_SINE_SAMPLES / 4) % DAC_TEST_SINE_SAMPLES];
     }
 
     if (ret == OK)
@@ -893,7 +893,7 @@ static int dac_test_stream_tones(int seconds, bool change)
 
         for (i = 0; i < DAC_TEST_STREAM_CHUNK; i++)
         {
-            chunk[i] = g_dac_test_tone[phase];
+            chunk[i] = _dac_test_tone[phase];
             phase = (phase + step) % DAC_TEST_TONE_SAMPLES;
         }
 
@@ -984,7 +984,7 @@ static void dac_test_stream_api(void)
 
     for (i = 0; i < DAC_TEST_STREAM_SMALL * 4; i++)
     {
-        samples[i] = g_dac_test_tone[i % DAC_TEST_TONE_SAMPLES];
+        samples[i] = _dac_test_tone[i % DAC_TEST_TONE_SAMPLES];
     }
 
     /* A waveform left on A01 by an earlier test would hold TIM6 at its rate */
@@ -1024,7 +1024,7 @@ static void dac_test_stream_api(void)
 
     samples[5] = DAC_TEST_MAX_VALUE + 1;
     dac_test_check("write with a sample above 4095", meadow_dac_wave_write(DAC_TEST_PIN_A00, samples, 10, 0), -EINVAL, &failures);
-    samples[5] = g_dac_test_tone[5];
+    samples[5] = _dac_test_tone[5];
     dac_test_stream_status(&status);
     dac_test_check("  nothing was taken", (int) status.queued, 0, &failures);
 
@@ -1155,7 +1155,7 @@ static void dac_test_make_tone(uint16_t *clip, uint32_t count, uint32_t f0, uint
 
     for (j = 0; j < count; j++)
     {
-        s = g_dac_test_tone[(phase >> 16) % DAC_TEST_TONE_SAMPLES];
+        s = _dac_test_tone[(phase >> 16) % DAC_TEST_TONE_SAMPLES];
 
         edge = j < count - 1 - j ? j : count - 1 - j;
         if (edge < fade)
@@ -1372,7 +1372,7 @@ static void dac_test_oneshot_api(void)
     dac_test_check("actual rate is 16000", (int) actual, DAC_TEST_CLIP_RATE, &failures);
     dac_test_check("status while playing", dac_test_pin_state(DAC_TEST_PIN_A00), MEADOW_DAC_ONESHOT_PLAYING, &failures);
     dac_test_check("write during a clip", meadow_dac_write(DAC_TEST_PIN_A00, 0), -EBUSY, &failures);
-    dac_test_check("start a buffer loop over a clip", dac_test_start_buffer(DAC_TEST_PIN_A00, g_dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_SINE_RATE, NULL), -EBUSY, &failures);
+    dac_test_check("start a buffer loop over a clip", dac_test_start_buffer(DAC_TEST_PIN_A00, _dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_SINE_RATE, NULL), -EBUSY, &failures);
     dac_test_check("replace the playing clip", dac_test_start_oneshot(DAC_TEST_PIN_A00, clip, DAC_TEST_BEEP_SAMPLES, DAC_TEST_CLIP_RATE, 1000, NULL), OK, &failures);
 
     ret = dac_test_oneshot_wait(DAC_TEST_PIN_A00, 1000, &ms);
@@ -1389,7 +1389,7 @@ static void dac_test_oneshot_api(void)
     /* The clip's rate was released when it ended: A01 can use another */
 
     dac_test_check("open A01", meadow_dac_open(DAC_TEST_PIN_A01, 0), OK, &failures);
-    dac_test_check("A01 at another rate after the clip", dac_test_start_buffer(DAC_TEST_PIN_A01, g_dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_RESAMPLE_RATE, NULL), OK, &failures);
+    dac_test_check("A01 at another rate after the clip", dac_test_start_buffer(DAC_TEST_PIN_A01, _dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_RESAMPLE_RATE, NULL), OK, &failures);
 
     /* A01 now holds TIM6 at 48,000 Hz: a clip at 16,000 Hz is resampled */
 
@@ -1408,7 +1408,7 @@ static void dac_test_oneshot_api(void)
 
     /* A buffer loop at A01's rate on A00, then a clip over it: -EBUSY */
 
-    dac_test_check("buffer loop on A00", dac_test_start_buffer(DAC_TEST_PIN_A00, g_dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_RESAMPLE_RATE, NULL), OK, &failures);
+    dac_test_check("buffer loop on A00", dac_test_start_buffer(DAC_TEST_PIN_A00, _dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_RESAMPLE_RATE, NULL), OK, &failures);
     dac_test_check("clip over a buffer loop", dac_test_start_oneshot(DAC_TEST_PIN_A00, clip, 2000, DAC_TEST_CLIP_RATE, DAC_TEST_CLIP_FILL, NULL), -EBUSY, &failures);
 
     /* A clip still playing when its channel closes */
@@ -1617,7 +1617,7 @@ static void dac_test_oneshot_two_rates(void)
 
     for (i = 0; i < DAC_TEST_TWO_SINE_SAMPLES; i++)
     {
-        sine[i] = g_dac_test_tone[(i * 3 / 2) % DAC_TEST_TONE_SAMPLES];
+        sine[i] = _dac_test_tone[(i * 3 / 2) % DAC_TEST_TONE_SAMPLES];
     }
 
     dac_test_check("open A01", meadow_dac_open(DAC_TEST_PIN_A01, 0), OK, &failures);
@@ -1805,7 +1805,7 @@ static void dac_test_wav_path(char *path, size_t size, const char *dir, const ch
 
 static int dac_test_wav_ensure(int which, const char *dir, char *path, size_t size)
 {
-    const struct dac_test_wav_s *wav = &g_dac_test_wavs[which];
+    const struct dac_test_wav_s *wav = &_dac_test_wavs[which];
     uint32_t frame = wav->channels * (wav->bits / 8);
     uint32_t datalen = wav->frames * frame;
     uint32_t phase[2];
@@ -1858,7 +1858,7 @@ static int dac_test_wav_ensure(int which, const char *dir, char *path, size_t si
             for (c = 0; c < wav->channels; c++)
             {
                 f = c == 0 ? left[(i / wav->rate) % ntones] : wav->right;
-                v = g_dac_test_tone[(phase[c] >> 16) % DAC_TEST_TONE_SAMPLES];
+                v = _dac_test_tone[(phase[c] >> 16) % DAC_TEST_TONE_SAMPLES];
                 phase[c] += (uint32_t) (((uint64_t) f * DAC_TEST_TONE_SAMPLES << 16) / wav->rate);
                 phase[c] %= DAC_TEST_TONE_SAMPLES << 16;
 
@@ -2008,8 +2008,8 @@ static void dac_test_file_api(void)
 
     dac_test_check("play a file", meadow_dac_play_file(DAC_TEST_PIN_A00, path, 0), OK, &failures);
     dac_test_check("status while playing", dac_test_pin_state(DAC_TEST_PIN_A00), MEADOW_DAC_FILE_PLAYING, &failures);
-    dac_test_check("app write to the player's stream", meadow_dac_wave_write(DAC_TEST_PIN_A00, g_dac_test_tone, 10, 0), -EBUSY, &failures);
-    dac_test_check("start a buffer loop over a file", dac_test_start_buffer(DAC_TEST_PIN_A00, g_dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_CLIP_RATE, NULL), -EBUSY, &failures);
+    dac_test_check("app write to the player's stream", meadow_dac_wave_write(DAC_TEST_PIN_A00, _dac_test_tone, 10, 0), -EBUSY, &failures);
+    dac_test_check("start a buffer loop over a file", dac_test_start_buffer(DAC_TEST_PIN_A00, _dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_CLIP_RATE, NULL), -EBUSY, &failures);
     dac_test_check("static write during a file", meadow_dac_write(DAC_TEST_PIN_A00, 0), -EBUSY, &failures);
     dac_test_check("replace the playing file", meadow_dac_play_file(DAC_TEST_PIN_A00, path, 0), OK, &failures);
     dac_test_check("status after replacing", dac_test_pin_state(DAC_TEST_PIN_A00), MEADOW_DAC_FILE_PLAYING, &failures);
@@ -2026,7 +2026,7 @@ static void dac_test_file_api(void)
     /* A01 holds TIM6 at another rate: a 16,000 Hz file cannot play */
 
     dac_test_check("open A01", meadow_dac_open(DAC_TEST_PIN_A01, 0), OK, &failures);
-    dac_test_check("buffer loop on A01 at 48000 Hz", dac_test_start_buffer(DAC_TEST_PIN_A01, g_dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_RESAMPLE_RATE, NULL), OK, &failures);
+    dac_test_check("buffer loop on A01 at 48000 Hz", dac_test_start_buffer(DAC_TEST_PIN_A01, _dac_test_sine, DAC_TEST_SINE_SAMPLES, DAC_TEST_RESAMPLE_RATE, NULL), OK, &failures);
     dac_test_check("file at a different rate from A01", meadow_dac_play_file(DAC_TEST_PIN_A00, path, 0), -EBUSY, &failures);
     dac_test_check("close A01", meadow_dac_close(DAC_TEST_PIN_A01), OK, &failures);
 
@@ -2050,7 +2050,7 @@ static void dac_test_file_api(void)
 
 static void dac_test_file_play(int test, int which, const char *listen)
 {
-    const struct dac_test_wav_s *wav = &g_dac_test_wavs[which];
+    const struct dac_test_wav_s *wav = &_dac_test_wavs[which];
     uint32_t underruns = 0;
     uint32_t ms = 0;
     char path[64];

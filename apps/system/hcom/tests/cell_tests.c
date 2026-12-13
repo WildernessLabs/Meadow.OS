@@ -100,15 +100,15 @@
  * Private Data
  ****************************************************************************/
 
-static int cell_test_passes;
-static int cell_test_failures;
+static int _cell_test_passes;
+static int _cell_test_failures;
 
-static char cell_test_buffer[CELL_TEST_BUFFER_SIZE];
-static char cell_test_connect[CELL_TEST_BUFFER_SIZE];
-static char cell_test_disconnect[64];
-static unsigned char cell_test_frame[CELL_TEST_BUFFER_SIZE];
-static unsigned char cell_test_output[CELL_AT_CMDS_OUTPUT_MAX_SIZE];
-static unsigned char cell_test_previous[CELL_AT_CMDS_OUTPUT_MAX_SIZE];
+static char _cell_test_buffer[CELL_TEST_BUFFER_SIZE];
+static char _cell_test_connect[CELL_TEST_BUFFER_SIZE];
+static char _cell_test_disconnect[64];
+static unsigned char _cell_test_frame[CELL_TEST_BUFFER_SIZE];
+static unsigned char _cell_test_output[CELL_AT_CMDS_OUTPUT_MAX_SIZE];
+static unsigned char _cell_test_previous[CELL_AT_CMDS_OUTPUT_MAX_SIZE];
 
 /****************************************************************************
  * Private Functions
@@ -119,11 +119,11 @@ static void cell_test_check(const char *name, bool ok)
 {
     if (ok)
     {
-        cell_test_passes++;
+        _cell_test_passes++;
     }
     else
     {
-        cell_test_failures++;
+        _cell_test_failures++;
     }
     syslog(LOG_MTEST, "    %s: %s\n", name, ok ? "PASS" : "FAIL");
 }
@@ -234,7 +234,7 @@ static int cell_test_scripts(uint32_t module_id, char *apn, char *user, char *pa
     settings.pap_password = password;
     settings.operator= operator;
     settings.mode = mode;
-    return hcom_cell_test_create_scripts(&settings, cell_test_connect, sizeof(cell_test_connect), cell_test_disconnect, sizeof(cell_test_disconnect));
+    return hcom_cell_test_create_scripts(&settings, _cell_test_connect, sizeof(_cell_test_connect), _cell_test_disconnect, sizeof(_cell_test_disconnect));
 }
 
 static void cell_test_connect_scripts(void)
@@ -243,29 +243,29 @@ static void cell_test_connect_scripts(void)
 
     int ret = cell_test_scripts(CELL_BG95M3_MODULE, "internet", "user", "secret", NULL, NULL);
     cell_test_check("BG95 script created", ret == OK);
-    cell_test_check("BG95 sends credentials with AT+QICSGP", cell_test_contains(cell_test_connect, "AT+QICSGP=1,1,\\\"internet\\\",\\\"user\\\",\\\"secret\\\",3"));
-    cell_test_check("BG95 does not send AT+CGAUTH", !cell_test_contains(cell_test_connect, "CGAUTH"));
-    cell_test_check("BG95 does not reset the modem (CMUX)", !cell_test_contains(cell_test_connect, "CFUN"));
-    cell_test_check("BG95 sets the APN", cell_test_contains(cell_test_connect, "AT+CGDCONT=1,\\\"IP\\\",\\\"internet\\\""));
-    cell_test_check("Default timeout is 30 s", strncmp(cell_test_connect, "TIMEOUT 30 ", 11) == 0);
-    cell_test_check("Automatic operator selection", cell_test_contains(cell_test_connect, "AT+COPS=0 "));
-    cell_test_check("Script dials and expects CONNECT", cell_test_contains(cell_test_connect, "ATD*99# CONNECT"));
-    cell_test_check("Disconnect script hangs up", strcmp(cell_test_disconnect, "\"\" ATH OK \\c") == 0);
+    cell_test_check("BG95 sends credentials with AT+QICSGP", cell_test_contains(_cell_test_connect, "AT+QICSGP=1,1,\\\"internet\\\",\\\"user\\\",\\\"secret\\\",3"));
+    cell_test_check("BG95 does not send AT+CGAUTH", !cell_test_contains(_cell_test_connect, "CGAUTH"));
+    cell_test_check("BG95 does not reset the modem (CMUX)", !cell_test_contains(_cell_test_connect, "CFUN"));
+    cell_test_check("BG95 sets the APN", cell_test_contains(_cell_test_connect, "AT+CGDCONT=1,\\\"IP\\\",\\\"internet\\\""));
+    cell_test_check("Default timeout is 30 s", strncmp(_cell_test_connect, "TIMEOUT 30 ", 11) == 0);
+    cell_test_check("Automatic operator selection", cell_test_contains(_cell_test_connect, "AT+COPS=0 "));
+    cell_test_check("Script dials and expects CONNECT", cell_test_contains(_cell_test_connect, "ATD*99# CONNECT"));
+    cell_test_check("Disconnect script hangs up", strcmp(_cell_test_disconnect, "\"\" ATH OK \\c") == 0);
 
     ret = cell_test_scripts(CELL_BG95M3_MODULE, "internet", NULL, NULL, NULL, NULL);
-    cell_test_check("BG95 without credentials has no AT+QICSGP", (ret == OK) && !cell_test_contains(cell_test_connect, "QICSGP"));
+    cell_test_check("BG95 without credentials has no AT+QICSGP", (ret == OK) && !cell_test_contains(_cell_test_connect, "QICSGP"));
 
     ret = cell_test_scripts(CELL_BG770A_MODULE, "internet", "user", "secret", NULL, NULL);
-    cell_test_check("BG770A sends credentials with AT+CGAUTH", (ret == OK) && cell_test_contains(cell_test_connect, "AT+CGAUTH=1,1,\\\"user\\\",\\\"secret\\\"") && !cell_test_contains(cell_test_connect, "QICSGP"));
+    cell_test_check("BG770A sends credentials with AT+CGAUTH", (ret == OK) && cell_test_contains(_cell_test_connect, "AT+CGAUTH=1,1,\\\"user\\\",\\\"secret\\\"") && !cell_test_contains(_cell_test_connect, "QICSGP"));
 
     ret = cell_test_scripts(CELL_BG95M3_MODULE, "internet", NULL, NULL, "23433", "8");
-    cell_test_check("Manual operator selection", (ret == OK) && cell_test_contains(cell_test_connect, "AT+COPS=1,2,\\\"23433\\\",8"));
+    cell_test_check("Manual operator selection", (ret == OK) && cell_test_contains(_cell_test_connect, "AT+COPS=1,2,\\\"23433\\\",8"));
 
     ret = cell_test_scripts(CELL_BG95M3_MODULE, NULL, NULL, NULL, NULL, NULL);
-    cell_test_check("Missing settings are treated as empty", (ret == OK) && cell_test_contains(cell_test_connect, "AT+CGDCONT=1,\\\"IP\\\",\\\"\\\""));
+    cell_test_check("Missing settings are treated as empty", (ret == OK) && cell_test_contains(_cell_test_connect, "AT+CGDCONT=1,\\\"IP\\\",\\\"\\\""));
 
     ret = cell_test_scripts(CELL_M95_MODULE, "internet", NULL, NULL, NULL, NULL);
-    cell_test_check("M95 script created", (ret == OK) && cell_test_contains(cell_test_connect, "AT+QACCM=0,0"));
+    cell_test_check("M95 script created", (ret == OK) && cell_test_contains(_cell_test_connect, "AT+QACCM=0,0"));
 
     ret = cell_test_scripts(99, "internet", NULL, NULL, NULL, NULL);
     cell_test_check("Unknown module is rejected", ret == -EINVAL);
@@ -308,14 +308,14 @@ static int cell_test_at_case(int master, int slave, const char *reply, const cha
         started = (pthread_create(&thread, NULL, cell_test_delayed_write_thread, &job) == 0);
     }
 
-    int ret = hcom_cell_test_at(slave, "AT+CSQ", timeout_ms, cell_test_buffer, sizeof(cell_test_buffer));
+    int ret = hcom_cell_test_at(slave, "AT+CSQ", timeout_ms, _cell_test_buffer, sizeof(_cell_test_buffer));
 
     if (started)
     {
         pthread_join(thread, NULL);
     }
     // Discard the command the "modem" received.
-    cell_test_read_for(master, cell_test_frame, sizeof(cell_test_frame), 50);
+    cell_test_read_for(master, _cell_test_frame, sizeof(_cell_test_frame), 50);
     return ret;
 }
 
@@ -333,24 +333,24 @@ static void cell_test_at_parser(void)
         return;
     }
 
-    cell_test_buffer[0] = '\0';
+    _cell_test_buffer[0] = '\0';
     int ret = cell_test_at_case(master, slave, "\r\n+CSQ: 17,99\r\n\r\nOK\r\n", NULL, 2000);
     cell_test_check("OK in one chunk", ret == OK);
-    cell_test_check("Reply kept with CR LF", cell_test_contains(cell_test_buffer, "\r\n+CSQ: 17,99\r\n"));
+    cell_test_check("Reply kept with CR LF", cell_test_contains(_cell_test_buffer, "\r\n+CSQ: 17,99\r\n"));
 
-    cell_test_buffer[0] = '\0';
+    _cell_test_buffer[0] = '\0';
     ret = cell_test_at_case(master, slave, "\r\nO", "K\r\n", 2000);
     cell_test_check("OK split across two writes", ret == OK);
 
-    cell_test_buffer[0] = '\0';
+    _cell_test_buffer[0] = '\0';
     ret = cell_test_at_case(master, slave, "\r\nERROR\r\n", NULL, 2000);
     cell_test_check("ERROR", ret == -EIO);
 
-    cell_test_buffer[0] = '\0';
+    _cell_test_buffer[0] = '\0';
     ret = cell_test_at_case(master, slave, "\r\n+CME ERROR: 3\r\n", NULL, 2000);
     cell_test_check("+CME ERROR", ret == -EIO);
 
-    cell_test_buffer[0] = '\0';
+    _cell_test_buffer[0] = '\0';
     clock_gettime(CLOCK_MONOTONIC, &begin);
     ret = cell_test_at_case(master, slave, NULL, NULL, 500);
     int elapsed = cell_test_elapsed_ms(&begin);
@@ -358,17 +358,17 @@ static void cell_test_at_parser(void)
     cell_test_check("Timeout is bounded", (elapsed >= 400) && (elapsed < 2000));
 
     // An OK left in the buffer by an earlier command must not count.
-    strlcpy(cell_test_buffer, "AT\r\r\nOK\r\n", sizeof(cell_test_buffer));
+    strlcpy(_cell_test_buffer, "AT\r\r\nOK\r\n", sizeof(_cell_test_buffer));
     ret = cell_test_at_case(master, slave, NULL, NULL, 300);
     cell_test_check("Earlier OK is ignored", ret == -ETIMEDOUT);
 
     // The command reaches the modem side, terminated by CR.
-    cell_test_buffer[0] = '\0';
+    _cell_test_buffer[0] = '\0';
     write(master, "\r\nOK\r\n", 6);
-    hcom_cell_test_at(slave, "AT+CSQ", 1000, cell_test_buffer, sizeof(cell_test_buffer));
-    size_t got = cell_test_read_for(master, cell_test_frame, sizeof(cell_test_frame) - 1, 100);
-    cell_test_frame[got] = '\0';
-    cell_test_check("Command sent with CR", strcmp((char *) cell_test_frame, "AT+CSQ\r") == 0);
+    hcom_cell_test_at(slave, "AT+CSQ", 1000, _cell_test_buffer, sizeof(_cell_test_buffer));
+    size_t got = cell_test_read_for(master, _cell_test_frame, sizeof(_cell_test_frame) - 1, 100);
+    _cell_test_frame[got] = '\0';
+    cell_test_check("Command sent with CR", strcmp((char *) _cell_test_frame, "AT+CSQ\r") == 0);
 
     close(slave);
     close(master);
@@ -534,55 +534,55 @@ static void cell_test_cmux(void)
     }
 
     // Drop the SABM frames that opened the channels.
-    cell_test_read_for(master, cell_test_frame, sizeof(cell_test_frame), 300);
+    cell_test_read_for(master, _cell_test_frame, sizeof(_cell_test_frame), 300);
 
     // A whole frame, with CR LF in the payload: delivered unchanged.
-    size_t length = cell_test_cmux_frame(cell_test_frame, 1, CELL_TEST_UIH, (const unsigned char *) "hello\r\n", 7);
-    write(master, cell_test_frame, length);
+    size_t length = cell_test_cmux_frame(_cell_test_frame, 1, CELL_TEST_UIH, (const unsigned char *) "hello\r\n", 7);
+    write(master, _cell_test_frame, length);
     size_t got = cell_test_read_for(channel[1], payload, sizeof(payload), 300);
     cell_test_check("Whole frame delivered", (got == 7) && (memcmp(payload, "hello\r\n", 7) == 0));
     cell_test_check("CR delivered unchanged (pty master raw)", (got == 7) && (payload[5] == '\r'));
 
     // A frame split across two writes.
-    length = cell_test_cmux_frame(cell_test_frame, 1, CELL_TEST_UIH, (const unsigned char *) "split\r", 6);
-    write(master, cell_test_frame, 3);
+    length = cell_test_cmux_frame(_cell_test_frame, 1, CELL_TEST_UIH, (const unsigned char *) "split\r", 6);
+    write(master, _cell_test_frame, 3);
     usleep(300 * 1000);
-    write(master, cell_test_frame + 3, length - 3);
+    write(master, _cell_test_frame + 3, length - 3);
     got = cell_test_read_for(channel[1], payload, sizeof(payload), 300);
     cell_test_check("Frame split across writes delivered", (got == 6) && (memcmp(payload, "split\r", 6) == 0));
 
     // Two frames for different channels in one write.
-    length = cell_test_cmux_frame(cell_test_frame, 1, CELL_TEST_UIH, (const unsigned char *) "one\r", 4);
-    length += cell_test_cmux_frame(cell_test_frame + length, 2, CELL_TEST_UIH, (const unsigned char *) "two\r", 4);
-    write(master, cell_test_frame, length);
+    length = cell_test_cmux_frame(_cell_test_frame, 1, CELL_TEST_UIH, (const unsigned char *) "one\r", 4);
+    length += cell_test_cmux_frame(_cell_test_frame + length, 2, CELL_TEST_UIH, (const unsigned char *) "two\r", 4);
+    write(master, _cell_test_frame, length);
     got = cell_test_read_for(channel[1], payload, sizeof(payload), 300);
     bool first = (got == 4) && (memcmp(payload, "one\r", 4) == 0);
     got = cell_test_read_for(channel[2], payload, sizeof(payload), 300);
     cell_test_check("Two frames in one write delivered", first && (got == 4) && (memcmp(payload, "two\r", 4) == 0));
 
     // A bad FCS is dropped; the next good frame still gets through.
-    length = cell_test_cmux_frame(cell_test_frame, 1, CELL_TEST_UIH, (const unsigned char *) "bad\r", 4);
-    cell_test_frame[length - 2] ^= 0xff;
-    write(master, cell_test_frame, length);
+    length = cell_test_cmux_frame(_cell_test_frame, 1, CELL_TEST_UIH, (const unsigned char *) "bad\r", 4);
+    _cell_test_frame[length - 2] ^= 0xff;
+    write(master, _cell_test_frame, length);
     got = cell_test_read_for(channel[1], payload, sizeof(payload), 300);
     cell_test_check("Frame with a bad FCS dropped", got == 0);
-    length = cell_test_cmux_frame(cell_test_frame, 1, CELL_TEST_UIH, (const unsigned char *) "good\r", 5);
-    write(master, cell_test_frame, length);
+    length = cell_test_cmux_frame(_cell_test_frame, 1, CELL_TEST_UIH, (const unsigned char *) "good\r", 5);
+    write(master, _cell_test_frame, length);
     got = cell_test_read_for(channel[1], payload, sizeof(payload), 300);
     cell_test_check("Good frame after a bad one delivered", (got == 5) && (memcmp(payload, "good\r", 5) == 0));
 
     // An MSC command on the control channel is answered: same message, C/R clear.
     static const unsigned char msc[] = {0xe3, 0x05, 0x07, 0x8b};
-    length = cell_test_cmux_frame(cell_test_frame, 0, CELL_TEST_UIH, msc, sizeof(msc));
-    write(master, cell_test_frame, length);
-    got = cell_test_read_for(master, cell_test_frame, sizeof(cell_test_frame), 500);
-    int found = cell_test_find_uih(cell_test_frame, got, 0, payload, sizeof(payload));
+    length = cell_test_cmux_frame(_cell_test_frame, 0, CELL_TEST_UIH, msc, sizeof(msc));
+    write(master, _cell_test_frame, length);
+    got = cell_test_read_for(master, _cell_test_frame, sizeof(_cell_test_frame), 500);
+    int found = cell_test_find_uih(_cell_test_frame, got, 0, payload, sizeof(payload));
     cell_test_check("Control channel MSC answered", (found == 4) && (payload[0] == 0xe1) && (payload[1] == 0x05) && (payload[2] == 0x07) && (payload[3] == 0x8b));
 
     // Data written to a channel reaches the modem as a UIH frame for its DLCI.
     write(channel[2], "AT\r", 3);
-    got = cell_test_read_for(master, cell_test_frame, sizeof(cell_test_frame), 500);
-    found = cell_test_find_uih(cell_test_frame, got, 2, payload, sizeof(payload));
+    got = cell_test_read_for(master, _cell_test_frame, sizeof(_cell_test_frame), 500);
+    found = cell_test_find_uih(_cell_test_frame, got, 2, payload, sizeof(payload));
     cell_test_check("Channel data framed for the modem", (found == 3) && (memcmp(payload, "AT\r", 3) == 0));
 
     // 400 bytes in two writes, with the modem side not read until both are in:
@@ -672,18 +672,18 @@ static void cell_test_live(void)
     }
 
     // A signal quality request through the native API: wait for new output.
-    memset(cell_test_previous, 0, sizeof(cell_test_previous));
-    meadow_get_cell_at_cmds_output(cell_test_previous);
+    memset(_cell_test_previous, 0, sizeof(_cell_test_previous));
+    meadow_get_cell_at_cmds_output(_cell_test_previous);
     meadow_cell_change_state(CELL_AT_CMD_SIGNAL_QUALITY);
     clock_gettime(CLOCK_MONOTONIC, &begin);
     do
     {
         sleep(1);
-        memset(cell_test_output, 0, sizeof(cell_test_output));
-        meadow_get_cell_at_cmds_output(cell_test_output);
+        memset(_cell_test_output, 0, sizeof(_cell_test_output));
+        meadow_get_cell_at_cmds_output(_cell_test_output);
     }
-    while ((memcmp(cell_test_output, cell_test_previous, sizeof(cell_test_output)) == 0) && (cell_test_elapsed_ms(&begin) < (CELL_TEST_LIVE_REQUEST_TIMEOUT_S * 1000)));
-    cell_test_check("Signal quality request returns +CSQ", strstr((char *) cell_test_output, "+CSQ: ") != NULL);
+    while ((memcmp(_cell_test_output, _cell_test_previous, sizeof(_cell_test_output)) == 0) && (cell_test_elapsed_ms(&begin) < (CELL_TEST_LIVE_REQUEST_TIMEOUT_S * 1000)));
+    cell_test_check("Signal quality request returns +CSQ", strstr((char *) _cell_test_output, "+CSQ: ") != NULL);
 }
 
 /****************************************************************************
@@ -695,8 +695,8 @@ static void cell_test_live(void)
 // cell link to be running.
 void meadow_cell_tests(uint32_t value)
 {
-    cell_test_passes = 0;
-    cell_test_failures = 0;
+    _cell_test_passes = 0;
+    _cell_test_failures = 0;
 
     syslog(LOG_MTEST, "Executing cell tests\n");
     cell_test_connect_scripts();
@@ -708,7 +708,7 @@ void meadow_cell_tests(uint32_t value)
         cell_test_live();
     }
 
-    syslog(LOG_MTEST, "Cell tests: %d passed, %d failed - %s.\n", cell_test_passes, cell_test_failures, (cell_test_failures == 0) ? "PASS" : "FAIL");
+    syslog(LOG_MTEST, "Cell tests: %d passed, %d failed - %s.\n", _cell_test_passes, _cell_test_failures, (_cell_test_failures == 0) ? "PASS" : "FAIL");
 }
 
 #endif // CONFIG_CELL_TESTS

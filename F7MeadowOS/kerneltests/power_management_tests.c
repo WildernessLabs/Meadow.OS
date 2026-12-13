@@ -263,7 +263,7 @@ void meadow_kt_power_management_tests(uint32_t userData)
         // test if it is parsing the time in seconds correctly
         #if MEADOW_POWER_MANAGEMENT_SHOW_TIME_CALC > 0
 
-static time_t testTimeValArray[] = {
+static time_t _testTimeValArray[] = {
     17,               // 17 seconds
     60,               // 1 minute
     60 * 60,          // 1 hour
@@ -271,7 +271,7 @@ static time_t testTimeValArray[] = {
     5 * 24 * 60 * 60, // 5 days
 };
 
-static char *testTimeStrArray[] = {"17 seconds", "1 minute", "1 hour", "1 day", "5 days"};
+static char *_testTimeStrArray[] = {"17 seconds", "1 minute", "1 hour", "1 day", "5 days"};
 
 int pwrmgmt_enter_test_alarm_timer_parsing()
 {
@@ -279,8 +279,8 @@ int pwrmgmt_enter_test_alarm_timer_parsing()
 
     for (int i = 0; i < 5; i++)
     {
-        syslog(LOG_MTEST, "Alarm Test Parsing '%s'\n", testTimeStrArray[i]);
-        ret = pwrmgmt_config_rtc_alarm_wakeup_seconds(testTimeValArray[i]);
+        syslog(LOG_MTEST, "Alarm Test Parsing '%s'\n", _testTimeStrArray[i]);
+        ret = pwrmgmt_config_rtc_alarm_wakeup_seconds(_testTimeValArray[i]);
         if (ret < 0)
         {
             syslog(LOG_MTEST, "Alarm Test Parsing ret:%d, errno:%d\n", ret, errno);

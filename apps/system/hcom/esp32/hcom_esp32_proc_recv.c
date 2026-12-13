@@ -53,8 +53,8 @@
  ****************************************************************************/
 
 static bool _shutting_down;
-static mqd_t recvMsgQueue = 0;
-static struct mq_attr recvMsgQAttr;
+static mqd_t _recvMsgQueue = 0;
+static struct mq_attr _recvMsgQAttr;
 static bool _waitingForBinary;
 static uint8_t _currentExpectRecvCommand;
 static host_com_cir_buffer_t *_esp_cir_buf;
@@ -104,11 +104,11 @@ int hcom_esp32_recv_setup_lazy()
         return -ENOMEM;
     }
 
-    recvMsgQAttr.mq_maxmsg = HCOM_ESP_COMMS_MSG_QUEUE_MAX_MSGS;
-    recvMsgQAttr.mq_msgsize = HCOM_ESP32_MQ_RECVD_DATA_STRUCT_LENGTH;
-    recvMsgQAttr.mq_flags = 0;
-    recvMsgQueue = mq_open(HCOM_ESP_COMMS_MSG_QUEUE_NAME, O_WRONLY | O_CREAT | O_NONBLOCK, 0666, &recvMsgQAttr);
-    if (recvMsgQueue == (mqd_t) -1)
+    _recvMsgQAttr.mq_maxmsg = HCOM_ESP_COMMS_MSG_QUEUE_MAX_MSGS;
+    _recvMsgQAttr.mq_msgsize = HCOM_ESP32_MQ_RECVD_DATA_STRUCT_LENGTH;
+    _recvMsgQAttr.mq_flags = 0;
+    _recvMsgQueue = mq_open(HCOM_ESP_COMMS_MSG_QUEUE_NAME, O_WRONLY | O_CREAT | O_NONBLOCK, 0666, &_recvMsgQAttr);
+    if (_recvMsgQueue == (mqd_t) -1)
     {
         int errcode = get_errno();
         syslog(LOG_ERR, "%s@%d-mq_open(%s) failed:%d\n", __FILE__, __LINE__, HCOM_ESP_COMMS_MSG_QUEUE_NAME, errcode);
@@ -123,7 +123,7 @@ void hcom_esp32_recv_shutdown()
 {
     _shutting_down = true;
 
-    mq_close(recvMsgQueue);
+    mq_close(_recvMsgQueue);
     mq_unlink(HCOM_ESP_COMMS_MSG_QUEUE_NAME);
     hcom_cirbuf_release_memory(_esp_cir_buf);
     free(_esp_cir_buf);
@@ -424,7 +424,7 @@ int hcom_esp32_recv_handle_bin_packet(uint8_t *binRecvdData, ssize_t binRecvdLen
     mqRecvdData.esp32Error = decodedMsg[decodedLen - 3];
 
     // Will notify the transmitter, telling it we've received what it's waiting for
-    ret = mq_send(recvMsgQueue, (char *) &mqRecvdData, HCOM_ESP32_MQ_RECVD_DATA_STRUCT_LENGTH, 0);
+    ret = mq_send(_recvMsgQueue, (char *) &mqRecvdData, HCOM_ESP32_MQ_RECVD_DATA_STRUCT_LENGTH, 0);
     if (ret < 0)
     {
         int errn = get_errno();

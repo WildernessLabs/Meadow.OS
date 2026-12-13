@@ -62,7 +62,7 @@
 /************************************************************************************
  * Private Data
  ************************************************************************************/
-static struct work_s wdog_work_queue;
+static struct work_s _wdog_work_queue;
 
 /************************************************************************************
  * Public Data
@@ -123,10 +123,10 @@ void quick_misc_tests_meadow_listen(uint32_t userData)
 {
     syslog(LOG_MTEST, "Starting syslog output every %d seconds\n", MEADOW_QUICK_MISC_TESTS_MSG_RATE);
 
-    memset(&wdog_work_queue, 0, sizeof(struct work_s));
+    memset(&_wdog_work_queue, 0, sizeof(struct work_s));
 
     // Queue worker to send message again
-    work_queue(LPWORK, &wdog_work_queue, quick_misc_tests_listen_worker, NULL, SEC2TICK(MEADOW_QUICK_MISC_TESTS_MSG_RATE));
+    work_queue(LPWORK, &_wdog_work_queue, quick_misc_tests_listen_worker, NULL, SEC2TICK(MEADOW_QUICK_MISC_TESTS_MSG_RATE));
 }
 
 //=================================================================
@@ -140,7 +140,7 @@ static void quick_misc_tests_listen_worker(void *arg)
     count++;
 
     // Queue worker to send message again
-    work_queue(LPWORK, &wdog_work_queue, quick_misc_tests_listen_worker, NULL, SEC2TICK(MEADOW_QUICK_MISC_TESTS_MSG_RATE));
+    work_queue(LPWORK, &_wdog_work_queue, quick_misc_tests_listen_worker, NULL, SEC2TICK(MEADOW_QUICK_MISC_TESTS_MSG_RATE));
 }
 
 //=================================================================
@@ -152,11 +152,11 @@ void quick_misc_tests_listen_cancel(void)
     syslog(LOG_MTEST, "%s@%d-Cancelling the meadow listen test\n", __FILE__, __LINE__);
 
     // If worker is not active return. Otherwise cancel the work
-    if (work_available(&wdog_work_queue))
+    if (work_available(&_wdog_work_queue))
         return;
 
     // Only possible error is -ENOENT no such work queued, we can ignore
-    work_cancel(LPWORK, &wdog_work_queue);
+    work_cancel(LPWORK, &_wdog_work_queue);
 }
 
 #endif // #if defined(CONFIG_QUICK_MISC_TESTS)

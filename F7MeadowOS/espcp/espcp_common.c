@@ -79,7 +79,7 @@
 /**
  *  Number of requests in a row that the ESP32 has not answered.
  */
-static volatile int g_espcp_response_timeouts = 0;
+static volatile int _espcp_response_timeouts = 0;
 
 /****************************************************************************
  * Function Implementation
@@ -111,10 +111,10 @@ static uint32_t espcp_queue_message_timed_out(espcp_message_t *message)
         //  Sent but never answered.  Count the losses and, after enough of them in a row, mark
         //  the ESP32 as not responding so later calls fail fast.
         //
-        g_espcp_response_timeouts++;
-        if (g_espcp_response_timeouts >= ESPCP_RESPONSE_TIMEOUT_LIMIT)
+        _espcp_response_timeouts++;
+        if (_espcp_response_timeouts >= ESPCP_RESPONSE_TIMEOUT_LIMIT)
         {
-            syslog(LOG_ERR, "espcp: %d consecutive response timeouts, marking the ESP32 as not responding\n", g_espcp_response_timeouts);
+            syslog(LOG_ERR, "espcp: %d consecutive response timeouts, marking the ESP32 as not responding\n", _espcp_response_timeouts);
             espcp_config_lock();
             if (espcp_get_configuration() != NULL)
             {
@@ -135,7 +135,7 @@ static uint32_t espcp_queue_message_timed_out(espcp_message_t *message)
     {
         if (nxsem_trywait(message->semaphore) == 0)
         {
-            g_espcp_response_timeouts = 0;
+            _espcp_response_timeouts = 0;
             return (espcp_status_codes_completed_ok);
         }
         usleep(100000);
@@ -146,7 +146,7 @@ static uint32_t espcp_queue_message_timed_out(espcp_message_t *message)
     {
         return (espcp_status_codes_failure);
     }
-    g_espcp_response_timeouts = 0;
+    _espcp_response_timeouts = 0;
     return (espcp_status_codes_completed_ok);
 }
 
@@ -207,7 +207,7 @@ uint32_t espcp_queue_message(espcp_message_t *message, bool block)
             int wait_result = net_sem_timedwait_uninterruptible(message->semaphore, ESPCP_RESPONSE_TIMEOUT_MILLISECONDS);
             if (wait_result == 0)
             {
-                g_espcp_response_timeouts = 0;
+                _espcp_response_timeouts = 0;
             }
             else
             {

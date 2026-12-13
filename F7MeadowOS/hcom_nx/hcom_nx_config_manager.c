@@ -74,7 +74,7 @@
  ****************************************************************************/
 
 /**
- *  @brief Default entry in the network_interfaces array to be used if no interface
+ *  @brief Default entry in the _network_interfaces array to be used if no interface
  *         is selected in the config file.
  */
 #define MEADOW_DEFAULT_NETWORK_INTERFACE MEADOW_IFT_ESP32
@@ -95,12 +95,12 @@
 /**
  *  Local variable to hold a pointer to the configuration.
  */
-static meadow_configuration_t *meadow_configuration = NULL;
+static meadow_configuration_t *_meadow_configuration = NULL;
 
 /**
  *  @brief Array of network interfaces available.
  */
-static meadow_network_interface_t network_interfaces[] = {
+static meadow_network_interface_t _network_interfaces[] = {
     {.interface_type = MEADOW_IFT_ESP32,
      .name = MEADOW_IFT_ESP32_NAME,
      .use_dhcp = 1,
@@ -118,7 +118,7 @@ static meadow_network_interface_t network_interfaces[] = {
 /**
  *  Mutex to be used by any code that wants access to the configuration.
  */
-static sem_t config_lock = {};
+static sem_t _config_lock = {};
 
 /**
  *  Structure to hold the F7MicroV2 pin mappings
@@ -164,7 +164,7 @@ meadow_log_destinations_t valid_esp_log_destinations[] = {
 /**
  * @brief Valid components that can generate generate log information.
  */
-static char *esp_log_component_names[] = {
+static char *_esp_log_component_names[] = {
     "wifi",     "system", "bluetooth", "thread", "spi",
     "messages", // Messages between the STM32 and ESP32
     "buffers",  // Contents of buffers on the ESP32 (e.g. sendto buffer)
@@ -174,7 +174,7 @@ static char *esp_log_component_names[] = {
 /**
  * @brief Default country code to use for WiFi if not specified in the config file.
  */
-static char *default_country_code = "01";
+static char *_default_country_code = "01";
 
 /****************************************************************************
  * Private Functions
@@ -553,7 +553,7 @@ void hcom_nx_config_map_cell_turn_on_pin(meadow_configuration_t *config)
  ****************************************************************************/
 void hcom_nx_config_lock(void)
 {
-    nxsem_wait_uninterruptible(&config_lock);
+    nxsem_wait_uninterruptible(&_config_lock);
 }
 
 /****************************************************************************
@@ -574,7 +574,7 @@ void hcom_nx_config_lock(void)
  ****************************************************************************/
 void hcom_nx_config_unlock(void)
 {
-    nxsem_post(&config_lock);
+    nxsem_post(&_config_lock);
 }
 
 /****************************************************************************
@@ -595,7 +595,7 @@ void hcom_nx_config_unlock(void)
  ****************************************************************************/
 meadow_configuration_t *hcom_nx_config_get_pointer(void)
 {
-    return meadow_configuration;
+    return _meadow_configuration;
 }
 
 /****************************************************************************
@@ -1614,11 +1614,11 @@ static meadow_network_interface_t *hcom_nx_config_find_interface_by_name(const c
     meadow_network_interface_t *interface = NULL;
     if (name != NULL)
     {
-        for (int index = 0; index < sizeof(network_interfaces) / sizeof(meadow_network_interface_t); index++)
+        for (int index = 0; index < sizeof(_network_interfaces) / sizeof(meadow_network_interface_t); index++)
         {
-            if (strcasecmp(network_interfaces[index].name, name) == 0)
+            if (strcasecmp(_network_interfaces[index].name, name) == 0)
             {
-                interface = &network_interfaces[index];
+                interface = &_network_interfaces[index];
                 break;
             }
         }
@@ -1666,7 +1666,7 @@ static void hcom_nx_config_process_interface_section(yaml_network_interface_t *y
  * Input Parameters:
  *  network_config - Pointer the to yaml_network_t object containing the
  *                   network configuration from the config file.
- *  meadow_configuration - Pointer to the configuration information being
+ *  _meadow_configuration - Pointer to the configuration information being
  *                         assembled from the config file.
  *
  * Returned Value:
@@ -1684,15 +1684,15 @@ static void hcom_nx_config_process_network_section(yaml_network_t *network_confi
         if (network_config->ntp_servers_count > 0)
         {
             config->ntp_servers_count = network_config->ntp_servers_count;
-            config->ntp_servers = (char **) kmm_zalloc(meadow_configuration->ntp_servers_count * sizeof(char *));
-            for (int index = 0; index < meadow_configuration->ntp_servers_count; index++)
+            config->ntp_servers = (char **) kmm_zalloc(_meadow_configuration->ntp_servers_count * sizeof(char *));
+            for (int index = 0; index < _meadow_configuration->ntp_servers_count; index++)
             {
                 config->ntp_servers[index] = kmm_strdup(network_config->ntp_servers[index]);
             }
         }
         else
         {
-            hcom_nx_config_setup_default_ntp_servers(meadow_configuration);
+            hcom_nx_config_setup_default_ntp_servers(_meadow_configuration);
         }
         config->ntp_refresh_period_seconds = hcom_nx_config_parse_unsigned_integer(network_config->ntp_refresh_period_seconds, NTP_DEFAULT_REFRESH_PERIOD);
         if (config->ntp_refresh_period_seconds < NTP_MINIMUM_REFRESH_PERIOD)
@@ -1742,7 +1742,7 @@ static void hcom_nx_config_process_network_section(yaml_network_t *network_confi
         //
         //  Now check if the country code has been specified.
         //
-        config->country_code = default_country_code;
+        config->country_code = _default_country_code;
         if ((network_config->country_code != NULL) && (strlen(network_config->country_code) > 0))
         {
             if (strlen(network_config->country_code) != 2)
@@ -1759,7 +1759,7 @@ static void hcom_nx_config_process_network_section(yaml_network_t *network_confi
     {
         hcom_nx_config_setup_default_ntp_servers(config);
         hcom_nx_config_setup_default_dns_servers();
-        config->default_interface = &network_interfaces[MEADOW_DEFAULT_NETWORK_INTERFACE];
+        config->default_interface = &_network_interfaces[MEADOW_DEFAULT_NETWORK_INTERFACE];
     }
 }
 
@@ -1845,10 +1845,10 @@ static char *hcom_nx_validate_esp_log_components(char *components)
             {
                 MEADOW_TRACE_INFORMATION("Checking component: %s\n", component);
                 bool found = false;
-                for (int index = 0; index < sizeof(esp_log_component_names) / sizeof(char *); index++)
+                for (int index = 0; index < sizeof(_esp_log_component_names) / sizeof(char *); index++)
                 {
-                    size_t length = strlen(esp_log_component_names[index]);
-                    if ((strnlen(component, length + 1) == length) && (strcasecmp(component, esp_log_component_names[index]) == 0))
+                    size_t length = strlen(_esp_log_component_names[index]);
+                    if ((strnlen(component, length + 1) == length) && (strcasecmp(component, _esp_log_component_names[index]) == 0))
                     {
                         found = true;
                         break;
@@ -1887,20 +1887,20 @@ static char *hcom_nx_validate_esp_log_components(char *components)
  * Assumptions/Limitations:
  *  This method is only allowed to be called once to read the configuration
  *  at startup.  Duplicate calls to this method simply return the current
- *  value of the meadow_configuration pointer and take no other action.
+ *  value of the _meadow_configuration pointer and take no other action.
  *
  ****************************************************************************/
 static meadow_configuration_t *hcom_nx_config_process_meadow_config_file(void)
 {
     hcom_nx_config_lock();
-    if (meadow_configuration == NULL)
+    if (_meadow_configuration == NULL)
     {
-        meadow_configuration = (meadow_configuration_t *) kmm_zalloc(sizeof(meadow_configuration_t));
-        if (meadow_configuration != NULL)
+        _meadow_configuration = (meadow_configuration_t *) kmm_zalloc(sizeof(meadow_configuration_t));
+        if (_meadow_configuration != NULL)
         {
             yaml_configuration_t *configuration = NULL;
 
-            cyaml_err_t err = cyaml_load_file(MEADOW_CONFIG_DEFAULT_FILE_NAME, &cyaml_config, &configuration_schema, (void **) &configuration, NULL);
+            cyaml_err_t err = cyaml_load_file(MEADOW_CONFIG_DEFAULT_FILE_NAME, &cyaml_config, &_configuration_schema, (void **) &configuration, NULL);
             if ((err != CYAML_OK) || (configuration == NULL))
             {
                 if (err != CYAML_OK)
@@ -1920,62 +1920,62 @@ static meadow_configuration_t *hcom_nx_config_process_meadow_config_file(void)
                 //
                 //  Add any default settings here.
                 //
-                meadow_configuration->using_default_configuration = 1;
-                meadow_configuration->reboot_on_unhandled_exceptions = 1;
-                meadow_configuration->initialisation_timeout_seconds = DEFAULT_INITIALISATION_TIMEOUT_SECONDS;
-                meadow_configuration->reset_esp32_at_startup = 1;
-                meadow_configuration->esp_spi_speed_hz = DEFAULT_STM_ESP_SPI_SPEED;
-                meadow_configuration->maximum_retry_count = 3;
+                _meadow_configuration->using_default_configuration = 1;
+                _meadow_configuration->reboot_on_unhandled_exceptions = 1;
+                _meadow_configuration->initialisation_timeout_seconds = DEFAULT_INITIALISATION_TIMEOUT_SECONDS;
+                _meadow_configuration->reset_esp32_at_startup = 1;
+                _meadow_configuration->esp_spi_speed_hz = DEFAULT_STM_ESP_SPI_SPEED;
+                _meadow_configuration->maximum_retry_count = 3;
                 hcom_nx_config_setup_default_dns_servers();
-                hcom_nx_config_setup_default_ntp_servers(meadow_configuration);
-                meadow_configuration->ntp_refresh_period_seconds = NTP_DEFAULT_REFRESH_PERIOD;
-                meadow_configuration->default_interface = &network_interfaces[MEADOW_DEFAULT_NETWORK_INTERFACE];
+                hcom_nx_config_setup_default_ntp_servers(_meadow_configuration);
+                _meadow_configuration->ntp_refresh_period_seconds = NTP_DEFAULT_REFRESH_PERIOD;
+                _meadow_configuration->default_interface = &_network_interfaces[MEADOW_DEFAULT_NETWORK_INTERFACE];
             }
             else
             {
-                meadow_configuration->using_default_configuration = 0;
+                _meadow_configuration->using_default_configuration = 0;
                 if (configuration->mono_control != NULL)
                 {
-                    meadow_configuration->mono_options = kmm_strdup(configuration->mono_control->options);
+                    _meadow_configuration->mono_options = kmm_strdup(configuration->mono_control->options);
                 }
                 //
                 if (configuration->coprocessor != NULL)
                 {
                     uint32_t speed = hcom_nx_config_parse_unsigned_integer(configuration->coprocessor->spi_speed_hz, DEFAULT_STM_ESP_SPI_SPEED);
-                    meadow_configuration->esp_spi_speed_hz = (speed < 100000) ? 100000 : speed;
-                    meadow_configuration->automatically_reconnect = hcom_nx_config_parse_boolean(configuration->coprocessor->automatically_reconnect, false);
-                    meadow_configuration->automatically_start_network = hcom_nx_config_parse_boolean(configuration->coprocessor->automatically_start_network, false);
-                    meadow_configuration->maximum_retry_count = hcom_nx_config_parse_unsigned_integer(configuration->coprocessor->maximum_retry_count, 3);
-                    meadow_configuration->esp_log_destination = hcom_nx_config_esp_log_destination(configuration->coprocessor->log_destination);
-                    meadow_configuration->esp_retrieve_core_dump = (hcom_nx_config_parse_boolean(configuration->coprocessor->retrieve_core_dump, false) != 0u);
+                    _meadow_configuration->esp_spi_speed_hz = (speed < 100000) ? 100000 : speed;
+                    _meadow_configuration->automatically_reconnect = hcom_nx_config_parse_boolean(configuration->coprocessor->automatically_reconnect, false);
+                    _meadow_configuration->automatically_start_network = hcom_nx_config_parse_boolean(configuration->coprocessor->automatically_start_network, false);
+                    _meadow_configuration->maximum_retry_count = hcom_nx_config_parse_unsigned_integer(configuration->coprocessor->maximum_retry_count, 3);
+                    _meadow_configuration->esp_log_destination = hcom_nx_config_esp_log_destination(configuration->coprocessor->log_destination);
+                    _meadow_configuration->esp_retrieve_core_dump = (hcom_nx_config_parse_boolean(configuration->coprocessor->retrieve_core_dump, false) != 0u);
                     if (configuration->coprocessor->log_components != NULL)
                     {
                         if (hcom_nx_validate_esp_log_components(configuration->coprocessor->log_components) == NULL)
                         {
-                            meadow_configuration->esp_log_components = NULL;
+                            _meadow_configuration->esp_log_components = NULL;
                         }
                         else
                         {
-                            meadow_configuration->esp_log_components = kmm_strdup(configuration->coprocessor->log_components);
+                            _meadow_configuration->esp_log_components = kmm_strdup(configuration->coprocessor->log_components);
                         }
                     }
                     uint32_t udp_port = hcom_nx_config_parse_unsigned_integer(configuration->coprocessor->log_udp_port, 30000);
                     if (udp_port > 65535) // Largest valid UDP port.
                     {
                         meadow_logging_write(mfl_info, "Info: UDP port greater than 65535, using 30,000.");
-                        meadow_configuration->esp_log_udp_port = 30000;
+                        _meadow_configuration->esp_log_udp_port = 30000;
                     }
                     else
                     {
-                        meadow_configuration->esp_log_udp_port = udp_port;
+                        _meadow_configuration->esp_log_udp_port = udp_port;
                     }
                 }
                 else
                 {
-                    meadow_configuration->esp_spi_speed_hz = DEFAULT_STM_ESP_SPI_SPEED;
-                    meadow_configuration->esp_log_destination = esp_log_destination_none;
+                    _meadow_configuration->esp_spi_speed_hz = DEFAULT_STM_ESP_SPI_SPEED;
+                    _meadow_configuration->esp_log_destination = esp_log_destination_none;
                 }
-                hcom_nx_config_process_network_section(configuration->network, meadow_configuration);
+                hcom_nx_config_process_network_section(configuration->network, _meadow_configuration);
                 if (configuration->internal_debug != NULL)
                 {
                     uint32_t trace_level = hcom_nx_config_parse_unsigned_integer(configuration->internal_debug->trace_level, 0);
@@ -1983,40 +1983,40 @@ static meadow_configuration_t *hcom_nx_config_process_meadow_config_file(void)
                     {
                         trace_level = 0;
                     }
-                    meadow_configuration->trace_level = (int) trace_level; // 0 to 4
+                    _meadow_configuration->trace_level = (int) trace_level; // 0 to 4
                     if (configuration->internal_debug->uart1_use != NULL)
                     {
-                        meadow_configuration->use_uart1_for_trace = (strcmp(configuration->internal_debug->uart1_use, "trace") == 0);
-                        meadow_configuration->use_uart1_for_profiling = (strcmp(configuration->internal_debug->uart1_use, "profiler") == 0);
+                        _meadow_configuration->use_uart1_for_trace = (strcmp(configuration->internal_debug->uart1_use, "trace") == 0);
+                        _meadow_configuration->use_uart1_for_profiling = (strcmp(configuration->internal_debug->uart1_use, "profiler") == 0);
                     }
-                    meadow_configuration->reset_esp32_at_startup = !hcom_nx_config_parse_boolean(configuration->internal_debug->debugger_attached_to_esp, false);
-                    meadow_configuration->copy_application_output_to_uart = hcom_nx_config_parse_boolean(configuration->internal_debug->copy_application_output_to_uart, false);
+                    _meadow_configuration->reset_esp32_at_startup = !hcom_nx_config_parse_boolean(configuration->internal_debug->debugger_attached_to_esp, false);
+                    _meadow_configuration->copy_application_output_to_uart = hcom_nx_config_parse_boolean(configuration->internal_debug->copy_application_output_to_uart, false);
                 }
                 else
                 {
-                    meadow_configuration->reset_esp32_at_startup = 1;
+                    _meadow_configuration->reset_esp32_at_startup = 1;
                 }
                 //
                 if (configuration->device != NULL)
                 {
                     if (configuration->device->name == NULL)
                     {
-                        meadow_configuration->device_name = kmm_strdup(MEADOW_CONFIG_DEFAULT_DEVICE_NAME);
+                        _meadow_configuration->device_name = kmm_strdup(MEADOW_CONFIG_DEFAULT_DEVICE_NAME);
                     }
                     else
                     {
-                        meadow_configuration->device_name = kmm_strdup(configuration->device->name);
+                        _meadow_configuration->device_name = kmm_strdup(configuration->device->name);
                     }
                     if (configuration->device->reserved_pins != NULL)
                     {
-                        meadow_configuration->reserved_pins = kmm_strdup(configuration->device->reserved_pins);
+                        _meadow_configuration->reserved_pins = kmm_strdup(configuration->device->reserved_pins);
                     }
-                    meadow_configuration->reboot_on_unhandled_exceptions = hcom_nx_config_parse_boolean(configuration->device->reboot_on_unhandled_exceptions, true);
-                    meadow_configuration->initialisation_timeout_seconds = hcom_nx_config_parse_unsigned_integer(configuration->device->initialisation_timeout_seconds, DEFAULT_INITIALISATION_TIMEOUT_SECONDS);
-                    meadow_configuration->sd_storage_supported = hcom_nx_config_parse_boolean(configuration->device->sd_storage_supported, false) && (meadow_hw_version_get() == MEADOW_F7_HW_VERSION_NUMB_CCMV2);
+                    _meadow_configuration->reboot_on_unhandled_exceptions = hcom_nx_config_parse_boolean(configuration->device->reboot_on_unhandled_exceptions, true);
+                    _meadow_configuration->initialisation_timeout_seconds = hcom_nx_config_parse_unsigned_integer(configuration->device->initialisation_timeout_seconds, DEFAULT_INITIALISATION_TIMEOUT_SECONDS);
+                    _meadow_configuration->sd_storage_supported = hcom_nx_config_parse_boolean(configuration->device->sd_storage_supported, false) && (meadow_hw_version_get() == MEADOW_F7_HW_VERSION_NUMB_CCMV2);
                 }
 
-                cyaml_free(&cyaml_config, &configuration_schema, configuration, 0);
+                cyaml_free(&cyaml_config, &_configuration_schema, configuration, 0);
                 meadow_logging_write(mfl_info, "Config file successfully processed");
             }
         }
@@ -2025,65 +2025,65 @@ static meadow_configuration_t *hcom_nx_config_process_meadow_config_file(void)
     //
     //  The diagnostics read the configuration so they run with the lock held.
     //
-    MEADOW_TRACE_INFORMATION("Using %s configuration\n", (meadow_configuration->using_default_configuration == 1) ? "default" : "user");
+    MEADOW_TRACE_INFORMATION("Using %s configuration\n", (_meadow_configuration->using_default_configuration == 1) ? "default" : "user");
     MEADOW_TRACE_INFORMATION("Device Information:\n");
-    MEADOW_TRACE_INFORMATION("    Device name: %s\n", meadow_configuration->device_name);
-    MEADOW_TRACE_INFORMATION("    Reboot on unhandled exception: %d\n", meadow_configuration->reboot_on_unhandled_exceptions);
-    MEADOW_TRACE_INFORMATION("    Initialisation timeout: %d seconds\n", meadow_configuration->initialisation_timeout_seconds);
-    MEADOW_TRACE_INFORMATION("    SD storage enabled: %d\n", meadow_configuration->sd_storage_supported);
+    MEADOW_TRACE_INFORMATION("    Device name: %s\n", _meadow_configuration->device_name);
+    MEADOW_TRACE_INFORMATION("    Reboot on unhandled exception: %d\n", _meadow_configuration->reboot_on_unhandled_exceptions);
+    MEADOW_TRACE_INFORMATION("    Initialisation timeout: %d seconds\n", _meadow_configuration->initialisation_timeout_seconds);
+    MEADOW_TRACE_INFORMATION("    SD storage enabled: %d\n", _meadow_configuration->sd_storage_supported);
     MEADOW_TRACE_INFORMATION("Mono Control:\n");
-    MEADOW_TRACE_INFORMATION("    Options: %s\n", (meadow_configuration->mono_options == NULL) ? "None configured" : meadow_configuration->mono_options);
+    MEADOW_TRACE_INFORMATION("    Options: %s\n", (_meadow_configuration->mono_options == NULL) ? "None configured" : _meadow_configuration->mono_options);
     MEADOW_TRACE_INFORMATION("Coprocessor:\n");
-    MEADOW_TRACE_INFORMATION("    SPI speed: %d Hz\n", meadow_configuration->esp_spi_speed_hz);
-    MEADOW_TRACE_INFORMATION("    Automatically start network: %d\n", meadow_configuration->automatically_start_network);
-    MEADOW_TRACE_INFORMATION("    Automatically reconnect: %d\n", meadow_configuration->automatically_reconnect);
-    MEADOW_TRACE_INFORMATION("    Maximum retry count: %d\n", meadow_configuration->maximum_retry_count);
-    MEADOW_TRACE_INFORMATION("    Log destination: %d\n", meadow_configuration->esp_log_destination);
-    if (meadow_configuration->esp_log_components == NULL)
+    MEADOW_TRACE_INFORMATION("    SPI speed: %d Hz\n", _meadow_configuration->esp_spi_speed_hz);
+    MEADOW_TRACE_INFORMATION("    Automatically start network: %d\n", _meadow_configuration->automatically_start_network);
+    MEADOW_TRACE_INFORMATION("    Automatically reconnect: %d\n", _meadow_configuration->automatically_reconnect);
+    MEADOW_TRACE_INFORMATION("    Maximum retry count: %d\n", _meadow_configuration->maximum_retry_count);
+    MEADOW_TRACE_INFORMATION("    Log destination: %d\n", _meadow_configuration->esp_log_destination);
+    if (_meadow_configuration->esp_log_components == NULL)
     {
         MEADOW_TRACE_INFORMATION("    Log components: NULL\n");
     }
     else
     {
-        MEADOW_TRACE_INFORMATION("    Log components: %s\n", meadow_configuration->esp_log_components);
+        MEADOW_TRACE_INFORMATION("    Log components: %s\n", _meadow_configuration->esp_log_components);
     }
-    MEADOW_TRACE_INFORMATION("    Log UDP port: %d\n", meadow_configuration->esp_log_udp_port);
+    MEADOW_TRACE_INFORMATION("    Log UDP port: %d\n", _meadow_configuration->esp_log_udp_port);
     char address[INET_ADDRSTRLEN];
     MEADOW_TRACE_INFORMATION("Network:\n");
     MEADOW_TRACE_INFORMATION("    Ethernet:\n");
-    MEADOW_TRACE_INFORMATION("        Default: %d\n", meadow_configuration->default_interface == &network_interfaces[MEADOW_IFT_ETHERNET]);
-    MEADOW_TRACE_INFORMATION("        Use DHCP: %d\n", network_interfaces[MEADOW_IFT_ETHERNET].use_dhcp);
-    inet_ntop(AF_INET, &network_interfaces[MEADOW_IFT_ETHERNET].ip_address, address, INET_ADDRSTRLEN);
+    MEADOW_TRACE_INFORMATION("        Default: %d\n", _meadow_configuration->default_interface == &_network_interfaces[MEADOW_IFT_ETHERNET]);
+    MEADOW_TRACE_INFORMATION("        Use DHCP: %d\n", _network_interfaces[MEADOW_IFT_ETHERNET].use_dhcp);
+    inet_ntop(AF_INET, &_network_interfaces[MEADOW_IFT_ETHERNET].ip_address, address, INET_ADDRSTRLEN);
     MEADOW_TRACE_INFORMATION("        IP Address: %s\n", address);
-    inet_ntop(AF_INET, &network_interfaces[MEADOW_IFT_ETHERNET].netmask, address, INET_ADDRSTRLEN);
+    inet_ntop(AF_INET, &_network_interfaces[MEADOW_IFT_ETHERNET].netmask, address, INET_ADDRSTRLEN);
     MEADOW_TRACE_INFORMATION("        Subnet mask: %s\n", address);
-    inet_ntop(AF_INET, &network_interfaces[MEADOW_IFT_ETHERNET].gateway, address, INET_ADDRSTRLEN);
+    inet_ntop(AF_INET, &_network_interfaces[MEADOW_IFT_ETHERNET].gateway, address, INET_ADDRSTRLEN);
     MEADOW_TRACE_INFORMATION("        Gateway: %s\n", address);
     MEADOW_TRACE_INFORMATION("    WiFi:\n");
-    MEADOW_TRACE_INFORMATION("        Default: %d\n", meadow_configuration->default_interface == &network_interfaces[MEADOW_IFT_ESP32]);
-    MEADOW_TRACE_INFORMATION("        Use DHCP: %d\n", network_interfaces[MEADOW_IFT_ESP32].use_dhcp);
-    inet_ntop(AF_INET, &network_interfaces[MEADOW_IFT_ESP32].ip_address, address, INET_ADDRSTRLEN);
+    MEADOW_TRACE_INFORMATION("        Default: %d\n", _meadow_configuration->default_interface == &_network_interfaces[MEADOW_IFT_ESP32]);
+    MEADOW_TRACE_INFORMATION("        Use DHCP: %d\n", _network_interfaces[MEADOW_IFT_ESP32].use_dhcp);
+    inet_ntop(AF_INET, &_network_interfaces[MEADOW_IFT_ESP32].ip_address, address, INET_ADDRSTRLEN);
     MEADOW_TRACE_INFORMATION("        IP Address: %s\n", address);
-    inet_ntop(AF_INET, &network_interfaces[MEADOW_IFT_ESP32].netmask, address, INET_ADDRSTRLEN);
+    inet_ntop(AF_INET, &_network_interfaces[MEADOW_IFT_ESP32].netmask, address, INET_ADDRSTRLEN);
     MEADOW_TRACE_INFORMATION("        Subnet mask: %s\n", address);
-    inet_ntop(AF_INET, &network_interfaces[MEADOW_IFT_ESP32].gateway, address, INET_ADDRSTRLEN);
+    inet_ntop(AF_INET, &_network_interfaces[MEADOW_IFT_ESP32].gateway, address, INET_ADDRSTRLEN);
     MEADOW_TRACE_INFORMATION("        Gateway: %s\n", address);
     MEADOW_TRACE_INFORMATION("    BG770A:\n");
-    MEADOW_TRACE_INFORMATION("        Default: %d\n", meadow_configuration->default_interface == &network_interfaces[MEADOW_IFT_CELL]);
-    MEADOW_TRACE_INFORMATION("        Use DHCP: %d\n", network_interfaces[MEADOW_IFT_CELL].use_dhcp);
-    inet_ntop(AF_INET, &network_interfaces[MEADOW_IFT_CELL].ip_address, address, INET_ADDRSTRLEN);
+    MEADOW_TRACE_INFORMATION("        Default: %d\n", _meadow_configuration->default_interface == &_network_interfaces[MEADOW_IFT_CELL]);
+    MEADOW_TRACE_INFORMATION("        Use DHCP: %d\n", _network_interfaces[MEADOW_IFT_CELL].use_dhcp);
+    inet_ntop(AF_INET, &_network_interfaces[MEADOW_IFT_CELL].ip_address, address, INET_ADDRSTRLEN);
     MEADOW_TRACE_INFORMATION("        IP Address: %s\n", address);
-    inet_ntop(AF_INET, &network_interfaces[MEADOW_IFT_CELL].netmask, address, INET_ADDRSTRLEN);
+    inet_ntop(AF_INET, &_network_interfaces[MEADOW_IFT_CELL].netmask, address, INET_ADDRSTRLEN);
     MEADOW_TRACE_INFORMATION("        Subnet mask: %s\n", address);
-    inet_ntop(AF_INET, &network_interfaces[MEADOW_IFT_CELL].gateway, address, INET_ADDRSTRLEN);
+    inet_ntop(AF_INET, &_network_interfaces[MEADOW_IFT_CELL].gateway, address, INET_ADDRSTRLEN);
     MEADOW_TRACE_INFORMATION("        Gateway: %s\n", address);
-    MEADOW_TRACE_INFORMATION("    Get network time at startup: %d\n", meadow_configuration->get_network_time_at_startup);
-    MEADOW_TRACE_INFORMATION("    NTP refresh period: %d seconds\n", meadow_configuration->ntp_refresh_period_seconds);
-    MEADOW_TRACE_INFORMATION("    NTP Servers (%d):\n", meadow_configuration->ntp_servers_count);
+    MEADOW_TRACE_INFORMATION("    Get network time at startup: %d\n", _meadow_configuration->get_network_time_at_startup);
+    MEADOW_TRACE_INFORMATION("    NTP refresh period: %d seconds\n", _meadow_configuration->ntp_refresh_period_seconds);
+    MEADOW_TRACE_INFORMATION("    NTP Servers (%d):\n", _meadow_configuration->ntp_servers_count);
     int index = 0;
-    for (index = 0; index < meadow_configuration->ntp_servers_count; index++)
+    for (index = 0; index < _meadow_configuration->ntp_servers_count; index++)
     {
-        inet_ntop(AF_INET, &meadow_configuration->ntp_servers[index], address, INET_ADDRSTRLEN);
+        inet_ntop(AF_INET, &_meadow_configuration->ntp_servers[index], address, INET_ADDRSTRLEN);
         MEADOW_TRACE_INFORMATION("        - %s\n", address);
     }
     MEADOW_TRACE_INFORMATION("    DNS Servers:\n");
@@ -2098,14 +2098,14 @@ static meadow_configuration_t *hcom_nx_config_process_meadow_config_file(void)
         fclose(dns_file);
     }
     MEADOW_TRACE_INFORMATION("Internal Debug:\n");
-    MEADOW_TRACE_INFORMATION("    Use UART for trace: %d\n", meadow_configuration->use_uart1_for_trace);
-    MEADOW_TRACE_INFORMATION("    Trace level: %d\n", meadow_configuration->trace_level);
-    MEADOW_TRACE_INFORMATION("    Debugger attached to ESP32: %d\n", (meadow_configuration->reset_esp32_at_startup == 1) ? 0 : 1);
+    MEADOW_TRACE_INFORMATION("    Use UART for trace: %d\n", _meadow_configuration->use_uart1_for_trace);
+    MEADOW_TRACE_INFORMATION("    Trace level: %d\n", _meadow_configuration->trace_level);
+    MEADOW_TRACE_INFORMATION("    Debugger attached to ESP32: %d\n", (_meadow_configuration->reset_esp32_at_startup == 1) ? 0 : 1);
 #endif
 
     hcom_nx_config_unlock();
 
-    return (meadow_configuration);
+    return (_meadow_configuration);
 }
 
 /****************************************************************************
@@ -2784,7 +2784,7 @@ void hcom_nx_config_process_wifi_credentials_file(void)
 {
     yaml_wifi_credentials_t *credentials = NULL;
 
-    cyaml_err_t err = cyaml_load_file(MEADOW_WIFI_CREDENTIALS_DEFAULT_FILE_NAME, &cyaml_config, &wifi_credentials_schema, (void **) &credentials, NULL);
+    cyaml_err_t err = cyaml_load_file(MEADOW_WIFI_CREDENTIALS_DEFAULT_FILE_NAME, &cyaml_config, &_wifi_credentials_schema, (void **) &credentials, NULL);
     if (err == CYAML_OK)
     {
         if (credentials != NULL)
@@ -2836,7 +2836,7 @@ void hcom_nx_config_process_wifi_credentials_file(void)
             }
         }
 
-        cyaml_free(&cyaml_config, &wifi_credentials_schema, credentials, 0);
+        cyaml_free(&cyaml_config, &_wifi_credentials_schema, credentials, 0);
     }
     else
     {
@@ -2964,7 +2964,7 @@ uint32_t hcom_nx_config_get_cell_turn_on_pin(void)
 void hcom_nx_config_process_cell_config_file(void)
 {
     yaml_cell_config_t *settings;
-    cyaml_err_t err = cyaml_load_file(MEADOW_CELL_CONFIG_DEFAULT_FILE_NAME, &cyaml_config, &cell_settings_schema, (void **) &settings, NULL);
+    cyaml_err_t err = cyaml_load_file(MEADOW_CELL_CONFIG_DEFAULT_FILE_NAME, &cyaml_config, &_cell_settings_schema, (void **) &settings, NULL);
     syslog(LOG_INFO, "Cell config file load status: %d\n", err);
     if ((err == CYAML_OK) && (settings != NULL))
     {
@@ -3020,7 +3020,7 @@ void hcom_nx_config_process_cell_config_file(void)
         }
 
         hcom_nx_config_unlock();
-        cyaml_free(&cyaml_config, &cell_settings_schema, settings, 0);
+        cyaml_free(&cyaml_config, &_cell_settings_schema, settings, 0);
         syslog(LOG_INFO, "Cyaml free\n");
     }
 }
@@ -3307,10 +3307,10 @@ void hcom_nx_config_refresh_mono_version(meadow_configuration_t *config)
  ****************************************************************************/
 void hcom_nx_config_init(void)
 {
-    if (meadow_configuration == NULL)
+    if (_meadow_configuration == NULL)
     {
-        nxsem_init(&config_lock, 0, 1); // Create the config lock.
-        nxsem_set_protocol(&config_lock, SEM_PRIO_NONE);
+        nxsem_init(&_config_lock, 0, 1); // Create the config lock.
+        nxsem_set_protocol(&_config_lock, SEM_PRIO_NONE);
         hcom_nx_config_process_meadow_config_file();
 
         hcom_nx_config_lock();
@@ -3387,7 +3387,7 @@ unit_tests_configuration_t *process_unit_tests_configuration_file(void)
     yaml_test_parameters_t *test_parameters = NULL;
     unit_tests_configuration_t *unit_test_configuration = NULL;
 
-    cyaml_err_t err = cyaml_load_file(UNIT_TEST_CONFIGURATION_FILE_NAME, &cyaml_config, &unit_test_parameters_schema, (void **) &test_parameters, NULL);
+    cyaml_err_t err = cyaml_load_file(UNIT_TEST_CONFIGURATION_FILE_NAME, &cyaml_config, &_unit_test_parameters_schema, (void **) &test_parameters, NULL);
     if (err == CYAML_OK)
     {
         if (test_parameters != NULL)
@@ -3401,7 +3401,7 @@ unit_tests_configuration_t *process_unit_tests_configuration_file(void)
             if (unit_test_configuration == NULL)
             {
                 syslog(LOG_ERR, "Failed to allocate memory for unit test configuration.\n");
-                cyaml_free(&cyaml_config, &unit_test_parameters_schema, test_parameters, 0);
+                cyaml_free(&cyaml_config, &_unit_test_parameters_schema, test_parameters, 0);
                 return (NULL);
             }
 
@@ -3425,7 +3425,7 @@ unit_tests_configuration_t *process_unit_tests_configuration_file(void)
             }
         }
 
-        cyaml_free(&cyaml_config, &unit_test_parameters_schema, test_parameters, 0);
+        cyaml_free(&cyaml_config, &_unit_test_parameters_schema, test_parameters, 0);
     }
     else
     {

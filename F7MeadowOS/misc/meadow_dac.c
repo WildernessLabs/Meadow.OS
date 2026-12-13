@@ -112,13 +112,13 @@
 const struct meadow_dac_chan_s g_dac_chan[MEADOW_DAC_NCHANNELS] = {
     {MEADOW_DAC_PINID_PA4, MEADOW_DAC_GPIO_PA4, MEADOW_DAC_DHR12R1, MEADOW_DAC_DOR1, 0, DMAMAP_DAC1, STM32_DMA1_S5CR}, {MEADOW_DAC_PINID_PA5, MEADOW_DAC_GPIO_PA5, MEADOW_DAC_DHR12R2, MEADOW_DAC_DOR2, MEADOW_DAC_CR_CH_SHIFT, DMAMAP_DAC2, STM32_DMA1_S6CR}};
 
-/* Protects g_dac_open and DAC_CR, which both channels share */
+/* Protects _dac_open and DAC_CR, which both channels share */
 
 mutex_t g_dac_lock = NXMUTEX_INITIALIZER;
 
 /* Bit n set = channel n is open */
 
-static uint8_t g_dac_open;
+static uint8_t _dac_open;
 
 /* The waveform on each channel, if any */
 
@@ -126,17 +126,17 @@ struct meadow_dac_wave_state_s g_dac_wave[MEADOW_DAC_NCHANNELS];
 
 /* TIM6's divider, (PSC + 1) * (ARR + 1), reserved while any channel has a
  * waveform (including a stream that is still priming); 0 when none has.
- * TIM6 itself runs only once a waveform needs pulses (g_dac_tim_running).
+ * TIM6 itself runs only once a waveform needs pulses (_dac_tim_running).
  */
 
-static uint32_t g_dac_tim_div;
-static uint32_t g_dac_tim_psc;
-static uint32_t g_dac_tim_arr;
-static bool g_dac_tim_running;
+static uint32_t _dac_tim_div;
+static uint32_t _dac_tim_psc;
+static uint32_t _dac_tim_arr;
+static bool _dac_tim_running;
 
 /* Queued by the DMA handler when a one-shot ends, to release its resources */
 
-static struct work_s g_dac_oneshot_work;
+static struct work_s _dac_oneshot_work;
 
 /****************************************************************************
  * Private Function Prototypes
@@ -202,7 +202,7 @@ int meadow_dac_lock_open_chan(uint8_t pinid)
 
     meadow_dac_oneshot_reap_locked();
 
-    if ((g_dac_open & (1 << chan)) == 0)
+    if ((_dac_open & (1 << chan)) == 0)
     {
         nxmutex_unlock(&g_dac_lock);
         return -EBADF;
@@ -293,18 +293,18 @@ static void meadow_dac_tim_stop(void)
     putreg32(0, MEADOW_DAC_TIM_CR1);
     putreg32(0, MEADOW_DAC_TIM_CR2);
     modifyreg32(STM32_RCC_APB1ENR, RCC_APB1ENR_TIM6EN, 0);
-    g_dac_tim_div = 0;
-    g_dac_tim_running = false;
+    _dac_tim_div = 0;
+    _dac_tim_running = false;
 }
 
 /* Start TIM6 at the reserved rate, if it is not already running */
 
 void meadow_dac_tim_run(void)
 {
-    if (!g_dac_tim_running)
+    if (!_dac_tim_running)
     {
-        meadow_dac_tim_start(g_dac_tim_psc, g_dac_tim_arr);
-        g_dac_tim_running = true;
+        meadow_dac_tim_start(_dac_tim_psc, _dac_tim_arr);
+        _dac_tim_running = true;
     }
 }
 
@@ -473,7 +473,7 @@ static void meadow_dac_oneshot_dma(DMA_HANDLE handle, uint8_t status, void *arg)
     meadow_dac_set_mode(&g_dac_chan[index], 0);
     st->done = true;
 
-    work_queue(LPWORK, &g_dac_oneshot_work, meadow_dac_oneshot_work, NULL, 0);
+    work_queue(LPWORK, &_dac_oneshot_work, meadow_dac_oneshot_work, NULL, 0);
 }
 
 /****************************************************************************
@@ -707,11 +707,11 @@ int meadow_dac_open(uint8_t pinid, uint32_t flags)
 
     meadow_dac_oneshot_reap_locked();
 
-    if (g_dac_open == 0)
+    if (_dac_open == 0)
     {
         meadow_dac_clock(true);
     }
-    else if ((g_dac_open & (1 << index)) != 0)
+    else if ((_dac_open & (1 << index)) != 0)
     {
         /* Already open: stop any waveform and the channel before setting it
          * up again. BOFF must only change while the channel is disabled.
@@ -719,7 +719,7 @@ int meadow_dac_open(uint8_t pinid, uint32_t flags)
 
         meadow_dac_wave_stop_locked(index);
         modifyreg32(MEADOW_DAC_CR, MEADOW_DAC_CR_EN << chan->shift, 0);
-        g_dac_open &= ~(1 << index);
+        _dac_open &= ~(1 << index);
     }
 
     /* The reference manual asks for the pin to be analog before the channel
@@ -729,7 +729,7 @@ int meadow_dac_open(uint8_t pinid, uint32_t flags)
     ret = stm32_configgpio(chan->gpio);
     if (ret < 0)
     {
-        if (g_dac_open == 0)
+        if (_dac_open == 0)
         {
             meadow_dac_clock(false);
         }
@@ -748,7 +748,7 @@ int meadow_dac_open(uint8_t pinid, uint32_t flags)
     putreg32(0, chan->dhr);
     modifyreg32(MEADOW_DAC_CR, 0, MEADOW_DAC_CR_EN << chan->shift);
 
-    g_dac_open |= (1 << index);
+    _dac_open |= (1 << index);
     nxmutex_unlock(&g_dac_lock);
     return OK;
 }
@@ -877,8 +877,8 @@ int meadow_dac_close(uint8_t pinid)
     meadow_dac_wave_stop_locked(index);
     modifyreg32(MEADOW_DAC_CR, MEADOW_DAC_CR_EN << g_dac_chan[index].shift, 0);
 
-    g_dac_open &= ~(1 << index);
-    if (g_dac_open == 0)
+    _dac_open &= ~(1 << index);
+    if (_dac_open == 0)
     {
         meadow_dac_clock(false);
     }
@@ -1034,7 +1034,7 @@ int meadow_dac_wave_start_owned(uint8_t pinid, struct meadow_dac_wave_s *wave, u
      * one-shot asked for at another rate is resampled to TIM6's instead.
      */
 
-    outdiv = g_dac_tim_div != 0 ? g_dac_tim_div : div;
+    outdiv = _dac_tim_div != 0 ? _dac_tim_div : div;
 
     if (state->type != 0 || (outdiv != div && w.type != MEADOW_DAC_WAVE_ONESHOT))
     {
@@ -1123,11 +1123,11 @@ int meadow_dac_wave_start_owned(uint8_t pinid, struct meadow_dac_wave_s *wave, u
 
     /* Reserve TIM6's rate for this channel */
 
-    if (g_dac_tim_div == 0)
+    if (_dac_tim_div == 0)
     {
-        g_dac_tim_div = div;
-        g_dac_tim_psc = psc;
-        g_dac_tim_arr = arr;
+        _dac_tim_div = div;
+        _dac_tim_psc = psc;
+        _dac_tim_arr = arr;
     }
 
     state->dma = dma;

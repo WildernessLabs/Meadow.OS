@@ -107,14 +107,14 @@
  * Private Data
  ****************************************************************************/
 
-static struct work_s ntp_work_queue;
+static struct work_s _ntp_work_queue;
 
 /*
  * Set by ntpc_stop() and tested by the worker.  work_cancel() cannot stop a worker that is
  * already running, and waiting for it (work_cancel_sync) could block the caller for as long
  * as the worker retries, so the worker is asked to stop instead.
  */
-static volatile bool ntp_stop_requested = false;
+static volatile bool _ntp_stop_requested = false;
 
 /****************************************************************************
  * External Declarations
@@ -379,7 +379,7 @@ static void ntp_worker(void *arg)
     //
     getting_time = (number_of_servers > 0);
 
-    while (getting_time && (retry_count < 3) && !ntp_stop_requested)
+    while (getting_time && (retry_count < 3) && !_ntp_stop_requested)
     {
         hcom_nx_config_lock();
         config = hcom_nx_config_get_pointer();
@@ -432,9 +432,9 @@ static void ntp_worker(void *arg)
     }
 
     // Repeat with delay, unless ntpc_stop() was called while this ran.
-    if (!ntp_stop_requested)
+    if (!_ntp_stop_requested)
     {
-        work_queue(LPWORK, &ntp_work_queue, ntp_worker, NULL, SEC2TICK(refresh_period));
+        work_queue(LPWORK, &_ntp_work_queue, ntp_worker, NULL, SEC2TICK(refresh_period));
     }
 }
 
@@ -461,14 +461,14 @@ static void ntp_worker(void *arg)
 int ntpc_start(void)
 {
     // Initial call
-    ntp_stop_requested = false;
+    _ntp_stop_requested = false;
 
     // work_cancel() leaves the work structure free to be queued again.  It must not be
     // cleared by hand, the work queue owns it while it is queued.
-    work_cancel(LPWORK, &ntp_work_queue);
+    work_cancel(LPWORK, &_ntp_work_queue);
 
     // Call immediately
-    return work_queue(LPWORK, &ntp_work_queue, ntp_worker, NULL, 0);
+    return work_queue(LPWORK, &_ntp_work_queue, ntp_worker, NULL, 0);
 }
 
 /****************************************************************************
@@ -489,6 +489,6 @@ int ntpc_start(void)
  ****************************************************************************/
 void ntpc_stop(void)
 {
-    ntp_stop_requested = true;
-    work_cancel(LPWORK, &ntp_work_queue);
+    _ntp_stop_requested = true;
+    work_cancel(LPWORK, &_ntp_work_queue);
 }

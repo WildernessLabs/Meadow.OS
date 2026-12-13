@@ -125,21 +125,21 @@
  * Private Data
  ****************************************************************************/
 
-static volatile bool cell_connected = false;
-static volatile int cell_err = CELL_INVALID_SETTING_ERR;
+static volatile bool _cell_connected = false;
+static volatile int _cell_err = CELL_INVALID_SETTING_ERR;
 
 // The settings copy owned by the CellPPPD thread (see hcom_cell_start()).
-static cell_settings_t *cell_settings;
+static cell_settings_t *_cell_settings;
 
-static char cell_ppp_pty[CELL_PTY_PATH_SIZE];
-static char cell_at_pty[CELL_PTY_PATH_SIZE];
+static char _cell_ppp_pty[CELL_PTY_PATH_SIZE];
+static char _cell_at_pty[CELL_PTY_PATH_SIZE];
 
 // The pending managed request (CELL_AT_CMD_* bits), taken by the CellAT thread.
-static volatile int cell_pending_request = 0;
+static volatile int _cell_pending_request = 0;
 
 // The modem output returned to the managed API, written by the CellAT thread.
-static char cell_at_cmds_output[CELL_AT_CMDS_OUTPUT_MAX_SIZE];
-static pthread_mutex_t cell_output_lock = PTHREAD_MUTEX_INITIALIZER;
+static char _cell_at_cmds_output[CELL_AT_CMDS_OUTPUT_MAX_SIZE];
+static pthread_mutex_t _cell_output_lock = PTHREAD_MUTEX_INITIALIZER;
 
 /****************************************************************************
  * Private Functions
@@ -245,9 +245,9 @@ static void hcom_cell_host_message(const char *text)
 // Make a copy of the modem output available to the managed API.
 static void hcom_cell_publish_output(const char *output)
 {
-    pthread_mutex_lock(&cell_output_lock);
-    strlcpy(cell_at_cmds_output, hcom_cell_str(output), sizeof(cell_at_cmds_output));
-    pthread_mutex_unlock(&cell_output_lock);
+    pthread_mutex_lock(&_cell_output_lock);
+    strlcpy(_cell_at_cmds_output, hcom_cell_str(output), sizeof(_cell_at_cmds_output));
+    pthread_mutex_unlock(&_cell_output_lock);
 }
 
 //====================================================================
@@ -599,7 +599,7 @@ static void hcom_cell_link_up(int fd, const struct in_addr *address)
     hcom_cell_at(fd, "AT+CSQ", CELL_AT_TIMEOUT_MS, info, sizeof(info));
     hcom_cell_publish_output(info);
 
-    cell_connected = true;
+    _cell_connected = true;
     int result = hcom_cell_raise_event(ESPCP_CELL_CONNECTED_EVENT, ESPCP_COMPLETED_OK_STATUS_CODE);
     syslog(LOG_INFO, "%s-%d-Cell connected event message result: %d\n", __FILE__, __LINE__, result);
 }
@@ -631,10 +631,10 @@ static void *hcom_cell_at_thread(void *arg)
     syslog(LOG_MDIAG, "New pthread [Thrd:%d][Task:%d] %s\n", gettid(), getpid(), "hcom_cell_at_thread");
 #endif
 
-    int fd = open(cell_at_pty, O_RDWR | O_NONBLOCK);
+    int fd = open(_cell_at_pty, O_RDWR | O_NONBLOCK);
     if (fd < 0)
     {
-        syslog(LOG_ERR, "%s-%d-Failed to open the AT channel %s, errno=%d\n", __FILE__, __LINE__, cell_at_pty, errno);
+        syslog(LOG_ERR, "%s-%d-Failed to open the AT channel %s, errno=%d\n", __FILE__, __LINE__, _cell_at_pty, errno);
         return NULL;
     }
     hcom_cell_set_raw(fd);
@@ -642,7 +642,7 @@ static void *hcom_cell_at_thread(void *arg)
     static char reply[128];
     reply[0] = '\0';
     int ret = hcom_cell_at(fd, "ATE1", CELL_AT_TIMEOUT_MS, reply, sizeof(reply));
-    syslog(LOG_INFO, "%s-%d-Cell AT channel %s ready: %d\n", __FILE__, __LINE__, cell_at_pty, ret);
+    syslog(LOG_INFO, "%s-%d-Cell AT channel %s ready: %d\n", __FILE__, __LINE__, _cell_at_pty, ret);
 
     // Time the link-down reports by the clock: the reports and requests can
     // block for minutes (AT commands time out while the modem searches), so a
@@ -662,14 +662,14 @@ static void *hcom_cell_at_thread(void *arg)
         bool up = (netlib_get_ipv4addr("ppp0", &address) == OK) && (address.s_addr != 0) && (netlib_getifstatus("ppp0", &flags) == OK) && IFF_IS_UP(flags);
         clock_gettime(CLOCK_MONOTONIC, &now);
 
-        if (up && !cell_connected)
+        if (up && !_cell_connected)
         {
             hcom_cell_link_up(fd, &address);
         }
-        if (!up && cell_connected)
+        if (!up && _cell_connected)
         {
-            cell_connected = false;
-            cell_err = CELL_PPPD_LOST_CONNECTION_ERR;
+            _cell_connected = false;
+            _cell_err = CELL_PPPD_LOST_CONNECTION_ERR;
             syslog(LOG_INFO, "%s-%d-Cell network has been disconnected\n", __FILE__, __LINE__);
             hcom_cell_raise_event(ESPCP_CELL_DISCONNECTED_EVENT, ESPCP_FAILURE_STATUS_CODE);
             hcom_cell_raise_event(ESPCP_CELL_CONNECTING_EVENT, ESPCP_COMPLETED_OK_STATUS_CODE);
@@ -692,7 +692,7 @@ static void *hcom_cell_at_thread(void *arg)
             }
         }
 
-        int request = __atomic_exchange_n(&cell_pending_request, 0, __ATOMIC_SEQ_CST);
+        int request = __atomic_exchange_n(&_cell_pending_request, 0, __ATOMIC_SEQ_CST);
         if (request != 0)
         {
             hcom_cell_run_request(fd, request);
@@ -756,7 +756,7 @@ static void hcom_cell_failed(hcom_cell_err_t err, const char *text)
 {
     syslog(LOG_ERR, "%s-%d-Cell start failed: %s\n", __FILE__, __LINE__, text);
     hcom_cell_host_message(text);
-    cell_err = err;
+    _cell_err = err;
     hcom_cell_raise_event(ESPCP_CELL_ERROR_EVENT, ESPCP_FAILURE_STATUS_CODE);
 }
 
@@ -768,13 +768,13 @@ static void *hcom_cell_pppd_thread(void *arg)
     (void) arg;
     static char connect_script[CONNECT_SCRIPT_MAX_SIZE];
     static char disconnect_script[DISCONNECT_SCRIPT_MAX_SIZE];
-    const char *ttyname = hcom_cell_str(cell_settings->ttyname);
+    const char *ttyname = hcom_cell_str(_cell_settings->ttyname);
 
 #if HCOM_DIAG_OUTPUT_SYSLOG_PID_OF_NEW_THREADS > 0
     syslog(LOG_MDIAG, "New pthread [Thrd:%d][Task:%d] %s\n", gettid(), getpid(), "hcom_cell_pppd_thread");
 #endif
 
-    if (hcom_cell_create_scripts(cell_settings, connect_script, disconnect_script) < 0)
+    if (hcom_cell_create_scripts(_cell_settings, connect_script, disconnect_script) < 0)
     {
         hcom_cell_failed(CELL_INVALID_MODEM_ERR, "Cell: unsupported cell module, check the cell configuration file.");
         return NULL;
@@ -802,9 +802,9 @@ static void *hcom_cell_pppd_thread(void *arg)
         return NULL;
     }
 
-    snprintf(cell_ppp_pty, sizeof(cell_ppp_pty), "/dev/pts/%d", pty + CELL_DLCI_PPP);
-    snprintf(cell_at_pty, sizeof(cell_at_pty), "/dev/pts/%d", pty + CELL_DLCI_AT);
-    syslog(LOG_INFO, "%s-%d-Cell CMUX started: PPP on %s, AT commands on %s\n", __FILE__, __LINE__, cell_ppp_pty, cell_at_pty);
+    snprintf(_cell_ppp_pty, sizeof(_cell_ppp_pty), "/dev/pts/%d", pty + CELL_DLCI_PPP);
+    snprintf(_cell_at_pty, sizeof(_cell_at_pty), "/dev/pts/%d", pty + CELL_DLCI_AT);
+    syslog(LOG_INFO, "%s-%d-Cell CMUX started: PPP on %s, AT commands on %s\n", __FILE__, __LINE__, _cell_ppp_pty, _cell_at_pty);
 
     pthread_t at_thread;
     pthread_attr_t attr;
@@ -828,7 +828,7 @@ static void *hcom_cell_pppd_thread(void *arg)
     }
 
     // pppd opens the PPP channel itself; make it raw first, as for the UART.
-    int fd = open(cell_ppp_pty, O_RDWR | O_NONBLOCK);
+    int fd = open(_cell_ppp_pty, O_RDWR | O_NONBLOCK);
     if (fd >= 0)
     {
         hcom_cell_set_raw(fd);
@@ -837,7 +837,7 @@ static void *hcom_cell_pppd_thread(void *arg)
 
     struct pppd_settings_s pppd_settings;
     memset(&pppd_settings, 0, sizeof(pppd_settings));
-    strlcpy(pppd_settings.ttyname, cell_ppp_pty, sizeof(pppd_settings.ttyname));
+    strlcpy(pppd_settings.ttyname, _cell_ppp_pty, sizeof(pppd_settings.ttyname));
     pppd_settings.connect_script = connect_script;
     pppd_settings.disconnect_script = disconnect_script;
 
@@ -879,19 +879,19 @@ int hcom_cell_start(void)
     }
 
     // The threads use this copy for as long as they run.
-    cell_settings = hcom_cell_copy_settings(config->default_cell_settings);
+    _cell_settings = hcom_cell_copy_settings(config->default_cell_settings);
     meadow_os_config_free_resources(config);
-    if (cell_settings == NULL)
+    if (_cell_settings == NULL)
     {
         syslog(LOG_ERR, "%s-%d-Failed to copy the cell settings\n", __FILE__, __LINE__);
         return -ENOMEM;
     }
 
     syslog(
-        LOG_INFO, "%s-%d-cell module: %s (%" PRIu32 "), apn: %s, operator: %s, mode: %s, ttyname: %s, timeout: %s, user: %s, password: %s\n", __FILE__, __LINE__, hcom_cell_str(cell_settings->module), cell_settings->module_id, hcom_cell_str(cell_settings->apn), hcom_cell_str(cell_settings->operator),
-        hcom_cell_str(cell_settings->mode), hcom_cell_str(cell_settings->ttyname), hcom_cell_str(cell_settings->timeout), hcom_cell_str(cell_settings->pap_user), ((cell_settings->pap_password != NULL) && (cell_settings->pap_password[0] != '\0')) ? "set" : "not set");
+        LOG_INFO, "%s-%d-cell module: %s (%" PRIu32 "), apn: %s, operator: %s, mode: %s, ttyname: %s, timeout: %s, user: %s, password: %s\n", __FILE__, __LINE__, hcom_cell_str(_cell_settings->module), _cell_settings->module_id, hcom_cell_str(_cell_settings->apn), hcom_cell_str(_cell_settings->operator),
+        hcom_cell_str(_cell_settings->mode), hcom_cell_str(_cell_settings->ttyname), hcom_cell_str(_cell_settings->timeout), hcom_cell_str(_cell_settings->pap_user), ((_cell_settings->pap_password != NULL) && (_cell_settings->pap_password[0] != '\0')) ? "set" : "not set");
 
-    if (cell_settings->scan_mode)
+    if (_cell_settings->scan_mode)
     {
         hcom_cell_host_message("ScanMode config has been deprecated! Consult how to use the network scanner on Meadow cellular docs.");
     }
@@ -910,9 +910,9 @@ int hcom_cell_start(void)
     if (ret != OK)
     {
         syslog(LOG_ERR, "%s@%d-The task to run PPPD failed in create\n", __FILE__, __LINE__);
-        hcom_cell_free_settings(cell_settings);
-        cell_settings = NULL;
-        cell_err = CELL_PPPD_THREAD_ERR;
+        hcom_cell_free_settings(_cell_settings);
+        _cell_settings = NULL;
+        _cell_err = CELL_PPPD_THREAD_ERR;
         hcom_cell_raise_event(ESPCP_CELL_ERROR_EVENT, ESPCP_FAILURE_STATUS_CODE);
         return -ret;
     }
@@ -952,7 +952,7 @@ bool hcom_cell_test_gga_has_fix(const char *reply)
 
 bool meadow_cell_is_connected(void)
 {
-    return cell_connected;
+    return _cell_connected;
 }
 
 //====================================================================
@@ -964,22 +964,22 @@ void meadow_cell_change_state(int state)
 {
     if ((state & (CELL_AT_CMD_GPS | CELL_AT_CMD_SIGNAL_QUALITY | CELL_AT_CMD_SCAN)) != 0)
     {
-        __atomic_store_n(&cell_pending_request, state, __ATOMIC_SEQ_CST);
+        __atomic_store_n(&_cell_pending_request, state, __ATOMIC_SEQ_CST);
     }
     syslog(LOG_INFO, "%s-%d-Cell request: %d\n", __FILE__, __LINE__, state);
 }
 
 int meadow_get_cell_at_cmds_output(unsigned char *buf)
 {
-    pthread_mutex_lock(&cell_output_lock);
-    size_t len = strlen(cell_at_cmds_output) + 1;
-    memcpy(buf, cell_at_cmds_output, len);
-    pthread_mutex_unlock(&cell_output_lock);
+    pthread_mutex_lock(&_cell_output_lock);
+    size_t len = strlen(_cell_at_cmds_output) + 1;
+    memcpy(buf, _cell_at_cmds_output, len);
+    pthread_mutex_unlock(&_cell_output_lock);
 
     return (int) len;
 }
 
 int meadow_get_cell_error(void)
 {
-    return cell_err;
+    return _cell_err;
 }

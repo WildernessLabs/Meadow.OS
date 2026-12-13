@@ -72,7 +72,7 @@
 /************************************************************************************
  * Private Data
  ************************************************************************************/
-static struct work_s spi_test_work;
+static struct work_s _spi_test_work;
 
 struct SPITestingOptions_s
 {
@@ -239,7 +239,7 @@ int spi_initiate_loopback_test(SPITestingOptions *testOps)
     syslog(LOG_MTEST, "%s@%d-Non-DMA test, SPI%" PRIu32 ", allocate %zd bytes\n", __FILE__, __LINE__, testOps->spiNumber, testOps->bufferSize);
     #endif
 
-    ret = work_queue(HPWORK, &spi_test_work, spi_test_main_work_function, testOps, 0);
+    ret = work_queue(HPWORK, &_spi_test_work, spi_test_main_work_function, testOps, 0);
     if (ret < 0)
     {
         syslog(LOG_MTEST, "%s@%d-Error work_queue returned with error:%d\n", __FILE__, __LINE__, ret);

@@ -13,7 +13,7 @@ the rest of the system.
    (other .yaml files, below)     |      kernel                                   user space
                                   v   +----------------------------+      +---------------------------+
                           hcom_nx_config_init()  --->  meadow_configuration_t     |  meadow_os_deep_copy_config()
-                          (once, from the startup     (one object, config_lock)  |  -> private copy, kumm heap
+                          (once, from the startup     (one object, _config_lock) |  -> private copy, kumm heap
                            manager, step 11)          |                          |  ... use ...
                                   |                   |  MUPD_GET_SET_CONFIGURATION_VALUE
                                   |                   |  <------ Mono runtime (item by item)
@@ -132,7 +132,7 @@ Used when `meadow.config.yaml` is absent or malformed. `using_default_configurat
 
 ## Concurrency and Ownership
 
-- **`config_lock`** is a semaphore with priority inheritance disabled (`SEM_PRIO_NONE`). Every kernel reader
+- **`_config_lock`** is a semaphore with priority inheritance disabled (`SEM_PRIO_NONE`). Every kernel reader
   takes it with `hcom_nx_config_lock()`, gets the pointer with `hcom_nx_config_get_pointer()`, and releases
   it with `hcom_nx_config_unlock()`. It protects the strings and the interface table as well as the numbers.
   The pointer is stable for the life of the system, so the lock is what protects the contents, not the address.

@@ -67,24 +67,24 @@
 /**
  *  Mutex used to ensure exclusive access to the message ID.
  */
-static sem_t g_message_id_mutex;
+static sem_t _message_id_mutex;
 
 /**
  *  ID of the last message sent to the ESP32.
  */
-static uint32_t g_last_message_id = 0;
+static uint32_t _last_message_id = 0;
 
 /**
  *  Linked list containing the messages waiting for a response from the ESP32.
  */
-static gl_linked_list_t *g_messages_waiting_for_a_response = NULL;
+static gl_linked_list_t *_messages_waiting_for_a_response = NULL;
 
 /**
  *  This message is used to request a response from the ESP32.  It is created
  *  as part of the setup process for the message dispatcher.  It should never
  *  be deleted as it is reused each time a response is requested.
  */
-static espcp_message_t *g_request_response_message = NULL;
+static espcp_message_t *_request_response_message = NULL;
 
 /**
  *  Handle for the message queue that will receive any messages for
@@ -93,7 +93,7 @@ static espcp_message_t *g_request_response_message = NULL;
  *  A kernel-internal struct file is used rather than an mqd_t so that the
  *  handle is valid in every context; see espcp_coprocessor.h.
  */
-static struct file g_message_queue;
+static struct file _message_queue;
 
 /**
  *  Non-blocking handle on the request queue.  It is used for every send response
@@ -102,14 +102,14 @@ static struct file g_message_queue;
  *  espcp thread, which is the only thread that drains the request queue.  Either
  *  one blocking on a full queue would stop the queue from ever draining.
  */
-static struct file g_request_queue_nonblocking;
+static struct file _request_queue_nonblocking;
 
 /**
  *  Number of consecutive failed attempts to collect a message from the ESP32.
  *  Only the espcp thread (through espcp_get_message()) touches this, so it
  *  needs no lock.
  */
-static uint32_t g_get_message_failures = 0;
+static uint32_t _get_message_failures = 0;
 
 /**
  *  Number of send response requests that could not be queued because the request
@@ -118,7 +118,7 @@ static uint32_t g_get_message_failures = 0;
  *  see espcp_queue_pending_send_response().  Changed by two threads, so only
  *  inside a critical section.
  */
-static uint32_t g_send_responses_pending = 0;
+static uint32_t _send_responses_pending = 0;
 
 /****************************************************************************
  * Private (static) Function Prototypes
@@ -177,56 +177,56 @@ int espcp_setup_message_dispatcher(void)
 {
     int result = OK;
 
-    g_request_response_message = (espcp_message_t *) zalloc(sizeof(espcp_message_t));
-    if (g_request_response_message == NULL)
+    _request_response_message = (espcp_message_t *) zalloc(sizeof(espcp_message_t));
+    if (_request_response_message == NULL)
     {
         return (-1);
     }
-    g_request_response_message->message_type = espcp_message_types_transport;
-    g_request_response_message->interface = espcp_esp32_interfaces_transport;
-    g_request_response_message->function = espcp_transport_function_send_response;
-    g_request_response_message->semaphore = NULL;
+    _request_response_message->message_type = espcp_message_types_transport;
+    _request_response_message->interface = espcp_esp32_interfaces_transport;
+    _request_response_message->function = espcp_transport_function_send_response;
+    _request_response_message->semaphore = NULL;
 
-    result = file_mq_open(&g_message_queue, ESPCP_REQUEST_MESSAGE_QUEUE_NAME, O_WRONLY);
+    result = file_mq_open(&_message_queue, ESPCP_REQUEST_MESSAGE_QUEUE_NAME, O_WRONLY);
     if (result < 0)
     {
         return (result);
     }
 
-    result = file_mq_open(&g_request_queue_nonblocking, ESPCP_REQUEST_MESSAGE_QUEUE_NAME, O_WRONLY | O_NONBLOCK);
+    result = file_mq_open(&_request_queue_nonblocking, ESPCP_REQUEST_MESSAGE_QUEUE_NAME, O_WRONLY | O_NONBLOCK);
     if (result < 0)
     {
         return (result);
     }
 
-    result = nxsem_init(&g_message_id_mutex, 0, 1);
+    result = nxsem_init(&_message_id_mutex, 0, 1);
     if (result != OK)
     {
         return (result);
     }
 
-    result = nxsem_set_protocol(&g_message_id_mutex, SEM_PRIO_NONE);
+    result = nxsem_set_protocol(&_message_id_mutex, SEM_PRIO_NONE);
     if (result != OK)
     {
         return (result);
     }
 
-    result = nxsem_wait_uninterruptible(&g_message_id_mutex);
+    result = nxsem_wait_uninterruptible(&_message_id_mutex);
     if (result != OK)
     {
         return (result);
     }
 
-    g_last_message_id = 0;
+    _last_message_id = 0;
 
-    result = nxsem_post(&g_message_id_mutex);
+    result = nxsem_post(&_message_id_mutex);
     if (result != OK)
     {
         return (result);
     }
 
-    g_messages_waiting_for_a_response = gl_create_empty_linked_list();
-    if (g_messages_waiting_for_a_response == NULL)
+    _messages_waiting_for_a_response = gl_create_empty_linked_list();
+    if (_messages_waiting_for_a_response == NULL)
     {
         syslog(LOG_ERR, "Failed to create the pending response list\n");
         return (-ENOMEM);
@@ -252,16 +252,16 @@ int espcp_setup_message_dispatcher(void)
  *
  * Assumptions/Limitations:
  *  Called by the UART monitor thread and by the espcp thread.  Neither may
- *  block on the request queue, see g_request_queue_nonblocking.
+ *  block on the request queue, see _request_queue_nonblocking.
  *
  ****************************************************************************/
 static void espcp_add_send_response_to_queue(void)
 {
-    int result = espcp_add_message_to_queue(&g_request_queue_nonblocking, g_request_response_message);
+    int result = espcp_add_message_to_queue(&_request_queue_nonblocking, _request_response_message);
     if (result < 0)
     {
         irqstate_t flags = enter_critical_section();
-        g_send_responses_pending++;
+        _send_responses_pending++;
         leave_critical_section(flags);
         MEADOW_TRACE_INFORMATION("%s: request queue full (%d), send response request left pending\n", __func__, result);
     }
@@ -323,9 +323,9 @@ void espcp_queue_pending_send_response(void)
     //
     bool pending = false;
     irqstate_t flags = enter_critical_section();
-    if (g_send_responses_pending > 0)
+    if (_send_responses_pending > 0)
     {
-        g_send_responses_pending--;
+        _send_responses_pending--;
         pending = true;
     }
     leave_critical_section(flags);
@@ -361,8 +361,8 @@ uint32_t espcp_get_next_message_id()
     //  wrong waiting caller.
     //
     irqstate_t flags = enter_critical_section();
-    g_last_message_id++;
-    uint32_t message_id = (g_last_message_id | ESP32_MESSAGE_ID_MASK);
+    _last_message_id++;
+    uint32_t message_id = (_last_message_id | ESP32_MESSAGE_ID_MASK);
     leave_critical_section(flags);
 
     return (message_id);
@@ -727,7 +727,7 @@ void espcp_send_message(espcp_configuration_t *configuration, espcp_message_t *m
                      *  So release any memory allocated while waiting for the response.
                      */
                     espcp_delete_message_payload(message);
-                    gl_add_item_to_head(g_messages_waiting_for_a_response, message);
+                    gl_add_item_to_head(_messages_waiting_for_a_response, message);
                 }
                 else
                 {
@@ -793,7 +793,7 @@ static void espcp_process_response(espcp_configuration_t *configuration, espcp_m
         }
         else
         {
-            espcp_message_t *waiting_message = (espcp_message_t *) gl_remove_item(g_messages_waiting_for_a_response, message->message_id, espcp_check_message_id);
+            espcp_message_t *waiting_message = (espcp_message_t *) gl_remove_item(_messages_waiting_for_a_response, message->message_id, espcp_check_message_id);
             if (waiting_message != NULL)
             {
                 waiting_message->payload_length = message->payload_length;
@@ -844,7 +844,7 @@ static void espcp_process_response(espcp_configuration_t *configuration, espcp_m
  ****************************************************************************/
 bool espcp_cancel_waiting_message(espcp_message_t *message)
 {
-    espcp_message_t *found = (espcp_message_t *) gl_remove_item(g_messages_waiting_for_a_response, message->message_id, espcp_check_message_id);
+    espcp_message_t *found = (espcp_message_t *) gl_remove_item(_messages_waiting_for_a_response, message->message_id, espcp_check_message_id);
     return (found != NULL);
 }
 
@@ -1111,7 +1111,7 @@ void espcp_get_message(espcp_configuration_t *configuration, espcp_message_t *me
     }
     if ((result == espcp_status_codes_completed_ok) || (result == espcp_status_codes_no_messages_waiting))
     {
-        g_get_message_failures = 0;
+        _get_message_failures = 0;
     }
     else
     {
@@ -1121,7 +1121,7 @@ void espcp_get_message(espcp_configuration_t *configuration, espcp_message_t *me
             //  No SPI ready signal from the ESP32, which is now marked as not responding.  A
             //  retry would only wait for the signal and time out again, so do not queue one.
             //
-            g_get_message_failures = 0;
+            _get_message_failures = 0;
         }
         else
         {
@@ -1129,11 +1129,11 @@ void espcp_get_message(espcp_configuration_t *configuration, espcp_message_t *me
             //  Something went wrong so requeue a send response request, but not for ever: an
             //  ESP32 that keeps failing would otherwise hold this thread in a tight SPI retry loop.
             //
-            g_get_message_failures++;
-            if (g_get_message_failures >= ESPCP_MAXIMUM_GET_MESSAGE_ATTEMPTS)
+            _get_message_failures++;
+            if (_get_message_failures >= ESPCP_MAXIMUM_GET_MESSAGE_ATTEMPTS)
             {
-                syslog(LOG_ERR, "%s: %" PRIu32 " consecutive attempts to get a message from the ESP32 failed, dropping the request.\n", __func__, g_get_message_failures);
-                g_get_message_failures = 0;
+                syslog(LOG_ERR, "%s: %" PRIu32 " consecutive attempts to get a message from the ESP32 failed, dropping the request.\n", __func__, _get_message_failures);
+                _get_message_failures = 0;
             }
             else
             {
@@ -1143,7 +1143,7 @@ void espcp_get_message(espcp_configuration_t *configuration, espcp_message_t *me
                 //  monitor thread carries on posting "+++SIR" and queuing "+++MW" requests meanwhile;
                 //  nothing it does waits on this thread, as its queue inserts do not block.
                 //
-                usleep(g_get_message_failures * ESPCP_GET_MESSAGE_RETRY_DELAY_MS * 1000);
+                usleep(_get_message_failures * ESPCP_GET_MESSAGE_RETRY_DELAY_MS * 1000);
                 //
                 //  The ESP32 sends one "+++MW" per message and each is answered by one request, so
                 //  the shared request can legitimately be in the queue more than once and a copy

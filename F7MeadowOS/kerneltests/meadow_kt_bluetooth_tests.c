@@ -92,16 +92,16 @@
  * Private variables and associated macros
  ****************************************************************************/
 
-static uint tests_run = 0;
-static uint tests_passed = 0;
-static uint tests_failed = 0;
+static uint _tests_run = 0;
+static uint _tests_passed = 0;
+static uint _tests_failed = 0;
 
     #define TEST_PASSED                                                                                                                                                                                                                                                                                    \
-        tests_run++;                                                                                                                                                                                                                                                                                       \
-        tests_passed++;
+        _tests_run++;                                                                                                                                                                                                                                                                                       \
+        _tests_passed++;
     #define TEST_FAILED                                                                                                                                                                                                                                                                                    \
-        tests_run++;                                                                                                                                                                                                                                                                                       \
-        tests_failed++;
+        _tests_run++;                                                                                                                                                                                                                                                                                       \
+        _tests_failed++;
 
     #define ALLOCATE_HEAP_STRUCTURES                                                                                                                                                                                                                                                                       \
         struct mallinfo _heap_before, _heap_after;                                                                                                                                                                                                                                                         \
@@ -140,7 +140,7 @@ static uint tests_failed = 0;
 //
 //  Company identifier is for Espressif (0x02e5).
 //
-static const char *meadow_a_json = R"(
+static const char *_meadow_a_json = R"(
 {
     "deviceName":"MeadowA",
     "companyIdentifier": 741,
@@ -169,7 +169,7 @@ static const char *meadow_a_json = R"(
 //
 //  Company ID is for Baidu (0x011c).
 //
-static const char *meadow_b_json = R"(
+static const char *_meadow_b_json = R"(
 {
     "deviceName":"MeadowB",
     "companyIdentifier": 284,
@@ -198,7 +198,7 @@ static const char *meadow_b_json = R"(
 //
 //  Meadow device with no company identifier.
 //
-static const char *meadow_c_json = R"(
+static const char *_meadow_c_json = R"(
 {
     "deviceName":"MeadowC",
     "services": [
@@ -226,7 +226,7 @@ static const char *meadow_c_json = R"(
 //
 //  Company ID is for Baidu (0x011c).
 //
-static const char *meadow_d_json = R"(
+static const char *_meadow_d_json = R"(
 {
     "deviceName":"MeadowD",
     "companyIdentifier": 284,
@@ -271,7 +271,7 @@ static const char *meadow_d_json = R"(
 //
 //  This JSON represents the configuration used in the Bluetooth_Basics managed application.
 //
-static const char *meadow_f7_json = R"({
+static const char *_meadow_f7_json = R"({
     "deviceName":"MeadowF7",
     "companyIdentifier":741,
     "services": [
@@ -594,14 +594,14 @@ static bool meadow_kt_bluetooth_test_stop_bluetooth(struct file *event_queue)
  ****************************************************************************/
 static void meadow_kt_bluetooth_test_log_summary(void)
 {
-    syslog(LOGGING_LEVEL, "    BT test summary: %u run, %u passed, %u failed\n", tests_run, tests_passed, tests_failed);
+    syslog(LOGGING_LEVEL, "    BT test summary: %u run, %u passed, %u failed\n", _tests_run, _tests_passed, _tests_failed);
 }
 
 /****************************************************************************
  * Name: meadow_kt_bluetooth_test_start_service_a
  *
  * Description:
- *  Start BT service with meadow_a_json (Espressif company ID).
+ *  Start BT service with _meadow_a_json (Espressif company ID).
  *
  * Input Parameters:
  *  value - unused parameter.
@@ -628,7 +628,7 @@ void meadow_kt_bluetooth_test_start_service_a(uint32_t value)
     ALLOCATE_HEAP_STRUCTURES;
     GET_INITIAL_HEAP_INFORMATION;
 
-    meadow_kt_bluetooth_test_start_service(&eq, meadow_a_json);
+    meadow_kt_bluetooth_test_start_service(&eq, _meadow_a_json);
 
     usleep(BT_DELAY);
 
@@ -644,7 +644,7 @@ void meadow_kt_bluetooth_test_start_service_a(uint32_t value)
  * Name: meadow_kt_bluetooth_test_start_service_b
  *
  * Description:
- *  Start BT service with meadow_b_json (Baidu company ID).
+ *  Start BT service with _meadow_b_json (Baidu company ID).
  *
  * Input Parameters:
  *  value - unused parameter.
@@ -671,7 +671,7 @@ void meadow_kt_bluetooth_test_start_service_b(uint32_t value)
     ALLOCATE_HEAP_STRUCTURES;
     GET_INITIAL_HEAP_INFORMATION;
 
-    meadow_kt_bluetooth_test_start_service(&eq, meadow_b_json);
+    meadow_kt_bluetooth_test_start_service(&eq, _meadow_b_json);
 
     usleep(BT_DELAY);
 
@@ -687,7 +687,7 @@ void meadow_kt_bluetooth_test_start_service_b(uint32_t value)
  * Name: meadow_kt_bluetooth_test_start_service_c
  *
  * Description:
- *  Start BT service with meadow_c_json (No company ID).
+ *  Start BT service with _meadow_c_json (No company ID).
  *
  * Input Parameters:
  *  value - unused parameter.
@@ -714,7 +714,7 @@ void meadow_kt_bluetooth_test_start_service_c(uint32_t value)
     ALLOCATE_HEAP_STRUCTURES;
     GET_INITIAL_HEAP_INFORMATION;
 
-    meadow_kt_bluetooth_test_start_service(&eq, meadow_c_json);
+    meadow_kt_bluetooth_test_start_service(&eq, _meadow_c_json);
 
     usleep(BT_DELAY);
 
@@ -730,7 +730,7 @@ void meadow_kt_bluetooth_test_start_service_c(uint32_t value)
  * Name: meadow_kt_bluetooth_test_start_service_d
  *
  * Description:
- *  Start BT service with meadow_d_json (Baidu company ID).
+ *  Start BT service with _meadow_d_json (Baidu company ID).
  *
  * Input Parameters:
  *  value - unused parameter.
@@ -757,7 +757,7 @@ void meadow_kt_bluetooth_test_start_service_d(uint32_t value)
     ALLOCATE_HEAP_STRUCTURES;
     GET_INITIAL_HEAP_INFORMATION;
 
-    meadow_kt_bluetooth_test_start_service(&eq, meadow_d_json);
+    meadow_kt_bluetooth_test_start_service(&eq, _meadow_d_json);
 
     usleep(BT_DELAY);
 
@@ -773,7 +773,7 @@ void meadow_kt_bluetooth_test_start_service_d(uint32_t value)
  * Name: meadow_kt_bluetooth_test_start_service_meadow_f7
  *
  * Description:
- *  Start BT service with meadow_f7_json (Bluetooth_Basics app config).
+ *  Start BT service with _meadow_f7_json (Bluetooth_Basics app config).
  *
  * Input Parameters:
  *  value - unused parameter.
@@ -800,7 +800,7 @@ void meadow_kt_bluetooth_test_start_service_meadow_f7(uint32_t value)
     ALLOCATE_HEAP_STRUCTURES;
     GET_INITIAL_HEAP_INFORMATION;
 
-    meadow_kt_bluetooth_test_start_service(&eq, meadow_f7_json);
+    meadow_kt_bluetooth_test_start_service(&eq, _meadow_f7_json);
 
     usleep(BT_DELAY);
 
@@ -816,7 +816,7 @@ void meadow_kt_bluetooth_test_start_service_meadow_f7(uint32_t value)
  * Name: meadow_kt_bluetooth_test_stop_service
  *
  * Description:
- *  Start BT service with meadow_a_json (Espressif company ID).
+ *  Start BT service with _meadow_a_json (Espressif company ID).
  *
  * Input Parameters:
  *  value - unused parameter.
@@ -903,7 +903,7 @@ void meadow_kt_bluetooth_test_stop_not_started(void)
  * Name: meadow_kt_bluetooth_start_stop
  *
  * Description:
- *  Start with meadow_a_json, delay, then stop; verify all events.
+ *  Start with _meadow_a_json, delay, then stop; verify all events.
  *
  * Input Parameters:
  *  None.
@@ -930,7 +930,7 @@ void meadow_kt_bluetooth_start_stop(void)
     ALLOCATE_HEAP_STRUCTURES;
     GET_INITIAL_HEAP_INFORMATION;
 
-    if (meadow_kt_bluetooth_test_start_service(&eq, meadow_a_json))
+    if (meadow_kt_bluetooth_test_start_service(&eq, _meadow_a_json))
     {
         usleep(BT_DELAY);
         meadow_kt_bluetooth_test_stop_bluetooth(&eq);
@@ -950,7 +950,7 @@ void meadow_kt_bluetooth_start_stop(void)
  * Name: meadow_kt_bluetooth_restart_different_config
  *
  * Description:
- *  Start meadow_a_json, stop, then start meadow_b_json.
+ *  Start _meadow_a_json, stop, then start _meadow_b_json.
  *
  * Input Parameters:
  *  None.
@@ -973,12 +973,12 @@ void meadow_kt_bluetooth_start_stop(void)
 //     ALLOCATE_HEAP_STRUCTURES;
 //     GET_INITIAL_HEAP_INFORMATION;
 
-//     if (meadow_kt_bluetooth_test_start_service(&eq, meadow_a_json))
+//     if (meadow_kt_bluetooth_test_start_service(&eq, _meadow_a_json))
 //     {
 //         usleep(BT_DELAY);
 //         meadow_kt_bluetooth_test_stop_bluetooth(&eq);
 //         usleep(BT_DELAY);
-//         meadow_kt_bluetooth_test_start_service(&eq, meadow_b_json);
+//         meadow_kt_bluetooth_test_start_service(&eq, _meadow_b_json);
 //     }
 
 //     usleep(BT_DELAY);
@@ -993,7 +993,7 @@ void meadow_kt_bluetooth_start_stop(void)
  * Name: meadow_kt_bluetooth_test_restart_50_times
  *
  * Description:
- *  Stress test: start meadow_a_json / stop / start meadow_b_json / stop x 50.
+ *  Stress test: start _meadow_a_json / stop / start _meadow_b_json / stop x 50.
  *
  * Input Parameters:
  *  None.
@@ -1019,7 +1019,7 @@ void meadow_kt_bluetooth_start_stop(void)
 //     for (int i = 0; i < 50; i++)
 //     {
 //         syslog(LOGGING_LEVEL, "    Iteration %d/50\n", i + 1);
-//         if (!meadow_kt_bluetooth_test_start_service(&eq, meadow_a_json))
+//         if (!meadow_kt_bluetooth_test_start_service(&eq, _meadow_a_json))
 //         {
 //             break;
 //         }
@@ -1027,7 +1027,7 @@ void meadow_kt_bluetooth_start_stop(void)
 //         meadow_kt_bluetooth_stop_service(eq);
 //         usleep(500000);
 
-//         if (!meadow_kt_bluetooth_test_start_service(&eq, meadow_b_json))
+//         if (!meadow_kt_bluetooth_test_start_service(&eq, _meadow_b_json))
 //         {
 //             break;
 //         }
@@ -1046,7 +1046,7 @@ void meadow_kt_bluetooth_start_stop(void)
  * Name: meadow_kt_bluetooth_test_notify_characteristic
  *
  * Description:
- *  Interactive test: start meadow_c_json, wait for a client to connect, send
+ *  Interactive test: start _meadow_c_json, wait for a client to connect, send
  *  a ServerDataSet, verify the response.  Requires a BT client device.
  *
  * Input Parameters:
@@ -1070,7 +1070,7 @@ void meadow_kt_bluetooth_start_stop(void)
 //     ALLOCATE_HEAP_STRUCTURES;
 //     GET_INITIAL_HEAP_INFORMATION;
 
-//     if (!meadow_kt_bluetooth_test_start_service(&eq, meadow_c_json))
+//     if (!meadow_kt_bluetooth_test_start_service(&eq, _meadow_c_json))
 //     {
 //         goto done;
 //     }
@@ -1143,7 +1143,7 @@ void meadow_kt_bluetooth_start_stop(void)
  *
  * Description:
  *  Interactive test: same as meadow_kt_bluetooth_test_notify_characteristic but with
- *  meadow_d_json (characteristic includes a descriptor).
+ *  _meadow_d_json (characteristic includes a descriptor).
  *
  * Input Parameters:
  *  None.
@@ -1166,7 +1166,7 @@ void meadow_kt_bluetooth_start_stop(void)
 //     ALLOCATE_HEAP_STRUCTURES;
 //     GET_INITIAL_HEAP_INFORMATION;
 
-//     if (!meadow_kt_bluetooth_test_start_service(&eq, meadow_d_json))
+//     if (!meadow_kt_bluetooth_test_start_service(&eq, _meadow_d_json))
 //     {
 //         goto done;
 //     }
@@ -1235,7 +1235,7 @@ void meadow_kt_bluetooth_start_stop(void)
  * Name: meadow_kt_bluetooth_test_soak_write_characteristic
  *
  * Description:
- *  Interactive soak test: start meadow_f7_json, retrieve handles, then loop
+ *  Interactive soak test: start _meadow_f7_json, retrieve handles, then loop
  *  receiving ClientWriteRequestEvents and echoing the data back via
  *  ServerDataSet until the client sends a zero-length payload.
  *
@@ -1260,7 +1260,7 @@ void meadow_kt_bluetooth_start_stop(void)
 //     ALLOCATE_HEAP_STRUCTURES;
 //     GET_INITIAL_HEAP_INFORMATION;
 
-//     if (!meadow_kt_bluetooth_test_start_service(&eq, meadow_f7_json))
+//     if (!meadow_kt_bluetooth_test_start_service(&eq, _meadow_f7_json))
 //     {
 //         goto done;
 //     }

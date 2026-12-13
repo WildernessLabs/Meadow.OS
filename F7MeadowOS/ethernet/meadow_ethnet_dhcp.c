@@ -172,7 +172,7 @@ struct dhcpc_state_s
  * Private Data
  ****************************************************************************/
 
-static const uint8_t magic_cookie[4] = {99, 130, 83, 99};
+static const uint8_t _magic_cookie[4] = {99, 130, 83, 99};
 
 /****************************************************************************
  * Private Functions
@@ -267,7 +267,7 @@ static int dhcpc_sendmsg(FAR struct dhcpc_state_s *pdhcpc, FAR struct dhcp_info_
     memcpy(pdhcpc->packet.xid, pdhcpc->xid, 4);
     memcpy(pdhcpc->packet.chaddr, pdhcpc->macaddr, pdhcpc->maclen);
     memset(&pdhcpc->packet.chaddr[pdhcpc->maclen], 0, 16 - pdhcpc->maclen);
-    memcpy(pdhcpc->packet.options, magic_cookie, sizeof(magic_cookie));
+    memcpy(pdhcpc->packet.options, _magic_cookie, sizeof(_magic_cookie));
 
     /* Add the common header options */
 
@@ -474,7 +474,7 @@ static uint8_t dhcpc_parsemsg(FAR struct dhcpc_state_s *pdhcpc, int buflen, FAR 
      * reach them has no options to parse.
      */
 
-    const int options_start = offsetof(struct dhcp_msg, options) + sizeof(magic_cookie);
+    const int options_start = offsetof(struct dhcp_msg, options) + sizeof(_magic_cookie);
 
     if (buflen >= 44 && pdhcpc->packet.op == DHCP_REPLY && memcmp(pdhcpc->packet.xid, pdhcpc->xid, 4) == 0 && memcmp(pdhcpc->packet.chaddr, pdhcpc->macaddr, pdhcpc->maclen) == 0)
     {

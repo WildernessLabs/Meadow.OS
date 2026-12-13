@@ -66,7 +66,7 @@
 /**
  *  Mutex to be used by any code that wants access to the configuration.
  */
-static sem_t log_file_lock = {};
+static sem_t _log_file_lock = {};
 
 /****************************************************************************
  * Public Functions
@@ -94,7 +94,7 @@ void meadow_logging_write_to_file(const char *filename, meadow_file_logging_leve
 {
     if ((filename != NULL) && (message != NULL))
     {
-        MEADOW_SEMAPHORE_LOCK(&log_file_lock);
+        MEADOW_SEMAPHORE_LOCK(&_log_file_lock);
 
         char *buffer = malloc(MEADOW_FILE_LOG_LINE_LENGTH);
         if (buffer != NULL)
@@ -147,7 +147,7 @@ void meadow_logging_write_to_file(const char *filename, meadow_file_logging_leve
             free(buffer);
         }
 
-        MEADOW_SEMAPHORE_UNLOCK(&log_file_lock);
+        MEADOW_SEMAPHORE_UNLOCK(&_log_file_lock);
     }
 }
 
@@ -193,7 +193,7 @@ void meadow_logging_clear_logfile(const char *filename)
 {
     if (filename != NULL)
     {
-        MEADOW_SEMAPHORE_LOCK(&log_file_lock);
+        MEADOW_SEMAPHORE_LOCK(&_log_file_lock);
 
         FILE *file = fopen(filename, "w");
         if (file != NULL)
@@ -201,7 +201,7 @@ void meadow_logging_clear_logfile(const char *filename)
             fclose(file);
         }
 
-        MEADOW_SEMAPHORE_UNLOCK(&log_file_lock);
+        MEADOW_SEMAPHORE_UNLOCK(&_log_file_lock);
     }
 }
 
@@ -249,7 +249,7 @@ void meadow_logging_send_log_file_to_syslog(const char *filename)
 {
     if (filename != NULL)
     {
-        MEADOW_SEMAPHORE_LOCK(&log_file_lock);
+        MEADOW_SEMAPHORE_LOCK(&_log_file_lock);
 
         FILE *file = fopen(filename, "r");
         if (file != NULL)
@@ -267,7 +267,7 @@ void meadow_logging_send_log_file_to_syslog(const char *filename)
             fclose(file);
         }
 
-        MEADOW_SEMAPHORE_UNLOCK(&log_file_lock);
+        MEADOW_SEMAPHORE_UNLOCK(&_log_file_lock);
     }
 }
 
@@ -313,8 +313,8 @@ void meadow_logging_send_os_log_file_to_syslog(void)
  ****************************************************************************/
 void meadow_logging_init_os_logging(void)
 {
-    nxsem_init(&log_file_lock, 0, 1);
-    nxsem_set_protocol(&log_file_lock, SEM_PRIO_NONE);
+    nxsem_init(&_log_file_lock, 0, 1);
+    nxsem_set_protocol(&_log_file_lock, SEM_PRIO_NONE);
     meadow_logging_clear_os_logfile();
     meadow_logging_write(mfl_info, "Logging started");
 }

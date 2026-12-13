@@ -73,7 +73,7 @@ static bool _shutting_down;
 static int _comms_read_fd;
 static uint8_t *_recvDataBuffer;
 static bool _firstTimeToConnect;
-static const char *deviceName;
+static const char *_deviceName;
 static bool _lowPowerSoon;
 static sem_t _hcomRecvLPSem;
 
@@ -120,7 +120,7 @@ int hcom_host_recv_setup()
     // Should this really be configurable via menuconfig?
     // Currently it must be '/dev/ttyACM0' and is defined by
     // HCOM_COMMUNICATIONS_DEVICE_NAME
-    deviceName = CONFIG_HCOM_COMMS_DEVICE_NAME;
+    _deviceName = CONFIG_HCOM_COMMS_DEVICE_NAME;
 
 #ifdef CONFIG_MEADOW_PWR_MGMT_SUPPORT
     // Register with power management so we can properly shutdown before entering
@@ -217,7 +217,7 @@ static void hcom_host_receive_takesem(sem_t *semaphore)
 // Return the current comms device name
 const char *hcom_host_recv_get_device_name()
 {
-    return deviceName;
+    return _deviceName;
 }
 
 //=======================================================================
@@ -355,7 +355,7 @@ void hcom_host_recv_open_connection()
         // since open() can block for a while and this loop must not hold
         // _hcomRecvFdSem across a wait (that would stall a concurrent low-power
         // close for as long as this retry loop runs, which can be indefinite).
-        int newFd = open(deviceName, O_RDONLY);
+        int newFd = open(_deviceName, O_RDONLY);
         hcom_host_receive_takesem(&_hcomRecvFdSem);
         _comms_read_fd = newFd;
         sem_post(&_hcomRecvFdSem);
@@ -392,7 +392,7 @@ void hcom_host_recv_open_connection()
     }
 
 #if (HCOM_DIAG_INCLUDE_LOG_DEBUG_IN_BUILD > 0)
-    syslog(LOG_DEBUG, "%s@%d-%s ready for host comms\n", __FILE__, __LINE__, deviceName);
+    syslog(LOG_DEBUG, "%s@%d-%s ready for host comms\n", __FILE__, __LINE__, _deviceName);
 #endif
 }
 
