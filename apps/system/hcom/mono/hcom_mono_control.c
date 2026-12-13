@@ -53,6 +53,7 @@
 #include <meadow/meadow_apps_core_share.h>
 
 #include <string.h>
+#include <strings.h>
 
 #include <termios.h>
 
@@ -122,45 +123,6 @@ static int mono_main_proxy(int argcX, char *argvX[]);
 int hcom_mono_ctrl_mono_main_setup()
 {
     return OK;
-}
-
-//
-//  TODO: Add stricmp and strnicmp to the standard library.
-//
-static int stricmp(FAR const char *cs, FAR const char *ct)
-{
-    register int result;
-    for (;;)
-    {
-        result = tolower(*cs) - tolower(*ct);
-        if ((result != 0) || (*cs == '\0'))
-        {
-            break;
-        }
-
-        cs++;
-        ct++;
-    }
-
-    return result;
-}
-
-int strnicmp(const char *cs, const char *ct, size_t nb)
-{
-    int result = 0;
-    for (; nb > 0; nb--)
-    {
-        result = tolower(*cs) - tolower(*ct);
-        if ((result != 0) || (*cs == '\0'))
-        {
-            break;
-        }
-
-        cs++;
-        ct++;
-    }
-
-    return result;
 }
 
 /****************************************************************************
@@ -286,28 +248,28 @@ static char **hcom_mono_ctrl_extract_mono_options(char *options, int *count)
                     bool match = false;
                     if (_mono_options[index].match_full_option_name)
                     {
-                        match = (stricmp(_mono_options[index].option, option) == 0);
+                        match = (strcasecmp(_mono_options[index].option, option) == 0);
                     }
                     else
                     {
-                        match = (strnicmp(_mono_options[index].option, option, strlen(_mono_options[index].option)) == 0);
+                        match = (strncasecmp(_mono_options[index].option, option, strlen(_mono_options[index].option)) == 0);
                     }
 
                     if (match)
                     {
-                        if (stricmp(option, MONO_OPTION_AOT) == 0)
+                        if (strcasecmp(option, MONO_OPTION_AOT) == 0)
                         {
                             aot = true;
                         }
                         else
                         {
-                            if (stricmp(option, MONO_OPTION_JIT) == 0)
+                            if (strcasecmp(option, MONO_OPTION_JIT) == 0)
                             {
                                 jit = true;
                             }
                             else
                             {
-                                if (stricmp(option, MONO_OPTION_INTERP) == 0)
+                                if (strcasecmp(option, MONO_OPTION_INTERP) == 0)
                                 {
                                     interp = true;
                                 }
@@ -319,7 +281,7 @@ static char **hcom_mono_ctrl_extract_mono_options(char *options, int *count)
                                     //  interpreter for this form, so it also selects the interpreter: the
                                     //  --interp added below does that.
                                     //
-                                    if (strnicmp(option, MONO_OPTION_INTERP "=", strlen(MONO_OPTION_INTERP "=")) == 0)
+                                    if (strncasecmp(option, MONO_OPTION_INTERP "=", strlen(MONO_OPTION_INTERP "=")) == 0)
                                     {
                                         interp = true;
                                     }
