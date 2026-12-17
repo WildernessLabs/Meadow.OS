@@ -198,7 +198,9 @@ int overload_main(int argc, char *argv[])
 }
 
     #pragma GCC pop_options
+#endif
 
+#ifdef CONFIG_SNPRINTF_TESTS
 //============================================================
 // The snprintf return value can be an error or some value that represents
 // the string produced. This group of tests will provide concrete examples
