@@ -183,8 +183,9 @@ public class MeadowApp : App<F7CoreComputeV2>
     //
     //  Set TCP_NODELAY on a connected socket, then use the socket.  This is the only case that sets a
     //  TCP-level option, so it covers the TCP path of espcp_usrsock_setsockopt().  It shows that the
-    //  option is accepted and the socket still works, not that the ESP32 turned Nagle off.  Reading
-    //  NoDelay back fails today (Meadow.OS #985); add a read-back here once that is fixed.
+    //  option is accepted, reads back as set and the socket still works, not that the ESP32 turned
+    //  Nagle off.  The read-back needs ESP32 firmware that supports TCP_NODELAY in getsockopt
+    //  (Meadow.OS #985).
     //
     async Task<string> NoDelay()
     {
@@ -194,9 +195,14 @@ public class MeadowApp : App<F7CoreComputeV2>
             {
                 await socket.ConnectAsync(new IPEndPoint(IPAddress.Parse(LocalServer), LocalServerPort), cancel.Token);
             }
-            socket.NoDelay = true;
-            socket.NoDelay = false;
-            socket.NoDelay = true;
+            foreach (var noDelay in new[] { true, false, true })
+            {
+                socket.NoDelay = noDelay;
+                if (socket.NoDelay != noDelay)
+                {
+                    throw new InvalidOperationException($"NoDelay did not read back as {noDelay}");
+                }
+            }
 
             var request = System.Text.Encoding.ASCII.GetBytes($"GET / HTTP/1.0\r\nHost: {LocalServer}\r\n\r\n");
             await socket.SendAsync(request, SocketFlags.None);
