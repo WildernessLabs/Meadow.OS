@@ -1603,6 +1603,20 @@ int espcp_usrsock_ioctl(struct socket *psock, int cmd, unsigned long arg)
                     strcpy(lifr->lifr_name, "wlan0");
                 }
                 break;
+            case SIOCGIFINDEX:
+                //
+                //  The reverse of SIOCGIFNAME, used by if_nametoindex(), which passes a struct ifreq.
+                //  -ENOTTY sends the names of the other interfaces on to the NuttX network devices.
+                //
+                if (strncmp(((struct ifreq *) argp)->ifr_name, "wlan0", IFNAMSIZ) == 0)
+                {
+                    ((struct ifreq *) argp)->ifr_ifindex = 1;
+                }
+                else
+                {
+                    result = -ENOTTY;
+                }
+                break;
             case SIOCGIFBRDADDR: /* Get broadcast IP address */
             case SIOCGIFDSTADDR: /* Get P-to-P address */
                 //
