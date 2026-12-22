@@ -408,7 +408,6 @@ int mono_mbedtls_read(MonoMbedTlsContext *ctx, int length)
 int mono_mbedtls_write(MonoMbedTlsContext *ctx, int length)
 {
     int written = 0;
-    int frags = 0;
     int ret;
 
     do {
@@ -419,7 +418,6 @@ int mono_mbedtls_write(MonoMbedTlsContext *ctx, int length)
                 ret != MBEDTLS_ERR_SSL_WANT_WRITE)
                 goto exit;
         }
-        frags++;
         written += ret;
     } while (written < length);
 

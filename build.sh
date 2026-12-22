@@ -124,8 +124,9 @@ if [ "$HELP" = true ]; then
   echo "Options:"
   echo "  -h|--help                    Show this help message"
   echo "  -v|--verbose                 Show verbose output"
-  echo "  -f|--force                   Force build"
-  echo "  -c|--clean                   Clean build"
+  echo "  -f|--force                   Full build: --clean, and NuttX is configured again"
+  echo "  -c|--clean                   Full build: removes the objects and dependency files"
+  echo "                               and rebuilds the Mono runtime"
   echo "  --wlclean                    Clean the Wilderness Labs object files"
   echo "  -m|--mono                    Build with Mono"
   echo "  --netcore                    Build with .NET Core"
@@ -199,6 +200,14 @@ NUTTX_CONFIG="stm32f777zit6-meadow:$CONFIG"
 # fi
 
 #
+# --force is a full build too: everything --clean does, then the NuttX
+# configuration is made again (distclean below).
+#
+if $FORCE; then
+    CLEAN=true
+fi
+
+#
 # Added the ability to clean only the code created by Wilderness Labs
 #
 # This option allows for a clean of only the frequently edited files which
@@ -208,15 +217,27 @@ if $WLCLEAN || $CLEAN; then
     find $scriptdir/apps/examples -name "*.o" -type f -exec rm {} \;
     find $scriptdir/apps/system -name "*.o" -type f -exec rm {} \;
     find $scriptdir/F7MeadowOS -name "*.o" -type f -exec rm {} \;
-    printf "Cleaning NuttX..."
-    run_command "make -C $scriptdir/nuttx clean -j8"
-    check_command_status
+    if [ -r "$scriptdir/nuttx/.config" ]; then
+        printf "Cleaning NuttX..."
+        run_command "make -C $scriptdir/nuttx clean -j8"
+        check_command_status
+    fi
     run_command "make $MEADOW_ADDITIONAL_MAKE_OPTIONS -C $scriptdir/bootloader/Debug clean"
     #
     # Sometimes the libapps.a file can become corrupt due to a previously failed
     # build.  If this happens, remove it so that it can be rebuilt.
     #
     find $scriptdir -name libapps.a -exec rm {} \;
+fi
+
+#
+# make clean leaves the dependency files (Make.dep, .depend), and they name the
+# compiler's own headers.  After a toolchain change those headers no longer
+# exist and make stops with "No rule to make target".  A full build removes
+# them; make generates them again.
+#
+if $CLEAN; then
+    find $scriptdir/nuttx $scriptdir/apps $scriptdir/F7MeadowOS \( -name Make.dep -o -name .depend \) -type f -exec rm {} \;
 fi
 
 #
