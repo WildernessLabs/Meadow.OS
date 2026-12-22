@@ -13,6 +13,9 @@ extern int   CryptoNative_BioWrite(void *bio, const void *data, int len);
 extern int   CryptoNative_BioRead(void *bio, void *data, int len);
 extern int   CryptoNative_BioCtrlPending(void *bio);
 extern int   CryptoNative_GetMemoryBioSize(void *bio);
+extern void *CryptoNative_BioNewManagedSpan(void);
+extern void  CryptoNative_BioGetWriteResult(void *bio, int32_t *writtenToWindow, int32_t *spillLen);
+extern int32_t CryptoNative_BioDrainSpill(void *bio, void *dst, int32_t dstLen);
 
 /* === SSL_CTX functions === */
 extern void *CryptoNative_SslV2_3Method(void);
@@ -34,11 +37,21 @@ extern void  CryptoNative_SslCtxSetDefaultOcspCallback(void *ctx);
 extern void  CryptoNative_SslCtxSetKeylogCallback(void *ctx, void *cb);
 extern int32_t CryptoNative_SslCtxSetData(void *ctx, void *ptr);
 extern void *CryptoNative_SslCtxGetData(void *ctx);
+extern void  CryptoNative_SslCtxSetCertVerifyCallback(void *ctx, void *callback);
 
 /* === SSL functions === */
 extern void *CryptoNative_SslCreate(void *ctx);
 extern void  CryptoNative_SslDestroy(void *ssl);
 extern void  CryptoNative_SslSetBio(void *ssl, void *rbio, void *wbio);
+extern int32_t CryptoNative_SslHandshake(void *ssl, const uint8_t *input, int32_t inputLen, int32_t *consumed,
+                                         uint8_t *output, int32_t outputCap, int32_t *outputWritten,
+                                         int32_t *outputPending, int32_t *error);
+extern int32_t CryptoNative_SslEncrypt(void *ssl, const uint8_t *plaintext, int32_t plaintextLen,
+                                       uint8_t *output, int32_t outputCap, int32_t *outputWritten,
+                                       int32_t *outputPending, int32_t *error);
+extern int32_t CryptoNative_SslDecrypt(void *ssl, uint8_t *input, int32_t inputLen, int32_t *consumed,
+                                       uint8_t *output, int32_t outputCap, int32_t *leftoverOffset,
+                                       int32_t *leftoverLength, int32_t *error);
 extern void  CryptoNative_SslSetConnectState(void *ssl);
 extern void  CryptoNative_SslSetAcceptState(void *ssl);
 extern int32_t CryptoNative_SslDoHandshake(void *ssl, int32_t *error);
@@ -65,7 +78,7 @@ extern int32_t CryptoNative_SslGetPeerFinished(void *ssl, void *buf, int32_t cou
 extern int32_t CryptoNative_SslSessionReused(void *ssl);
 extern int32_t CryptoNative_SslRenegotiate(void *ssl, int32_t *error);
 extern int32_t CryptoNative_IsSslRenegotiatePending(void *ssl);
-extern void  CryptoNative_SslSetVerifyPeer(void *ssl);
+extern void  CryptoNative_SslSetVerifyPeer(void *ssl, int32_t failIfNoPeerCert);
 extern int32_t CryptoNative_SslSetData(void *ssl, void *ptr);
 extern void *CryptoNative_SslGetData(void *ssl);
 extern void *CryptoNative_SslGetClientCAList(void *ssl);
@@ -112,6 +125,9 @@ static const MonoDlMapping crypto_native_mappings[] = {
     {"CryptoNative_BioRead",                 CryptoNative_BioRead},
     {"CryptoNative_BioCtrlPending",          CryptoNative_BioCtrlPending},
     {"CryptoNative_GetMemoryBioSize",        CryptoNative_GetMemoryBioSize},
+    {"CryptoNative_BioNewManagedSpan",       CryptoNative_BioNewManagedSpan},
+    {"CryptoNative_BioGetWriteResult",       CryptoNative_BioGetWriteResult},
+    {"CryptoNative_BioDrainSpill",           CryptoNative_BioDrainSpill},
     /* SSL_CTX */
     {"CryptoNative_SslV2_3Method",           CryptoNative_SslV2_3Method},
     {"CryptoNative_SslCtxCreate",            CryptoNative_SslCtxCreate},
@@ -132,6 +148,7 @@ static const MonoDlMapping crypto_native_mappings[] = {
     {"CryptoNative_SslCtxSetKeylogCallback", CryptoNative_SslCtxSetKeylogCallback},
     {"CryptoNative_SslCtxSetData",           CryptoNative_SslCtxSetData},
     {"CryptoNative_SslCtxGetData",           CryptoNative_SslCtxGetData},
+    {"CryptoNative_SslCtxSetCertVerifyCallback", CryptoNative_SslCtxSetCertVerifyCallback},
     /* SSL */
     {"CryptoNative_SslCreate",               CryptoNative_SslCreate},
     {"CryptoNative_SslDestroy",              CryptoNative_SslDestroy},
@@ -139,6 +156,9 @@ static const MonoDlMapping crypto_native_mappings[] = {
     {"CryptoNative_SslSetConnectState",      CryptoNative_SslSetConnectState},
     {"CryptoNative_SslSetAcceptState",       CryptoNative_SslSetAcceptState},
     {"CryptoNative_SslDoHandshake",          CryptoNative_SslDoHandshake},
+    {"CryptoNative_SslHandshake",            CryptoNative_SslHandshake},
+    {"CryptoNative_SslEncrypt",              CryptoNative_SslEncrypt},
+    {"CryptoNative_SslDecrypt",              CryptoNative_SslDecrypt},
     {"CryptoNative_SslRead",                 CryptoNative_SslRead},
     {"CryptoNative_SslWrite",                CryptoNative_SslWrite},
     {"CryptoNative_SslShutdown",             CryptoNative_SslShutdown},

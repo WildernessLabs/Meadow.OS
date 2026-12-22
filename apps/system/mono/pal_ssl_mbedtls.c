@@ -71,12 +71,25 @@ typedef enum {
  * once fully drained, so steady-state RAM stays at the slab size. */
 #define BIO_SLAB_SIZE 20480
 #define BIO_MAX_SIZE  (256 * 1024)   /* hard cap against runaway growth */
+#define BIO_SPILL_MIN_SIZE 1024      /* first allocation of a managed span BIO's spill */
 
+/* .NET 11 uses "managed span" BIOs: SslHandshake, SslEncrypt and SslDecrypt lend
+ * them the caller's buffers for the length of the call.  Reads come only from the
+ * read window.  Writes go to the write window, and what does not fit goes to
+ * 'data' (the spill), which managed code collects with BioDrainSpill.  A span BIO
+ * allocates 'data' only when something spills. */
 typedef struct {
     uint8_t *data;
     int      capacity;  /* allocated bytes in 'data' */
     int      read_pos;  /* next byte to read */
     int      fill;      /* next byte to write (== count + read_pos) */
+    bool           is_span;
+    const uint8_t *read_window;
+    int            read_window_len;
+    int            read_window_pos;
+    uint8_t       *write_window;
+    int            write_window_len;
+    int            write_window_pos;
 } MemBio;
 
 static MemBio *bio_create(void)
@@ -86,6 +99,13 @@ static MemBio *bio_create(void)
     bio->data = (uint8_t *)malloc(BIO_SLAB_SIZE);
     if (!bio->data) { free(bio); return NULL; }
     bio->capacity = BIO_SLAB_SIZE;
+    return bio;
+}
+
+static MemBio *bio_create_span(void)
+{
+    MemBio *bio = (MemBio *)calloc(1, sizeof(MemBio));
+    if (bio) bio->is_span = true;
     return bio;
 }
 
@@ -101,14 +121,19 @@ static inline void bio_compact(MemBio *bio)
     if (bio->read_pos == bio->fill) {
         bio->read_pos = 0;
         bio->fill = 0;
-        if (bio->capacity > BIO_SLAB_SIZE) {
+        if (bio->is_span) {
+            free(bio->data);
+            bio->data = NULL;
+            bio->capacity = 0;
+        } else if (bio->capacity > BIO_SLAB_SIZE) {
             uint8_t *p = (uint8_t *)realloc(bio->data, BIO_SLAB_SIZE);
             if (p) { bio->data = p; bio->capacity = BIO_SLAB_SIZE; }
         }
     }
 }
 
-static int bio_write(MemBio *bio, const void *data, int len)
+/* Append to the heap buffer (all of a memory BIO, the spill of a span BIO). */
+static int bio_heap_write(MemBio *bio, const void *data, int len)
 {
     if (!bio || !data || len <= 0) return 0;
 
@@ -129,7 +154,7 @@ static int bio_write(MemBio *bio, const void *data, int len)
      * stream. Fall back to a partial write only if growth fails or hits the cap. */
     if (len > space) {
         int need   = bio->fill + len;
-        int newcap = bio->capacity;
+        int newcap = bio->capacity > 0 ? bio->capacity : BIO_SPILL_MIN_SIZE;
         while (newcap < need && newcap < BIO_MAX_SIZE) newcap *= 2;
         if (newcap >= need) {
             uint8_t *p = (uint8_t *)realloc(bio->data, (size_t)newcap);
@@ -145,7 +170,28 @@ static int bio_write(MemBio *bio, const void *data, int len)
     return len;
 }
 
-static int bio_read(MemBio *bio, void *data, int len)
+static int bio_write(MemBio *bio, const void *data, int len)
+{
+    if (!bio || !data || len <= 0) return 0;
+    if (!bio->is_span) return bio_heap_write(bio, data, len);
+
+    /* Once something has spilled, everything after it must spill too, to keep
+     * the bytes in order. */
+    int written = 0;
+    if (bio->fill == bio->read_pos) {
+        written = bio->write_window_len - bio->write_window_pos;
+        if (written > len) written = len;
+        if (written > 0) {
+            memcpy(bio->write_window + bio->write_window_pos, data, (size_t)written);
+            bio->write_window_pos += written;
+        }
+    }
+    if (written < len)
+        written += bio_heap_write(bio, (const uint8_t *)data + written, len - written);
+    return written;
+}
+
+static int bio_heap_read(MemBio *bio, void *data, int len)
 {
     if (!bio || !data || len <= 0) return 0;
 
@@ -159,9 +205,46 @@ static int bio_read(MemBio *bio, void *data, int len)
     return len;
 }
 
-static int bio_pending(MemBio *bio)
+static int bio_heap_pending(MemBio *bio)
 {
     return bio ? (bio->fill - bio->read_pos) : 0;
+}
+
+static int bio_pending(MemBio *bio)
+{
+    if (bio && bio->is_span) return bio->read_window_len - bio->read_window_pos;
+    return bio_heap_pending(bio);
+}
+
+static int bio_read(MemBio *bio, void *data, int len)
+{
+    if (!bio || !data || len <= 0) return 0;
+    if (!bio->is_span) return bio_heap_read(bio, data, len);
+
+    int pending = bio_pending(bio);
+    if (len > pending) len = pending;
+    if (len <= 0) return 0;
+
+    memcpy(data, bio->read_window + bio->read_window_pos, (size_t)len);
+    bio->read_window_pos += len;
+    return len;
+}
+
+/* Lend the caller's buffers to a span BIO; NULL and 0 take them back. */
+static void bio_set_read_window(MemBio *bio, const uint8_t *data, int len)
+{
+    if (!bio || !bio->is_span) return;
+    bio->read_window = data;
+    bio->read_window_len = (data && len > 0) ? len : 0;
+    bio->read_window_pos = 0;
+}
+
+static void bio_set_write_window(MemBio *bio, uint8_t *data, int len)
+{
+    if (!bio || !bio->is_span) return;
+    bio->write_window = data;
+    bio->write_window_len = (data && len > 0) ? len : 0;
+    bio->write_window_pos = 0;
 }
 
 /* ---------- SSL Context Wrapper ---------- */
@@ -280,6 +363,27 @@ int CryptoNative_BioCtrlPending(void *bio)
 int CryptoNative_GetMemoryBioSize(void *bio)
 {
     return bio_pending((MemBio *)bio);
+}
+
+void *CryptoNative_BioNewManagedSpan(void)
+{
+    return bio_create_span();
+}
+
+void CryptoNative_BioGetWriteResult(void *bio_ptr, int32_t *writtenToWindow, int32_t *spillLen)
+{
+    MemBio *bio = (MemBio *)bio_ptr;
+    bool span = bio && bio->is_span;
+
+    if (writtenToWindow) *writtenToWindow = span ? bio->write_window_pos : 0;
+    if (spillLen) *spillLen = span ? bio_heap_pending(bio) : 0;
+}
+
+int32_t CryptoNative_BioDrainSpill(void *bio_ptr, void *dst, int32_t dstLen)
+{
+    MemBio *bio = (MemBio *)bio_ptr;
+    if (!bio || !bio->is_span) return 0;
+    return bio_heap_read(bio, dst, dstLen);
 }
 
 /* ====================================================================
@@ -556,6 +660,98 @@ int32_t CryptoNative_SslWrite(void *ssl_ptr, const void *buf, int32_t num, int32
     return written;
 }
 
+/* ---------- .NET 11 entry points ----------
+ *
+ * One call per step, with the caller's buffers lent to the span BIOs.  They wrap
+ * the functions above; the results match the OpenSSL versions in the runtime's
+ * pal_ssl.c. */
+
+int32_t CryptoNative_SslHandshake(void *ssl_ptr, const uint8_t *input, int32_t inputLen, int32_t *consumed,
+                                  uint8_t *output, int32_t outputCap, int32_t *outputWritten,
+                                  int32_t *outputPending, int32_t *error)
+{
+    if (consumed) *consumed = 0;
+    if (outputWritten) *outputWritten = 0;
+    if (outputPending) *outputPending = 0;
+
+    MbedSsl *ssl = (MbedSsl *)ssl_ptr;
+    if (!ssl || ssl->magic != MBED_SSL_MAGIC) {
+        if (error) *error = PAL_SSL_ERROR_SSL;
+        return -1;
+    }
+
+    bio_set_read_window(ssl->input_bio, input, inputLen);
+    bio_set_write_window(ssl->output_bio, output, outputCap);
+
+    int handshakeError = PAL_SSL_ERROR_NONE;
+    int32_t result = CryptoNative_SslDoHandshake(ssl_ptr, &handshakeError);
+    if (error) *error = handshakeError;
+
+    CryptoNative_BioGetWriteResult(ssl->output_bio, outputWritten, outputPending);
+    bio_set_write_window(ssl->output_bio, NULL, 0);
+    if (consumed) *consumed = inputLen - bio_pending(ssl->input_bio);
+    bio_set_read_window(ssl->input_bio, NULL, 0);
+    return result;
+}
+
+int32_t CryptoNative_SslEncrypt(void *ssl_ptr, const uint8_t *plaintext, int32_t plaintextLen,
+                                uint8_t *output, int32_t outputCap, int32_t *outputWritten,
+                                int32_t *outputPending, int32_t *error)
+{
+    if (outputWritten) *outputWritten = 0;
+    if (outputPending) *outputPending = 0;
+
+    MbedSsl *ssl = (MbedSsl *)ssl_ptr;
+    if (!ssl || ssl->magic != MBED_SSL_MAGIC) {
+        if (error) *error = PAL_SSL_ERROR_SSL;
+        return -1;
+    }
+
+    bio_set_write_window(ssl->output_bio, output, outputCap);
+
+    int32_t result = CryptoNative_SslWrite(ssl_ptr, plaintext, plaintextLen, error);
+
+    CryptoNative_BioGetWriteResult(ssl->output_bio, outputWritten, outputPending);
+    bio_set_write_window(ssl->output_bio, NULL, 0);
+    return result;
+}
+
+int32_t CryptoNative_SslDecrypt(void *ssl_ptr, uint8_t *input, int32_t inputLen, int32_t *consumed,
+                                uint8_t *output, int32_t outputCap, int32_t *leftoverOffset,
+                                int32_t *leftoverLength, int32_t *error)
+{
+    if (consumed) *consumed = 0;
+    if (leftoverOffset) *leftoverOffset = 0;
+    if (leftoverLength) *leftoverLength = 0;
+
+    MbedSsl *ssl = (MbedSsl *)ssl_ptr;
+    if (!ssl || ssl->magic != MBED_SSL_MAGIC) {
+        if (error) *error = PAL_SSL_ERROR_SSL;
+        return -1;
+    }
+
+    bio_set_read_window(ssl->input_bio, input, inputLen);
+
+    int32_t result = 0;
+    int32_t leftover = 0;
+    if (outputCap > 0)
+        result = CryptoNative_SslRead(ssl_ptr, output, outputCap, error);
+
+    /* The rest of the record would stay inside mbedTLS, where managed code cannot
+     * see it.  Put it in the input buffer: mbedTLS copied the record out of there
+     * before decrypting it. */
+    if (result > 0 ? mbedtls_ssl_get_bytes_avail(&ssl->ssl) > 0 : outputCap <= 0) {
+        int32_t leftoverError = PAL_SSL_ERROR_NONE;
+        leftover = CryptoNative_SslRead(ssl_ptr, input, inputLen, &leftoverError);
+        if (result <= 0 && error) *error = leftoverError;
+    }
+    if (leftover > 0 && leftoverLength) *leftoverLength = leftover;
+
+    if (consumed) *consumed = inputLen - bio_pending(ssl->input_bio);
+    bio_set_read_window(ssl->input_bio, NULL, 0);
+    return result;
+}
+
 int32_t CryptoNative_SslShutdown(void *ssl_ptr)
 {
     MbedSsl *ssl = (MbedSsl *)ssl_ptr;
@@ -780,11 +976,20 @@ int32_t CryptoNative_IsSslRenegotiatePending(void *ssl)
     return 0;
 }
 
-void CryptoNative_SslSetVerifyPeer(void *ssl)
+void CryptoNative_SslSetVerifyPeer(void *ssl, int32_t failIfNoPeerCert)
 {
     /* Verification is already configured in mono_mbedtls_init() via
      * mbedtls_ssl_conf_authmode(). No per-SSL override needed. */
-    (void)ssl;
+    (void)ssl; (void)failIfNoPeerCert;
+}
+
+void CryptoNative_SslCtxSetCertVerifyCallback(void *ctx, void *callback)
+{
+    /* Never called back: the callback needs the peer certificates as OpenSSL
+     * X509 objects.  mbedTLS verifies the chain and the host name itself, per its
+     * authmode, and SslStream then runs its own validation (and the app's
+     * callback) after the handshake because it has seen no certificate. */
+    (void)ctx; (void)callback;
 }
 
 int32_t CryptoNative_SslSetData(void *ssl_ptr, void *ptr)
