@@ -390,6 +390,12 @@ static int upd_ioctl(FAR struct file *filep, int cmd, unsigned long arg)
 
 #endif // defined (CONFIG_MEADOW_HCOM)
 
+        // fsync() sends BIOC_FLUSH to a character driver. sync() (called by
+        // boardctl(BOARDIOC_RESET) through the reboot notifier) does that for
+        // every open /dev/upd. There is nothing to flush.
+        case BIOC_FLUSH:
+            return OK;
+
         default:
             syslog(LOG_ERR, "%s@%d-unknown upd command:%d\n", __FILE__, __LINE__, cmd);
             return ERROR;

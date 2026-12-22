@@ -394,10 +394,13 @@ Known limits:
 - **IWDG in Stop mode.** Options were: wake to kick (chosen), clearing the `IWDG_STOP`/`IWDG_STDBY`
   option bits on every board (a field write to the register that also holds the read protection
   level), or not supporting sleeps over ~30 s.
-- **Runtime faults.** Nothing sets `BK29R` bits 8-15 now. If the runtime host (`mono_main` /
-  `meadow_runtime`) wants to record managed crashes, give it a syscall that sets the RT bits and
-  writes a short text into the crash record, or have it write `/meadow0/crash/` directly while the
-  file system still works. Otherwise remove the RT branch from the read side.
+- **Runtime faults.** Done (issue #978). Legacy did set `BK29R` bits 8-15: its `mono_main`
+  registered an abort function that saved the runtime's message to BKPSRAM and
+  `/meadow0/crash/mono_error.txt`. The Mono host now does the same in
+  `apps/system/mono/mono_fault.c` (a log handler and an unhandled exception hook), adds the
+  managed stack, and ends with `_assert()`, so the crash record and core are written too.
+  The BBD functions are already syscalls, so no new interface was needed. See "Runtime faults"
+  in `Documentation/Debugging.md`.
 - **ESP32 core dumps** already go to `/meadow0/crash/`, so OS crashes in the same folder can be
   collected the same way. Note: the `espcp_core_dump.c:193` comment says `/meadow0` is on
   internal flash; it is the LittleFS partition on QSPI.
@@ -459,7 +462,7 @@ call, an `assert()` in a user task, and a `PANIC()` in a kernel thread.
    - a crash recording section in `Documentation/Debugging.md` (what is recorded, where it is
      kept, the files in `/meadow0/crash/`, and the host steps of 6.4).
 6. IWDG backstop (#709 item 1), done (6.6).
-7. Optional: runtime fault bits (6.5).
+7. Runtime fault bits (6.5), done (issue #978).
 
 ## 8. Decisions and measurements
 

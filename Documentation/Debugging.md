@@ -293,6 +293,36 @@ every 10 s from the system tick, by the panic notifier, and from Stop mode (`pwr
 `meadow developer -p 900 -v 0` (user space NULL write), `-p 900 -v 1` (user space `PANIC()`),
 `-p 902 -v 0` (kernel NULL write) or `-p 902 -v 1` (kernel `PANIC()`).
 
+### Runtime faults
+
+A fault inside the Mono runtime that is not a CPU fault, such as a fatal runtime error
+(`g_error`, a failed `g_assert`) or an unhandled managed exception that reaches the runtime, would
+only end the Mono task. `apps/system/mono/mono_fault.c` records it and resets the board instead
+(issue #978). It hooks the runtime through `mono_trace_set_log_handler()` (fatal messages) and
+`mono_install_unhandled_exception_hook()`. Meadow.Core handles `AppDomain.UnhandledException`
+itself, so the hook only sees exceptions that get past it.
+
+The report holds the message (or the exception's `ToString()`), the managed stack of the failing
+thread, the thread name, the Mono start-up stage, the up time, the OS and runtime versions and
+the heap figures. It goes to:
+
+| Where | What |
+|-------|------|
+| syslog (`RT fault:` lines) | The whole report, so it is also in `os-<seq>-log.txt` |
+| BKPSRAM | The first 4 KB, logged at the next boot |
+| `/meadow0/crash/mono_error.txt` | The whole report. Meadow.Core reports this file as the runtime crash file. If the runtime did not finish it, the next boot writes the BKPSRAM copy there |
+| `BK29R` bits 8-15 | The runtime phase bits, logged at the next boot (`RT Fault: BKPSRAM ..., Persistent storage ...`) |
+| `os-<seq>-*` | The handler ends with `_assert()`, so the OS crash record, log and core are written as for any user-space assertion |
+
+`_assert()` resets the board when `CONFIG_BOARD_RESET_ON_ASSERT=2`. With a lower value (the
+emulator build) it returns, and the handler resets the board with `boardctl(BOARDIOC_RESET)`. If
+the report has not finished after 20 s, for example because the failing code holds a lock the
+report needs, a second thread resets the board anyway.
+
+**Testing it.** Build with `--unittests=os`, which adds the `meadow_mono_fault_test` P/Invoke, and
+deploy `tests/managed/RuntimeFault` with `FAULT_KIND` set to 0 (`g_error`), 1 (`g_assert`) or 2
+(an unhandled exception reaching the runtime hook).
+
 ## Stack Dumps via UART
 
 To get kernel panic stack dumps on USART1 (COM1) instead of using RAMLOG:
