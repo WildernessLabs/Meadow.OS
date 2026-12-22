@@ -70,14 +70,14 @@ fail() {
 }
 
 #
-#   The compiler must be GCC 15, the same compiler as the rest of Meadow.OS.
+#   The compiler must be GCC 16, the same compiler as the rest of Meadow.OS.
 #
 if ! command -v arm-none-eabi-gcc &> /dev/null; then
   fail "arm-none-eabi-gcc is not on the PATH."
 fi
 GCC_VERSION=$(arm-none-eabi-gcc -dumpversion)
-if [ "${GCC_VERSION%%.*}" != "15" ]; then
-  fail "arm-none-eabi-gcc $GCC_VERSION found; the runtime is built with GCC 15."
+if [ "${GCC_VERSION%%.*}" != "16" ]; then
+  fail "arm-none-eabi-gcc $GCC_VERSION found; the runtime is built with GCC 16."
 fi
 
 #

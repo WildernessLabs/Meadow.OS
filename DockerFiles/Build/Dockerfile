@@ -62,8 +62,12 @@ RUN pip3 install jinja2
 # fenv extensions (feenableexcept and friends).
 #
 # Keep ARM_TOOLCHAIN_VERSION in step with the version developers install; if
-# you bump one, bump the other and regenerate elf_globals.S.
-ARG ARM_TOOLCHAIN_VERSION=15.3.rel1
+# you bump one, bump the other and check that every symbol in elf_globals.S
+# still resolves in nuttx_user.elf (compare `arm-none-eabi-nm` output with a
+# build from the previous toolchain).  Regenerating the table is only needed if
+# that check fails: tools/build-globals.sh also picks up the Mono runtime's
+# internal symbols now that the runtime is linked into nuttx_user.elf.
+ARG ARM_TOOLCHAIN_VERSION=16.2.rel1
 RUN set -eux; \
         ARM_BASE="https://gitlab.arm.com/api/v4/projects/tooling%2Fgnu-toolchains-for-arm/packages/generic/gnu-toolchain"; \
         ARM_FILE="arm-gnu-toolchain-${ARM_TOOLCHAIN_VERSION}-x86_64-arm-none-eabi.tar.xz"; \
