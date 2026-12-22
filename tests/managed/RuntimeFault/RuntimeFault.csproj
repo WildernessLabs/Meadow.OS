@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+      Runtime fault recording test (issue #978) as a Meadow app.  The app makes a runtime fault
+      through the meadow_mono_fault_test P/Invoke, which exists only in OS builds with the OS tests
+      (./build.sh with the OS unit tests, "os").  The board records the fault and resets, so this app is run by
+      hand, not by the test runner.
+
+      FAULT_KIND chooses the fault (default 0):
+          0 - g_error()
+          1 - g_assert()
+          2 - an unhandled managed exception reaching the runtime
+
+      Meadow.Core comes from the meadow-3.0 checkout: MEADOW_CORE_DIR, or ../../meadow-3.0/Meadow.Core.
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>App</AssemblyName>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <RepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../..'))</RepositoryRoot>
+    <MeadowCoreDir Condition="'$(MEADOW_CORE_DIR)' != ''">$(MEADOW_CORE_DIR)</MeadowCoreDir>
+    <MeadowCoreDir Condition="'$(MeadowCoreDir)' == ''">$(RepositoryRoot)/../../meadow-3.0/Meadow.Core</MeadowCoreDir>
+    <FaultKind Condition="'$(FAULT_KIND)' != ''">$(FAULT_KIND)</FaultKind>
+    <FaultKind Condition="'$(FaultKind)' == ''">0</FaultKind>
+  </PropertyGroup>
+
+  <Target Name="CheckMeadowCore" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(MeadowCoreDir)/Source/implementations/f7/Meadow.F7/Meadow.F7.csproj')" Text="No Meadow.Core at $(MeadowCoreDir).  Set MEADOW_CORE_DIR to the meadow-3.0 Meadow.Core checkout." />
+  </Target>
+
+  <!-- The fault kind is compiled in, so the deployed app needs nothing else. -->
+  <Target Name="WriteFaultKind" BeforeTargets="CoreCompile">
+    <PropertyGroup>
+      <FaultKindFile>$(IntermediateOutputPath)FaultKind.g.cs</FaultKindFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(FaultKindFile)" Lines="static class FaultKind { public const int Value = $(FaultKind)%3B }" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(FaultKindFile)" />
+      <FileWrites Include="$(FaultKindFile)" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <ProjectReference Include="$(MeadowCoreDir)/Source/implementations/f7/Meadow.F7/Meadow.F7.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="meadow.config.yaml" CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
+  </ItemGroup>
+</Project>

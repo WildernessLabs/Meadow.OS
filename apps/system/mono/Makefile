@@ -25,6 +25,6 @@ CFLAGS += ${INCDIR_PREFIX}$(APPDIR)/database/sqlite/build
 CFLAGS += -DTARGET_UNIX=1
 CFLAGS += -Werror
 
-CSRCS = mono_main.c mono_nuttx_support.c mono_mbedtls.c pal_ssl_mbedtls.c
+CSRCS = mono_main.c mono_fault.c mono_nuttx_support.c mono_mbedtls.c pal_ssl_mbedtls.c
 
 include $(APPDIR)/Application.mk

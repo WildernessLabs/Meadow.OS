@@ -46,6 +46,7 @@ extern int mount(const char *source, const char *target,
 #include <meadow/hcom_shared_common.h>
 #include <meadow/meadow_thread_config.h>
 #include "../hcom/hcom_common.h"
+#include "mono_fault.h"
 
 #include <meadow/hcom_bbreg_defn.h>
 
@@ -389,9 +390,6 @@ extern void mono_set_optimizations(unsigned int opts);
 /****************************************************************************
  * Local definitions
  ****************************************************************************/
-
-#define MONO_CRASH_FILE CRASH_DIR "/" "mono_error.txt"
-#define MONO_CRASH_FILE_SIZE 65536
 
 /* TPA list separator -- colon on non-Windows */
 #define TPA_SEPARATOR ":"
@@ -1554,6 +1552,12 @@ int meadow_mono_main(int hcom_argc, char *hcom_argv[])
     extern void mono_trace_set_printerr_handler(void (*cb)(const char *str, int32_t is_stdout));
     mono_trace_set_printerr_handler(meadow_mono_printerr);
   }
+
+  /* Record runtime faults (fatal runtime errors and unhandled managed
+   * exceptions that reach the runtime) and reset the board: mono_fault.c.
+   */
+
+  meadow_mono_fault_install();
 
   /* Initialize the .NET 10 monovm runtime */
 

@@ -170,12 +170,14 @@ quickly, and the slower write to a file is done at the next start.
 1. logs the status word;
 2. for an **OS** fault: logs which phases completed, and writes the lines of the saved message that begin with
    `up_` or `arm_` (the NuttX assertion and register dump) to syslog and to `/meadow0/crash/oscrash_report.txt`;
-3. for a **runtime** fault: logs the phases, notes a crash-file error if flagged, and logs the saved message;
+3. for a **runtime** fault: logs the phases, notes a crash-file error if flagged, and logs the saved message; if
+   phase 2 did not complete, writes the saved message to `/meadow0/crash/mono_error.txt`;
 4. clears the backup SRAM and sets `BK29` to 0.
 
 ### What writes the status
 
-- **Runtime faults** are written by the Mono runtime, which is outside this repository.
+- **Runtime faults** are written by the Mono host, `apps/system/mono/mono_fault.c`, when the runtime stops with a
+  fatal error or an unhandled exception reaches it (see "Runtime faults" in [Debugging.md](../Debugging.md)).
 - **OS faults.** Nothing in this tree writes them. The writer that Legacy had
   (`meadow_os_fault_handler_save_os_state()`) was never called after the rebase and was removed (Issue #801);
   recording OS faults is tracked in Issue #800. The reader above still handles the OS bits. An OS assertion resets the board (`CONFIG_BOARD_RESET_ON_ASSERT`, see

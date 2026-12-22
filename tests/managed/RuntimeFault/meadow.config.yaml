@@ -1,0 +1,5 @@
+#
+#   Runtime fault recording test: the JIT, no Mono options.
+#
+Device:
+    Name: MeadowTests

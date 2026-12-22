@@ -125,6 +125,9 @@ const MonoDlMapping meadow_mappings[] = {
        { "stm32_configgpio", stm32_configgpio },
        { "stm32_gpiowrite", stm32_gpiowrite },
        { "stm32_unconfiggpio", stm32_unconfiggpio },
+#ifdef CONFIG_MEADOW_OS_TESTS
+       { "meadow_mono_fault_test", meadow_mono_fault_test },
+#endif
        { NULL, NULL }
 };
 

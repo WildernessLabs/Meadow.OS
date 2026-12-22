@@ -10,6 +10,7 @@ the output contract described in `tools/testrunner/README.md`.
 | `CellTests` | The cell network on a BG95-M3: the managed API (GNSS and signal quality) without a SIM, and the data link with one |
 | `EspcpTests` | espcp network robustness (issue #708): WiFi, `SO_SNDTIMEO` on new sockets, `TCP_NODELAY`, repeated HTTP and socket open/close (poll setup and teardown), and a connect that is never answered |
 | `SoakTests` | Soak and torture tests (issue #727), run from their own manifest `soak.yaml`: the faults that short tests miss, over many windows |
+| `RuntimeFault` | Runtime fault recording (issue #978): makes a fatal runtime error and the board records it and resets. Run by hand, not by the runner; see below |
 
 ## MiniTests
 
@@ -192,3 +193,18 @@ sockets. The only combined load is inside `block`.
 - **Not covered:** `fd_max` (the spec's idea of a file descriptor high-water mark) has no managed
   API on this OS, so it is not a metric. S4 does not run a server that resets connections.
 - **Flash wear:** at most 256 KB written per window, so at most 512 KB in a default run.
+
+## RuntimeFault
+
+Makes a runtime fault through the `meadow_mono_fault_test` P/Invoke, which only OS builds with
+`--unittests=os` have. The OS records the fault and resets the board (see "Runtime faults" in
+`Documentation/Debugging.md`), so the app is not in `manifest.yaml`. `FAULT_KIND` chooses the
+fault: 0 `g_error()` (default), 1 `g_assert()`, 2 an unhandled exception reaching the runtime hook.
+
+```bash
+FAULT_KIND=1 MEADOW_CORE_DIR=<meadow-3.0>/Meadow.Core meadow app run tests/managed/RuntimeFault
+```
+
+After the reset, the syslog shows the `RT Fault:` lines and `/meadow0/crash` holds `mono_error.txt`
+and the `os-<seq>-*` files of the assertion. Disable the runtime before deploying anything else, or
+the app faults again at every boot.
