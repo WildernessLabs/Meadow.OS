@@ -125,7 +125,7 @@ rm -f "$OUTPUT_DIR.log"
 #   is disabled in the native runtime, so FeaturePerfTracing must be off.
 #
 printf "Building System.Private.CoreLib ($BUILD_CONFIG)..."
-run_step bash -c "cd \"$RUNTIME_DIR\" && ./build.sh -subset mono.corelib -arch arm -os linux -c $BUILD_CONFIG /p:FeaturePerfTracing=false"
+run_step bash -c "cd \"$RUNTIME_DIR\" && ./build.sh -subset mono.corelib -arch arm -os linux -c $BUILD_CONFIG /p:FeaturePerfTracing=false /p:TargetsNuttX=true"
 printf " ${green}done${reset}\n"
 
 CORELIB_DIR=$RUNTIME_DIR/artifacts/bin/mono/linux.arm.$BUILD_CONFIG
