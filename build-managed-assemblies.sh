@@ -179,7 +179,7 @@ System.Net.Sockets:unix
 System.Net.Primitives:unix
 System.Net.NameResolution:unix
 System.Net.NetworkInformation:linux
-System.Net.Http:linux"
+System.Net.Http:unix"
 
 for entry in $LINUX_BUILDS; do
   name=${entry%%:*}
