@@ -99,6 +99,12 @@
  */
 #define LEGACY_OS_CRASH_FILE_NAME CRASH_DIR "/oscrash_report.txt"
 
+/**
+ * @brief Runtime crash report (apps/system/mono/mono_fault.c). Meadow.Core
+ *        reads the same file (MeadowOS.FileSystem.RuntimeCrashFile).
+ */
+#define RT_CRASH_FILE_NAME CRASH_DIR "/mono_error.txt"
+
 /****************************************************************************
  * Local type definitions.
  ****************************************************************************/
@@ -397,6 +403,8 @@ static void meadow_os_fault_handler_process_os_crash_record(meadow_os_crash_reco
  *
  * Description:
  *  Decode the RT fault status and send the results to syslog.
+ *  syslog() is used directly: MEADOW_TRACE_INFORMATION() is compiled out
+ *  in this file (USE_MEADOW_DEBUG_HELPERS is not defined).
  *
  * Input Parameters:
  *  fault - The fault status.
@@ -415,28 +423,51 @@ static void meadow_os_fault_handler_process_rt_fault_message(uint8_t fault)
     message = (char *) malloc(FAULT_BUFFER_LENGTH);
     if (message == NULL)
     {
-        MEADOW_TRACE_INFORMATION("RT Fault: Unable to allocate memory for fault message.\n");
+        syslog(LOG_MDIAG, "RT Fault: Unable to allocate memory for fault message.\n");
     }
     else
     {
         meadow_os_fault_logging_phase_string(fault, message, FAULT_BUFFER_LENGTH);
-        MEADOW_TRACE_INFORMATION("RT Fault: %s\n", message);
+        syslog(LOG_MDIAG, "RT Fault: %s\n", message);
         free(message);
-        if (fault & FAULT_LOGGING_RT_FILE_ERROR)
+        //
+        //  fault holds the runtime bits shifted down to bits 0-7.
+        //
+        if (fault & (FAULT_LOGGING_RT_FILE_ERROR >> FAULT_LOGGING_RT_BIT_SHIFT))
         {
-            MEADOW_TRACE_INFORMATION("RT Fault: Error writing fault information to crash log file.\n");
+            syslog(LOG_MDIAG, "RT Fault: Error writing fault information to crash log file.\n");
         }
     }
     char *fault_string = (char *) malloc(MEADOW_OS_BBD_SRAM_SIZE);
     if (fault_string == NULL)
     {
-        MEADOW_TRACE_INFORMATION("OS Fault: Unable to allocate memory for fault message.\n");
+        syslog(LOG_MDIAG, "RT Fault: Unable to allocate memory for fault message.\n");
     }
     else
     {
         meadow_os_bbd_strdup_from_sram(fault_string, MEADOW_OS_BBD_SRAM_SIZE);
-        MEADOW_TRACE_INFORMATION("Fault message:\n");
-        MEADOW_TRACE_INFORMATION("%s\n", fault_string);
+        syslog(LOG_MDIAG, "Fault message:\n");
+        syslog(LOG_MDIAG, "%s\n", fault_string);
+        //
+        //  The runtime writes the whole report to the runtime crash file
+        //  (apps/system/mono/mono_fault.c).  If it did not finish, keep the
+        //  BKPSRAM copy (the first 4 KB of the report) in that file instead.
+        //
+        if (((fault & FAULT_LOGGING_PHASE2_COMPLETED) == 0) && (fault_string[0] != '\0'))
+        {
+            mkdir(CRASH_DIR, 0777);
+            FILE *file = fopen(RT_CRASH_FILE_NAME, "w");
+            if (file == NULL)
+            {
+                syslog(LOG_MDIAG, "RT Fault: Unable to create %s.\n", RT_CRASH_FILE_NAME);
+            }
+            else
+            {
+                fprintf(file, "%s\n<Saved from BKPSRAM at the next boot, the runtime did not finish writing this file>\n", fault_string);
+                fclose(file);
+                syslog(LOG_MDIAG, "RT Fault: Fault message saved to %s.\n", RT_CRASH_FILE_NAME);
+            }
+        }
         free(fault_string);
     }
 }
