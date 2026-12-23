@@ -7,6 +7,7 @@ the output contract described in `tools/testrunner/README.md`.
 | App | What it covers |
 |---|---|
 | `MiniTests` | Mono's mini test suite (issue #726): 733 JIT regression tests in 10 suites, under the JIT and the interpreter |
+| `GcThreadTests` | Threads started while the garbage collector stops the world, under the JIT and the interpreter |
 | `CellTests` | The cell network on a BG95-M3: the managed API (GNSS and signal quality) without a SIM, and the data link with one |
 | `EspcpTests` | espcp network robustness (issue #708): WiFi, `SO_SNDTIMEO` on new sockets, `TCP_NODELAY`, repeated HTTP and socket open/close (poll setup and teardown), and a connect that is never answered |
 | `SoakTests` | Soak and torture tests (issue #727), run from their own manifest `soak.yaml`: the faults that short tests miss, over many windows |
@@ -37,6 +38,22 @@ To deploy it by hand (the JIT, with the `meadow.config.yaml` in its folder):
 ```bash
 MEADOW_RUNTIME_DIR=<runtime> MEADOW_CORE_DIR=<meadow-3.0>/Meadow.Core meadow app run tests/managed/MiniTests
 ```
+
+## GcThreadTests
+
+Needs only the board. Four threads start named threads one after another for 60 seconds while a
+fifth collects the nursery.
+
+It covers a deadlock in Mono's stop-the-world code. `Thread.Start()` holds the new thread's lock,
+and a named thread takes that lock as it starts, so a collection can suspend the starter while the
+new thread waits for it. Mono then has to accept the new thread as stopped. It did not when the
+stack limits it had recorded for the thread were too low: `mono_thread_info_get_stack_bounds()`
+rounded the start of the stack down and left the size as it was. The collector retried for ever.
+
+- **Case:** `gcthread.start_during_collection`. Every thread started must finish.
+- **A hang is the failure to look for:** all managed threads stop, the `TESTRUN INFO progress`
+  lines (one every 5 seconds) end, and the runner reports a timeout. A runtime without the
+  stack limits fix hung within 5 seconds on the board (2026-12-23, JIT).
 
 ## EspcpTests
 
