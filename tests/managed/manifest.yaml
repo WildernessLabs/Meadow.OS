@@ -30,6 +30,16 @@ tests:
               unmanaged pointer; the test expects no exception (MS.NET behaviour).  Same in Legacy.
 
     #
+    #   Threads started while the garbage collector stops the world.  Needs no network or wiring.
+    #   The Mono deadlock it looks for stops all output, so it shows as a timeout.
+    #
+    - name: gcthreadtests
+      project: tests/managed/GcThreadTests/GcThreadTests.csproj
+      modes: [jit, interp]
+      expected_s: 300
+      timeout_s: 600
+
+    #
     #   espcp network robustness (issue #708).  Needs WiFi (wifi.config.yaml deployed once, see
     #   tests/managed/README.md) and the bench web server.
     #

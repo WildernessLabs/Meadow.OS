@@ -603,6 +603,7 @@ runner and its output contract, and `tests/managed/README.md` for the apps.
 | App | What it covers |
 |-----|----------------|
 | `MiniTests` | Mono's mini JIT regression suite (issue #726), under the JIT and the interpreter |
+| `GcThreadTests` | Threads started while the garbage collector stops the world, under the JIT and the interpreter |
 | `EspcpTests` | espcp network robustness (issue #708): WiFi, `SO_SNDTIMEO` on new sockets, repeated HTTP and socket open/close (poll setup and teardown), a 70 s idle receive, and a connect that is never answered |
 
 A manifest entry may name its own `meadow.config.yaml` with the `config` key (for example one with

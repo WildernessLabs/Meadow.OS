@@ -2287,6 +2287,205 @@ static void espcp_log_socket_option_name(int level, int option)
     }
 }
 
+/**
+ * @brief Check that a socket option can be read from the ESP32.
+ *
+ * @param level
+ *      Host protocol level of the option.
+ *
+ * @param option
+ *      Name of the option.  The option values are only meaningful together with the level.
+ *
+ * @return int
+ *      0 if the option can be read, negated error code if it is not supported.
+ */
+static int espcp_usrsock_check_get_option(int level, int option)
+{
+    int result = -ENOPROTOOPT;
+
+    switch (level)
+    {
+        case SOL_SOCKET:
+            switch (option)
+            {
+                case SO_LINGER:
+                case SO_SNDTIMEO:
+                case SO_RCVTIMEO:
+                case SO_RCVBUF:
+                case SO_ERROR:
+                    //
+                    //  Reading SO_ERROR on the ESP32 returns and clears the pending socket error.
+                    //  .NET completes a non-blocking connect by reading SO_ERROR once the socket
+                    //  polls writable (0 = connected).
+                    //
+                    result = 0;
+                    break;
+                default:
+                    //
+                    //  Not -ENOPROTOOPT: psock_getsockopt() would then answer from the local
+                    //  socket structure, which does not hold the ESP32 socket's options.
+                    //
+                    result = -EPFNOSUPPORT;
+                    break;
+            }
+            break;
+        case SOL_TCP:
+            if (option == TCP_NODELAY)
+            {
+                result = 0;
+            }
+            break;
+        default:
+            break;
+    }
+
+    return (result);
+}
+
+/**
+ * @brief Decode an integer option value sent by the ESP32.
+ *
+ * @param response
+ *      Pointer to the getsockopt response from the ESP32.
+ *
+ * @param value
+ *      Set to the decoded value (an int on the heap, to be freed by the caller).
+ *
+ * @param length
+ *      Set to the length of the decoded value.
+ *
+ * @return int
+ *      0 on success or negated error code if there was a problem.
+ */
+static int espcp_usrsock_decode_integer(const espcp_get_sock_opt_response_t *response, void **value, socklen_t *length)
+{
+    int result = 0;
+
+    espcp_integer_response_t *esp_iv = espcp_extract_integer_response(response->option_value);
+    if (esp_iv == NULL)
+    {
+        result = -ENOMEM;
+    }
+    else
+    {
+        int *iv = (int *) zalloc(sizeof(int));
+        if (iv == NULL)
+        {
+            result = -ENOMEM;
+        }
+        else
+        {
+            *iv = esp_iv->result;
+            *value = iv;
+            *length = sizeof(int);
+        }
+        free(esp_iv);
+    }
+
+    return (result);
+}
+
+/**
+ * @brief Decode a socket level (SOL_SOCKET) option value sent by the ESP32.
+ *
+ * @param response
+ *      Pointer to the getsockopt response from the ESP32.
+ *
+ * @param option
+ *      Name of the option value to be decoded.
+ *
+ * @param value
+ *      Set to the decoded value (on the heap, to be freed by the caller).
+ *
+ * @param length
+ *      Set to the length of the decoded value.
+ *
+ * @return int
+ *      0 on success or negated error code if there was a problem.
+ */
+static int espcp_usrsock_decode_socket_option_value(const espcp_get_sock_opt_response_t *response, int option, void **value, socklen_t *length)
+{
+    int result = 0;
+
+    switch (option)
+    {
+        case SO_LINGER:
+            {
+                espcp_linger_t *esp_lv = espcp_extract_linger(response->option_value);
+                if (esp_lv == NULL)
+                {
+                    result = -ENOMEM;
+                }
+                else
+                {
+                    struct linger *lv = (struct linger *) zalloc(sizeof(struct linger));
+                    if (lv == NULL)
+                    {
+                        result = -ENOMEM;
+                    }
+                    else
+                    {
+                        lv->l_linger = esp_lv->l_linger;
+                        lv->l_onoff = esp_lv->l_on_off;
+                        *value = lv;
+                        *length = sizeof(struct linger);
+                    }
+                    free(esp_lv);
+                }
+            }
+            break;
+        case SO_SNDTIMEO:
+        case SO_RCVTIMEO:
+            {
+                espcp_time_val_t *esp_tv = espcp_extract_time_val(response->option_value);
+                if (esp_tv == NULL)
+                {
+                    result = -ENOMEM;
+                }
+                else
+                {
+                    struct timeval *tv = (struct timeval *) zalloc(sizeof(struct timeval));
+                    if (tv == NULL)
+                    {
+                        result = -ENOMEM;
+                    }
+                    else
+                    {
+                        tv->tv_sec = esp_tv->tv_sec;
+                        tv->tv_usec = (long) esp_tv->tv_usec; // Microseconds, always below 1,000,000.
+                        *value = tv;
+                        *length = sizeof(struct timeval);
+                    }
+                    free(esp_tv);
+                }
+            }
+            break;
+        case SO_RCVBUF:
+            result = espcp_usrsock_decode_integer(response, value, length);
+            break;
+        case SO_ERROR:
+            result = espcp_usrsock_decode_integer(response, value, length);
+            if (result == 0)
+            {
+                //
+                //  SO_ERROR is an errno value in the ESP32 numbering.
+                //
+                int *error = (int *) *value;
+                *error = espcp_mapping_errno_from_esp(*error);
+            }
+            break;
+        default:
+            //
+            //  Not reached: espcp_usrsock_check_get_option() rejected the option before the
+            //  request was sent.
+            //
+            result = -ENOPROTOOPT;
+            break;
+    }
+
+    return (result);
+}
+
 /****************************************************************************
  * Name: espcp_usrsock_getsockopt
  *
@@ -2316,7 +2515,10 @@ static void espcp_log_socket_option_name(int level, int option)
  * Returns:
  *  0 on success, negated errno on error.
  *
- *  -EINVAL: Value length is not large enough to store the result.
+ *  -EPFNOSUPPORT: The SOL_SOCKET option is not supported.
+ *  -ENOPROTOOPT: The level, or the option at that level, is not supported.
+ *                TCP_NODELAY is read from the ESP32, so this is also the
+ *                result when the ESP32 firmware cannot read it.
  *
  ****************************************************************************/
 int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *value, socklen_t *value_len)
@@ -2340,42 +2542,10 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
     {
         return (level_result);
     }
-    switch (option)
+    int option_result = espcp_usrsock_check_get_option(level, option);
+    if (option_result < 0)
     {
-        case SO_LINGER: // NOLINT(bugprone-branch-clone)
-        case SO_SNDTIMEO:
-        case SO_RCVTIMEO:
-        case SO_RCVBUF:
-            //
-            //  Decode and store value.
-            //
-            break;
-        case SO_ERROR:
-            //
-            //  Sent to the ESP32, which returns and clears the pending socket error (an
-            //  int, decoded below like SO_RCVBUF).  .NET completes a non-blocking
-            //  connect by reading SO_ERROR once the socket polls writable (0 = connected).
-            //
-            break;
-        case SO_DEBUG: // NOLINT(bugprone-branch-clone)
-        case SO_DONTROUTE:
-        case SO_OOBINLINE:
-        case SO_SNDBUF:
-        case SO_SNDLOWAT:
-        case SO_RCVLOWAT:
-        case SO_ACCEPTCONN:
-        case SO_TYPE:
-            //
-            //  Supported by the ESP but not implemented yet.
-            //
-            return (-EPFNOSUPPORT);
-            break;
-        default:
-            //
-            //  If we get here then we have an option that has not been considered.
-            //
-            return (-EPFNOSUPPORT);
-            break;
+        return (option_result);
     }
 
     int result = -1;
@@ -2426,101 +2596,15 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
                                 {
                                     void *source = NULL;
                                     socklen_t source_size = 0;
-                                    switch (option)
+                                    if (level == SOL_TCP)
                                     {
-                                        case SO_LINGER:
-                                            {
-                                                espcp_linger_t *esp_lv = espcp_extract_linger(response->option_value);
-                                                if (esp_lv == NULL)
-                                                {
-                                                    result = -ENOMEM;
-                                                }
-                                                else
-                                                {
-                                                    source_size = sizeof(struct linger);
-                                                    source = zalloc(source_size);
-                                                    if (source == NULL)
-                                                    {
-                                                        result = -ENOMEM;
-                                                    }
-                                                    else
-                                                    {
-                                                        struct linger *lv = (struct linger *) source;
-                                                        lv->l_linger = esp_lv->l_linger;
-                                                        lv->l_onoff = esp_lv->l_on_off;
-                                                    }
-                                                    free(esp_lv);
-                                                }
-                                            }
-                                            break;
-                                        case SO_SNDTIMEO:
-                                        case SO_RCVTIMEO:
-                                            {
-                                                espcp_time_val_t *esp_tv = espcp_extract_time_val(response->option_value);
-                                                if (esp_tv == NULL)
-                                                {
-                                                    result = -ENOMEM;
-                                                }
-                                                else
-                                                {
-                                                    source_size = sizeof(struct timeval);
-                                                    source = zalloc(source_size);
-                                                    if (source == NULL)
-                                                    {
-                                                        result = -ENOMEM;
-                                                    }
-                                                    else
-                                                    {
-                                                        struct timeval *tv = (struct timeval *) source;
-                                                        tv->tv_sec = esp_tv->tv_sec;
-                                                        tv->tv_usec = (long) esp_tv->tv_usec; // Microseconds, always below 1,000,000.
-                                                    }
-                                                    free(esp_tv);
-                                                }
-                                            }
-                                            break;
-                                        case SO_ERROR:
-                                        case SO_RCVBUF:
-                                            {
-                                                espcp_integer_response_t *esp_iv = espcp_extract_integer_response(response->option_value);
-                                                if (esp_iv == NULL)
-                                                {
-                                                    result = -ENOMEM;
-                                                }
-                                                else
-                                                {
-                                                    source_size = sizeof(int);
-                                                    source = zalloc(source_size);
-                                                    if (source == NULL)
-                                                    {
-                                                        result = -ENOMEM;
-                                                    }
-                                                    else
-                                                    {
-                                                        //
-                                                        //  SO_ERROR is an errno value in the ESP32 numbering.
-                                                        //
-                                                        if (option == SO_ERROR)
-                                                        {
-                                                            *((int *) source) = espcp_mapping_errno_from_esp(esp_iv->result);
-                                                        }
-                                                        else
-                                                        {
-                                                            *((int *) source) = esp_iv->result;
-                                                        }
-                                                    }
-                                                    free(esp_iv);
-                                                }
-                                            }
-                                            break;
-                                        default:
-                                            //
-                                            //  The option was rejected before the request was sent, so this is
-                                            //  not reached; source stays NULL and the result is -ENOPROTOOPT.
-                                            //
-                                            break;
+                                        result = espcp_usrsock_decode_integer(response, &source, &source_size);
                                     }
-                                    if ((result == 0) && (source != NULL))
+                                    else
+                                    {
+                                        result = espcp_usrsock_decode_socket_option_value(response, option, &source, &source_size);
+                                    }
+                                    if (result == 0)
                                     {
                                         if (*value_len < source_size)
                                         {
@@ -2528,13 +2612,6 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
                                         }
                                         memcpy(value, source, source_size);
                                         *value_len = source_size;
-                                    }
-                                    else
-                                    {
-                                        if (result == 0)
-                                        {
-                                            result = -ENOPROTOOPT;
-                                        }
                                     }
                                     free(source);
                                 }
@@ -2560,7 +2637,7 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
     //  .NET completes a non-blocking connect by polling POLLOUT and then reading SO_ERROR.
     //  Whatever the result, the connect attempt is over, so POLLOUT is answered locally again.
     //
-    if (option == SO_ERROR)
+    if ((level == SOL_SOCKET) && (option == SO_ERROR))
     {
         espcp_conn(psock)->esp_state &= ~(ESPCP_SF_CONNECT_INPROGRESS | ESPCP_SF_WR_READY);
     }
