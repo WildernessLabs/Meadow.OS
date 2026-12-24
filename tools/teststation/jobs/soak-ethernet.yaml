@@ -1,0 +1,18 @@
+#
+#   Overnight Ethernet soak: 5 scenarios x 12 windows x 5 minutes, about 5.5 hours.
+#   i2c and gpio are left out: they need the Project Lab sensors and a jumper.
+#
+board: ccm
+network: ethernet
+build: ci:main
+install: true
+tests:
+    - name: espcptests
+    - name: soak
+      manifest: tests/managed/soak.yaml
+      timeout_s: 25000
+      stall_s: 1200
+env:
+    MEADOW_SOAK_WINDOWS: 12
+    MEADOW_SOAK_WINDOW_S: 300
+    MEADOW_SOAK_SCENARIOS: http,gc,block,sockets,flash

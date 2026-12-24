@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Tests for the test station scripts.  No board, network or model is needed:
+
+    python3 tools/teststation/test_teststation.py
+"""
+
+import os
+import stat
+import sys
+import tempfile
+import time
+import unittest
+
+ROOT = tempfile.mkdtemp(prefix="teststation-")
+os.environ["STATION_ROOT"] = ROOT
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import collect  # noqa: E402
+import install_board  # noqa: E402
+import run_job  # noqa: E402
+import station_common  # noqa: E402
+import station_ports  # noqa: E402
+import triage  # noqa: E402
+
+REPOSITORY = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+
+#
+#   Two boards, listed in an unhelpful order.  The values have the form seen on the bench.
+#
+PORTS = [
+    {"device": "/dev/cu.usbmodemBBB3", "vid": 0x2E6A, "pid": 1, "serial": "BBB", "location": "0-1.5"},
+    {"device": "/dev/cu.usbmodemAAA1", "vid": 0x2E6A, "pid": 1, "serial": "AAA", "location": "0-1.3"},
+    {"device": "/dev/cu.usbmodemBBB1", "vid": 0x2E6A, "pid": 1, "serial": "BBB", "location": "0-1.5"},
+    {"device": "/dev/cu.usbmodem1203", "vid": 0x0483, "pid": 0x374E, "serial": "ST-A", "location": "0-1.2"},
+    {"device": "/dev/cu.usbmodem1403", "vid": 0x0483, "pid": 0x374E, "serial": "ST-B", "location": "0-1.4"},
+    {"device": "/dev/cu.usbserial-1101", "vid": 0x0403, "pid": 0x6010, "serial": None, "location": "0-1.1"},
+    {"device": "/dev/cu.usbserial-1100", "vid": 0x0403, "pid": 0x6010, "serial": None, "location": "0-1.1"},
+]
+FEATHER = {"name": "feather", "app_class": "F7FeatherV2", "meadow_serial": "AAA", "stlink_serial": "ST-A",
+           "esp_prog_location": "0-1.1", "syslog": "uart1", "networks": ["wifi"]}
+CCM = {"name": "ccm", "app_class": "F7CoreComputeV2", "meadow_serial": "BBB", "stlink_serial": "ST-B",
+       "esp_prog_location": "", "syslog": "cdc2", "networks": ["ethernet", "wifi"]}
+
+
+class Ports(unittest.TestCase):
+    def test_each_board_gets_its_own_ports(self):
+        self.assertEqual(station_ports.assign_roles(FEATHER, PORTS),
+                         {"hcom": "/dev/cu.usbmodemAAA1", "stlink": "/dev/cu.usbmodem1203",
+                          "esp_jtag": "/dev/cu.usbserial-1100", "esp_console": "/dev/cu.usbserial-1101"})
+        self.assertEqual(station_ports.assign_roles(CCM, PORTS),
+                         {"hcom": "/dev/cu.usbmodemBBB1", "cdc2": "/dev/cu.usbmodemBBB3", "stlink": "/dev/cu.usbmodem1403"})
+
+    def test_unset_probe_never_matches(self):
+        self.assertNotIn("stlink", station_ports.assign_roles(dict(FEATHER, stlink_serial=""), PORTS))
+
+    def test_location_matches_pyserial(self):
+        self.assertEqual(station_ports.location_name(1114112), "0-1.1")
+        self.assertEqual(station_ports.location_name(34676736), "2-1.1.2")
+
+    def test_openocd_refuses_without_a_probe_serial(self):
+        with self.assertRaises(station_common.StationError):
+            station_common.openocd(dict(FEATHER, stlink_serial=""), ["init"])
+
+
+class TwoBoards(unittest.TestCase):
+    def test_locks_are_separate(self):
+        with station_common.lock("feather"), station_common.lock("ccm"):
+            with self.assertRaises(station_common.StationError):
+                with station_common.lock("ccm"):
+                    pass
+
+    def test_workspaces_are_separate(self):
+        self.assertNotEqual(station_common.workspace(FEATHER, "Meadow.OS"), station_common.workspace(CCM, "Meadow.OS"))
+
+    def test_every_command_names_its_board(self):
+        station_common._port = None
+        with self.assertRaises(station_common.StationError):
+            station_common.meadow_command(["device", "info"])
+        station_common.select_port("/dev/cu.usbmodemAAA1")
+        self.assertEqual(station_common.meadow_command(["device", "info"])[-2:], ["-s", "/dev/cu.usbmodemAAA1"])
+
+    def test_runtime_write_uses_the_serial_number(self):
+        calls = []
+        original = install_board.run
+        install_board.run = lambda command, timeout_s: (calls.append(command), (0, ""))[1]
+        station_common.select_port("/dev/cu.none")
+        try:
+            install_board.meadow, saved = (lambda *_: (0, "")), install_board.meadow
+            install_board.write_runtime(CCM, "/x/Meadow.OS.Runtime.bin")
+        finally:
+            install_board.run, install_board.meadow = original, saved
+        self.assertEqual(calls[0][-2:], ["-s", "BBB"])
+
+
+class Evidence(unittest.TestCase):
+    def ramlog(self, head, buffer):
+        return collect.RAMLOG_MAGIC.to_bytes(4, "little") + head.to_bytes(4, "little") + buffer
+
+    def test_ramlog(self):
+        self.assertEqual(collect.decode_ramlog(self.ramlog(3, b"abc\0\0\0")), "abc")
+        self.assertEqual(collect.decode_ramlog(self.ramlog(8, b"ghcdef")), "cdefgh")
+        with self.assertRaises(station_common.StationError):
+            collect.decode_ramlog(bytes(16))
+
+    def test_redaction(self):
+        station_common._secret_values = ["hunter22"]
+        text = station_common.redact("joined with hunter22, ssid=Home password: 'a b' SSID 'My Net' done")
+        for secret in ("hunter22", "Home", "a b", "My Net"):
+            self.assertNotIn(secret, text)
+        self.assertTrue(text.endswith("done"))
+        station_common._secret_values = None
+
+
+class Decisions(unittest.TestCase):
+    def test_rules(self):
+        failed = {"verdict": "fail", "kind": "timeout"}
+        model = {"source": "model", "next_step": "rerun"}
+        self.assertEqual(run_job.decide({"verdict": "pass", "kind": None}, 1, {}, True), "next")
+        self.assertEqual(run_job.decide({"verdict": "fail", "kind": "build"}, 1, model, True), "stop")
+        self.assertEqual(run_job.decide({"verdict": "fail", "kind": "port"}, 1, {}, False), "rerun")
+        self.assertEqual(run_job.decide(failed, 1, model, True), "rerun")
+        self.assertEqual(run_job.decide(failed, 1, model, False), "next")
+        self.assertEqual(run_job.decide(failed, 2, model, True), "next")
+
+    def test_network_config(self):
+        config = run_job.board_network_config(CCM, "ethernet", "GB")
+        self.assertEqual(config["Network"]["DefaultInterface"], "Ethernet")
+        self.assertNotIn("Uart1Use", config["InternalDebug"])
+        self.assertEqual(run_job.board_network_config(FEATHER, "wifi", "GB")["InternalDebug"]["Uart1Use"], "trace")
+
+    def test_example_jobs_name_real_tests(self):
+        jobs = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jobs")
+        for name in os.listdir(jobs):
+            tests = run_job.select_tests(station_common.load_yaml(os.path.join(jobs, name)), REPOSITORY, "/config.yaml")
+            self.assertTrue(tests)
+            for test in tests:
+                self.assertTrue(os.path.isdir(test["source"]), test["source"])
+
+
+class Triage(unittest.TestCase):
+    def attempt(self, text):
+        directory = tempfile.mkdtemp(dir=ROOT)
+        with open(os.path.join(directory, "output.log"), "w", encoding="utf-8") as file:
+            file.write(text)
+        return directory
+
+    def test_signature_beats_model(self):
+        directory = self.attempt("info> x\ninfo> up_assert: failed\n")
+        final = triage.triage_attempt({"model": "never-called", "ollama_url": "http://127.0.0.1:1"}, directory, {"kind": "restart"}, {})
+        self.assertEqual((final["category"], final["source"]), ("board-crash", "rules"))
+
+    def test_falls_back_to_rules_without_a_model(self):
+        final = triage.triage_attempt({"model": "x", "ollama_url": "http://127.0.0.1:1"}, self.attempt("quiet\n"), {"kind": "timeout"}, {})
+        self.assertEqual((final["category"], final["source"]), ("hang", "rules"))
+
+    def test_invented_evidence_is_rejected(self):
+        answer = {"category": "espcp", "summary": "", "evidence": ["real line"], "next_step": "rerun"}
+        self.assertTrue(triage.valid(answer, "a real   line here"))
+        self.assertFalse(triage.valid(dict(answer, evidence=["not there"]), "a real line here"))
+        self.assertFalse(triage.valid(dict(answer, category="made-up"), "a real line here"))
+
+
+class Runner(unittest.TestCase):
+    """The real tools/testrunner with a stand-in for the Meadow CLI."""
+
+    def run_with_cli(self, script, stall_s):
+        directory = tempfile.mkdtemp(dir=ROOT)
+        cli = os.path.join(directory, "meadow")
+        with open(cli, "w", encoding="utf-8") as file:
+            file.write("#!/bin/bash\n[ \"$1\" = app ] || exit 0\n" + script)
+        os.chmod(cli, os.stat(cli).st_mode | stat.S_IXUSR)
+        job = {"tests": [{"name": "gcthreadtests", "modes": ["jit"]}]}
+        test = run_job.select_tests(job, REPOSITORY, os.path.join(REPOSITORY, "tests/managed/GcThreadTests/meadow.config.yaml"))[0]
+        test["stall_s"] = stall_s
+        environment = dict(os.environ, MEADOW_CLI=cli, MEADOW_RUNTIME_DIR=directory, MEADOW_CORE_DIR=directory)
+        return run_job.run_attempt(test, REPOSITORY, directory, environment, []), directory
+
+    def test_pass(self):
+        result, _ = self.run_with_cli("echo 'stdout> TESTRUN BEGIN gc 1'\necho 'stdout> TESTRUN CASE a PASS 5 ok'\n"
+                                      "echo 'stdout> TESTRUN END failures=0 cases=1'\nsleep 60\n", 60)
+        self.assertEqual(result["verdict"], "pass")
+
+    def test_stall_stops_the_cli_too(self):
+        result, directory = self.run_with_cli("echo $$ > \"$(dirname \"$0\")/pid\"\necho 'stdout> TESTRUN BEGIN gc 1'\nsleep 300 & wait\n", 4)
+        self.assertEqual((result["verdict"], result["kind"]), ("fail", "stalled"))
+        with open(os.path.join(directory, "pid"), encoding="utf-8") as file:
+            pid = int(file.read())
+        time.sleep(1)
+        self.assertFalse(station_common.alive(pid), "the CLI kept running and would hold the serial port")
+
+
+if __name__ == "__main__":
+    unittest.main()
