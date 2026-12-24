@@ -5,7 +5,7 @@
 #
 #   The set is:
 #     - System.Private.CoreLib.dll, the Mono CoreLib built from the runtime
-#       fork (MEADOW_RUNTIME_DIR, pinned by MONO_RUNTIME_COMMIT);
+#       fork (MEADOW_RUNTIME_DIR, at the head of its meadow-3.0 branch);
 #     - the framework assemblies of the runtime's .NET SDK (shared framework),
 #       which are platform-independent IL;
 #     - the networking and cryptography assemblies rebuilt from the runtime's
@@ -70,8 +70,9 @@ if $HELP; then
   echo ""
   echo "Environment:"
   echo "  MEADOW_RUNTIME_DIR             Runtime checkout (default: ../runtime beside this repository)"
-  echo "  MEADOW_RUNTIME_ALLOW_UNPINNED  Set to 1 to build a checkout that is not at the"
-  echo "                                 MONO_RUNTIME_COMMIT commit, or has local changes"
+  echo "  MEADOW_RUNTIME_BRANCH          Runtime branch to build the head of (default: meadow-3.0)"
+  echo "  MEADOW_RUNTIME_NO_SYNC         Set to 1 to build the checkout as it is, without moving it"
+  echo "                                 to the head of the branch"
   exit 0
 fi
 

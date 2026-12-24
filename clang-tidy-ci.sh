@@ -9,9 +9,9 @@
 #       docker build -t nuttx-build -f DockerFiles/Build/Dockerfile .
 #       docker build -t nuttx-clang-tidy DockerFiles/ClangTidy
 #       docker run --rm -v $PWD:/project -w /project -e MEADOW_RUNTIME_DIR=/project/runtime-src \
-#           --user "$(id -u):$(id -g)" nuttx-clang-tidy ./clang-tidy-ci.sh
+#           -e MEADOW_RUNTIME_NO_SYNC=1 --user "$(id -u):$(id -g)" nuttx-clang-tidy ./clang-tidy-ci.sh
 #
-#   MEADOW_RUNTIME_DIR must name a checkout of the pinned Mono runtime inside the mounted tree
+#   MEADOW_RUNTIME_DIR must name a checkout of the Mono runtime inside the mounted tree
 #   (the workflow fetches it into runtime-src).
 #
 #   clang-tidy reads the compile commands of a build, so a full clean build is run under bear

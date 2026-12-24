@@ -183,7 +183,7 @@ The `meadow-user` figures include the Mono runtime image. Its `.mono*` sections 
 The workflows:
 
 - **`.github/workflows/membrowse.yml` ("MemBrowse Memory Report"):** builds the OS in the CI
-  Docker image, using the runtime pinned in `MONO_RUNTIME_COMMIT`, and uploads one report per
+  Docker image, using the head of the runtime's `meadow-3.0` branch, and uploads one report per
   target.
 - **`.github/workflows/membrowse-comment.yml` ("MemBrowse PR Comment"):** runs when the report
   workflow finishes for a pull request and posts the combined result as a comment on the PR. It
@@ -191,7 +191,7 @@ The workflows:
   only after it is merged.
 - **`.github/workflows/membrowse-onboard.yml`:** run by hand (`workflow_dispatch`) to build and
   upload reports for a number of past commits, to fill in history. Commits from the managed-code
-  merge onwards need the pinned runtime, which this workflow does not fetch.
+  merge onwards need the runtime, which this workflow does not fetch.
 
 The workflows need the `MEMBROWSE_API_KEY` repository secret (and optionally the
 `MEMBROWSE_API_URL` variable). When a memory budget set in MemBrowse is exceeded, the report job
