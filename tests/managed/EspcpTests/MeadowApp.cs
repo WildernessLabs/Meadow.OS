@@ -208,6 +208,9 @@ public class MeadowApp : App<TestBoard>
     //  Nagle off.  The read-back needs ESP32 firmware that supports TCP_NODELAY in getsockopt
     //  (Meadow.OS #985).
     //
+    //  Over Ethernet only true is set: the NuttX stack has no Nagle algorithm, so it refuses false
+    //  (ENOSYS in tcp_setsockopt.c).
+    //
     async Task<string> NoDelay()
     {
         using (var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
@@ -216,7 +219,7 @@ public class MeadowApp : App<TestBoard>
             {
                 await socket.ConnectAsync(new IPEndPoint(IPAddress.Parse(LocalServer), LocalServerPort), cancel.Token);
             }
-            foreach (var noDelay in new[] { true, false, true })
+            foreach (var noDelay in UseEthernet ? new[] { true } : new[] { true, false, true })
             {
                 socket.NoDelay = noDelay;
                 if (socket.NoDelay != noDelay)
