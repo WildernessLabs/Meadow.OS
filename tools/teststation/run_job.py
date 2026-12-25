@@ -152,6 +152,10 @@ def test_environment(job, station, board):
                        MEADOW_RUNTIME_DIR=workspace(board, "runtime"),
                        MEADOW_CORE_DIR=workspace(board, "managed", "Meadow.Core"), MEADOW_TEST_BOARD=board["app_class"],
                        MEADOW_TEST_NETWORK=job.get("network", "none"), MEADOW_TEST_SERVER=server, MEADOW_SOAK_SERVER=server)
+    #   NuGet's audit reports a high-severity advisory for the YamlDotNet version Meadow.Core uses, and
+    #   Meadow.Core treats warnings as errors.  MSBuild reads this variable as a property; the restore
+    #   ignores the same setting in Directory.Build.rsp.  The warning stays in the log.
+    environment["WarningsNotAsErrors"] = "NU1903"
     environment.update({key: str(value) for key, value in (job.get("env") or {}).items()})
     return environment
 
@@ -219,7 +223,8 @@ def decide(result, attempt, triage, model_may_rerun):
     failure stays a failure in the report even if the rerun passes."""
     if result["verdict"] == "pass":
         return "next"
-    if result["kind"] == "build":
+    #   The CLI can exit without a line the runner knows as a build error; the logs still show it.
+    if (result["kind"] == "build") or (triage.get("category") == "build"):
         return "stop"
     if attempt > 1:
         return "next"
@@ -303,7 +308,7 @@ def run_tests(station, job, board, build, tests, directory, record):
             if bench_failures >= 2:
                 raise StationError("two bench failures in a row; stopping")
             if action == "stop":
-                raise StationError(f"{name}: {result['kind']} failure; the other tests would fail the same way")
+                raise StationError(f"{name}: the test app did not build, and the others may fail the same way; see output.log")
             if result["verdict"] != "pass":
                 #   Leave nothing of the failed test behind.  This also proves that the board still answers.
                 reset_board(board)

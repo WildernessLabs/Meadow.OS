@@ -111,11 +111,19 @@ def prune_builds(count, keep):
             shutil.rmtree(old)
 
 
+def write_build_options(directory):
+    """MSBuild reads this file for every project below it.  A test app builds Meadow.Core twice, with and
+    without a runtime identifier; in parallel, both write the same .nupkg file and one of them fails."""
+    with open(os.path.join(directory, "Directory.Build.rsp"), "w", encoding="utf-8") as file:
+        file.write("-maxCpuCount:1\n-p:GeneratePackageOnBuild=false\n")
+
+
 def prepare_sources(station, board, build):
     """Check out the Meadow.OS and runtime trees of a build: the test apps, and the runtime sources
     that MiniTests compiles.  They go in the board's workspace with a copy of the managed sources."""
     test_tree, runtime_tree = workspace(board, "Meadow.OS"), workspace(board, "runtime")
     os.makedirs(workspace(board, "managed"), exist_ok=True)
+    write_build_options(workspace(board))
     for name in sorted(os.listdir(MANAGED)) if os.path.isdir(MANAGED) else []:
         source, copy = os.path.join(MANAGED, name), workspace(board, "managed", name)
         if not os.path.isdir(os.path.join(source, ".git")):

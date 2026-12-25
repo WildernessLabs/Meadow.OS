@@ -172,6 +172,7 @@ class Decisions(unittest.TestCase):
         self.assertEqual(run_job.decide({"verdict": "pass", "kind": None}, 1, {}, True), "next")
         self.assertEqual(run_job.decide({"verdict": "fail", "kind": "build"}, 1, model, True), "stop")
         self.assertEqual(run_job.decide({"verdict": "fail", "kind": "port"}, 1, {}, False), "rerun")
+        self.assertEqual(run_job.decide({"verdict": "fail", "kind": "deploy"}, 1, {"category": "build"}, True), "stop")
         self.assertEqual(run_job.decide(failed, 1, model, True), "rerun")
         self.assertEqual(run_job.decide(failed, 1, model, False), "next")
         self.assertEqual(run_job.decide(failed, 2, model, True), "next")
