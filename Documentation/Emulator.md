@@ -28,10 +28,11 @@ A normal build does not set any of these. After an `--emulator` build, rebuild w
 `./build.sh --emulator --clean` before running the emulator (the configuration changes, and
 objects from the other configuration break the link).
 
-In a worktree, give the runtime location as for any worktree build:
+In a worktree, give the runtime location as for any worktree build (`MEADOW_RUNTIME_NO_SYNC=1` builds
+the runtime checkout as it is, instead of moving it to the head of `meadow-3.0`):
 
 ```bash
-MEADOW_RUNTIME_DIR=<OS>/runtime MEADOW_RUNTIME_ALLOW_UNPINNED=1 ./build.sh --emulator --clean
+MEADOW_RUNTIME_DIR=<OS>/runtime MEADOW_RUNTIME_NO_SYNC=1 ./build.sh --emulator --clean
 ```
 
 ## Running it

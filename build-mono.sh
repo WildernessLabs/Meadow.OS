@@ -5,7 +5,8 @@
 #   The runtime is built from a fork of dotnet/runtime that lives outside this
 #   repository.  Its location comes from MEADOW_RUNTIME_DIR, or ../runtime
 #   (relative to this script's directory) when MEADOW_RUNTIME_DIR is not set.
-#   The checkout must be at the commit recorded in MONO_RUNTIME_COMMIT.
+#   The checkout is moved to the head of the runtime branch, meadow-3.0, first
+#   (see scripts/runtime_methods.sh).
 #
 #   The runtime is compiled against this repository's NuttX headers, so NuttX
 #   must be configured first (./build.sh --configure).  The archives are
@@ -58,8 +59,9 @@ if $HELP; then
   echo ""
   echo "Environment:"
   echo "  MEADOW_RUNTIME_DIR             Runtime checkout (default: ../runtime beside this repository)"
-  echo "  MEADOW_RUNTIME_ALLOW_UNPINNED  Set to 1 to build a checkout that is not at the"
-  echo "                                 MONO_RUNTIME_COMMIT commit, or has local changes"
+  echo "  MEADOW_RUNTIME_BRANCH          Runtime branch to build the head of (default: meadow-3.0)"
+  echo "  MEADOW_RUNTIME_NO_SYNC         Set to 1 to build the checkout as it is, without moving it"
+  echo "                                 to the head of the branch"
   echo "                                 (for runtime development only)"
   exit 0
 fi
@@ -81,7 +83,7 @@ if [ "${GCC_VERSION%%.*}" != "16" ]; then
 fi
 
 #
-#   Locate the runtime checkout and check it against MONO_RUNTIME_COMMIT.
+#   Locate the runtime checkout and move it to the head of the runtime branch.
 #
 locate_runtime_checkout
 
