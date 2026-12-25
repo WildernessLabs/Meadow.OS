@@ -261,7 +261,9 @@ def openocd_program():
 def openocd(board, commands, timeout_s=60):
     if not board.get("stlink_serial"):
         raise StationError(f"board {board['name']}: no stlink_serial in station.yaml; connect only this board and run 'station ports --save {board['name']}'")
-    command = [openocd_program(), "-f", "interface/stlink.cfg", "-c", f"adapter serial {board['stlink_serial']}",
+    #   ESP-IDF's export script sets OPENOCD_SCRIPTS, which makes this OpenOCD read Espressif's
+    #   configuration files.  Those use commands that it does not have.
+    command = ["/usr/bin/env", "-u", "OPENOCD_SCRIPTS", openocd_program(), "-f", "interface/stlink.cfg", "-c", f"adapter serial {board['stlink_serial']}",
                "-c", "gdb_port disabled", "-c", "tcl_port disabled", "-c", "telnet_port disabled",
                "-f", "target/stm32f7x.cfg", "-c", "reset_config none separate"]
     for item in commands:

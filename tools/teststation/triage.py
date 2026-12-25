@@ -78,6 +78,9 @@ def match_signatures(result, logs, new_crashes):
     for pattern, category, meaning in SIGNATURES:
         for text in texts:
             match = re.search(f"^.*(?:{pattern}).*$", text, re.M)
+            if match and (category == "espcp") and any("network=ethernet" in log for log in texts):
+                #   Ethernet sockets do not go through the ESP32.
+                continue
             if match:
                 return {"category": category, "summary": meaning, "evidence": [redact(match.group(0).strip())[:300]], "source": "rules"}
     if result.get("kind") in KINDS:

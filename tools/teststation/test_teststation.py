@@ -180,6 +180,37 @@ class ShippedApps(unittest.TestCase):
         self.assertEqual(len(run_job.compatibility_problems(tests, FEATHER, "none", "")), 1)
 
 
+class EthernetTriage(unittest.TestCase):
+    def test_a_socket_error_over_ethernet_is_not_the_esp32(self):
+        result = {"kind": "cases", "detail": "tcp.nodelay"}
+        for network, category in (("wifi", "espcp"), ("ethernet", "test-assert")):
+            with tempfile.TemporaryDirectory() as directory:
+                path = os.path.join(directory, "output.log")
+                with open(path, "w", encoding="utf-8") as file:
+                    file.write(f"TESTRUN INFO network={network} server=10.1.2.3\nTESTRUN CASE tcp.nodelay FAIL 9 SocketException: Unknown socket error\n")
+                self.assertEqual(triage.match_signatures(result, [path], None)["category"], category)
+
+
+class OpenOcd(unittest.TestCase):
+    def test_the_esp_idf_scripts_are_not_used(self):
+        """Runs a stand-in for OpenOCD that prints the variable; no probe is opened."""
+        original = station_common.openocd_program, os.environ.get("OPENOCD_SCRIPTS")
+        with tempfile.TemporaryDirectory() as directory:
+            program = os.path.join(directory, "openocd")
+            with open(program, "w", encoding="utf-8") as file:
+                file.write('#!/bin/sh\necho "scripts=[$OPENOCD_SCRIPTS]"\n')
+            os.chmod(program, 0o755)
+            station_common.openocd_program = lambda: program
+            os.environ["OPENOCD_SCRIPTS"] = "/esp-idf/scripts"
+            try:
+                self.assertIn("scripts=[]", station_common.openocd(CCM, ["init"]))
+            finally:
+                station_common.openocd_program = original[0]
+                os.environ.pop("OPENOCD_SCRIPTS")
+                if original[1] is not None:
+                    os.environ["OPENOCD_SCRIPTS"] = original[1]
+
+
 class Decisions(unittest.TestCase):
     def test_rules(self):
         failed = {"verdict": "fail", "kind": "timeout"}
