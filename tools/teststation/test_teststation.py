@@ -11,6 +11,8 @@ import tempfile
 import time
 import unittest
 
+import yaml
+
 ROOT = tempfile.mkdtemp(prefix="teststation-")
 os.environ["STATION_ROOT"] = ROOT
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -60,6 +62,37 @@ class Ports(unittest.TestCase):
     def test_openocd_refuses_without_a_probe_serial(self):
         with self.assertRaises(station_common.StationError):
             station_common.openocd(dict(FEATHER, stlink_serial=""), ["init"])
+
+
+class SaveIdentities(unittest.TestCase):
+    MEADOW = {"kind": "meadow", "serial": "0123", "location": "0-1.3"}
+    STLINK = {"kind": "stlink", "serial": "ST-9", "location": "0-1.2"}
+    ESP_PROG = {"kind": "esp_prog", "serial": None, "location": "0-1.1"}
+
+    def example(self):
+        with open(os.path.join(REPOSITORY, "tools", "teststation", "station.example.yaml"), encoding="utf-8") as file:
+            return file.read()
+
+    def test_only_the_named_board_changes(self):
+        before = self.example()
+        after = station_ports.update_config(before, "ccm", station_ports.identities([self.MEADOW, self.STLINK]))
+        boards = yaml.safe_load(after)["boards"]
+        self.assertEqual((boards["ccm"]["meadow_serial"], boards["ccm"]["stlink_serial"]), ("0123", "ST-9"))
+        self.assertEqual(boards["feather"], yaml.safe_load(before)["boards"]["feather"])
+        self.assertEqual(before.count("#"), after.count("#"))
+        self.assertEqual(station_ports.update_config(after, "ccm", {"meadow_serial": "", "stlink_serial": ""}), before)
+
+    def test_esp_prog_location(self):
+        values = station_ports.identities([self.MEADOW, self.STLINK, self.ESP_PROG])
+        self.assertEqual(yaml.safe_load(station_ports.update_config(self.example(), "feather", values))["boards"]["feather"]
+                         ["esp_prog_location"], "0-1.1")
+
+    def test_ambiguous_or_missing_is_refused(self):
+        for devices in ([self.MEADOW, self.STLINK, self.STLINK], [self.MEADOW], []):
+            with self.assertRaises(station_common.StationError):
+                station_ports.identities(devices)
+        with self.assertRaises(station_common.StationError):
+            station_ports.update_config(self.example(), "nosuch", {})
 
 
 class TwoBoards(unittest.TestCase):

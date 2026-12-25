@@ -2,7 +2,7 @@
 #   Test station configuration.  setup.sh copies this to ~/teststation/station.yaml; edit that copy.
 #   It holds serial numbers and addresses, so it stays out of the repository.
 #
-#   "station ports" lists the serial numbers and locations of everything that is plugged in.
+#   "station ports --save ccm" fills in the serial numbers of a board: connect only that board and its probes.
 #
 repository: WildernessLabs/Meadow.OS
 min_free_gb: 20

@@ -25,7 +25,8 @@ git clone https://github.com/WildernessLabs/Meadow.OS.git ~/teststation-tools
 cd ~/teststation-tools/tools/teststation
 ./station setup --check
 ./station setup --with-model
-./station ports                              # copy the serial numbers into ~/teststation/station.yaml
+./station ports --save ccm                   # with only the CCM and its probes connected
+./station ports --save feather               # with only the Feather and its probes connected
 ./station install --board ccm --build ci:main
 ./station install --board ccm --wifi         # once for each board, from secrets/wifi.config.yaml
 ./station run smoke --dry-run

@@ -202,4 +202,4 @@ if [ "$MISSING" -gt 0 ]; then
   echo "$MISSING missing.  Run 'station setup' to install."
   exit 1
 fi
-$CHECK || echo "Done.  Next: connect the boards, run 'station ports', and edit $STATION_ROOT/station.yaml."
+$CHECK || echo "Done.  Next: connect one board with its probes, and run 'station ports --save BOARD' (ccm or feather)."

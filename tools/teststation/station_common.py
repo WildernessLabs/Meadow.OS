@@ -62,7 +62,7 @@ def board_config(station, name):
     board = dict(boards[name])
     board["name"] = name
     if not board.get("meadow_serial"):
-        raise StationError(f"board {name}: set meadow_serial in station.yaml ('station ports' lists it)")
+        raise StationError(f"board {name}: no meadow_serial in station.yaml; connect only this board and run 'station ports --save {name}'")
     return board
 
 
@@ -260,7 +260,7 @@ def openocd_program():
 
 def openocd(board, commands, timeout_s=60):
     if not board.get("stlink_serial"):
-        raise StationError(f"board {board['name']}: set stlink_serial in station.yaml ('station ports' lists it)")
+        raise StationError(f"board {board['name']}: no stlink_serial in station.yaml; connect only this board and run 'station ports --save {board['name']}'")
     command = [openocd_program(), "-f", "interface/stlink.cfg", "-c", f"adapter serial {board['stlink_serial']}",
                "-c", "gdb_port disabled", "-c", "tcl_port disabled", "-c", "telnet_port disabled",
                "-f", "target/stm32f7x.cfg", "-c", "reset_config none separate"]

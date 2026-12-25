@@ -4,6 +4,8 @@
   station ports                      everything attached, and which configured board it belongs to
   station ports --board feather      that board's roles, one per line
   station ports --board feather hcom one port only, for $(...); exit 1 when it is absent
+  station ports --save feather       write the attached board's identities to station.yaml; connect only
+                                     that board and its probes
   station ports --json
 
 Roles: hcom (Meadow CLI), cdc2 (second USB port of a --dualcdc build), stlink (ST-Link virtual COM
@@ -15,14 +17,16 @@ the USB socket it is plugged into: keep it in the same one.
 
 import argparse
 import json
+import os
 import plistlib
+import re
 import subprocess
 import sys
 import time
 
 from serial.tools import list_ports
 
-from station_common import PersonNeeded, StationError, board_config, load_station, main_wrapper
+from station_common import STATION_ROOT, PersonNeeded, StationError, board_config, load_station, main_wrapper
 
 MEADOW_VID = 0x2E6A
 ST_VID = 0x0483
@@ -110,12 +114,61 @@ def wait_for_hcom(board, timeout_s=90):
     raise StationError(f"board {board['name']}: no USB port for {timeout_s} s")
 
 
+def identities(devices):
+    """The station.yaml values of the one board that is attached.  Anything ambiguous is an error."""
+    values = {}
+    for kind, key, field, needed in (("meadow", "meadow_serial", "serial", True), ("stlink", "stlink_serial", "serial", True),
+                                     ("esp_prog", "esp_prog_location", "location", False)):
+        found = [device for device in devices if device["kind"] == kind]
+        if (len(found) > 1) or (needed and not found):
+            raise StationError(f"found {len(found)} {kind} devices; connect only this board and its probes")
+        if found and not found[0][field]:
+            raise StationError(f"the {kind} device has no USB {field}")
+        if found:
+            values[key] = found[0][field]
+    return values
+
+
+def update_config(text, board, values):
+    """Set quoted values in one board's section of station.yaml, keeping everything else, comments included."""
+    section = re.search(rf"^    {re.escape(board)}:.*\n(?:(?:        .*)?\n)*", text, re.M)
+    if section is None:
+        raise StationError(f"no board '{board}' in station.yaml")
+    body = section.group(0)
+    for key, value in values.items():
+        body, count = re.subn(rf"^(        {key}:)[ \t]*(?:\"[^\"\n]*\"|'[^'\n]*'|[^\s#]*)", rf'\g<1> "{value}"', body, flags=re.M)
+        if count != 1:
+            raise StationError(f"board {board}: no {key} line in station.yaml")
+    return text[:section.start()] + body + text[section.end():]
+
+
+def save(board):
+    path = os.path.join(STATION_ROOT, "station.yaml")
+    values = identities(usb_devices())
+    boards = load_station().get("boards") or {}
+    for name, other in boards.items():
+        for key in ("meadow_serial", "stlink_serial"):
+            if (name != board) and (str(other.get(key) or "") == values[key]):
+                raise StationError(f"{key} {values[key]} already belongs to board {name}")
+    with open(path, encoding="utf-8") as file:
+        text = update_config(file.read(), board, values)
+    with open(path, "w", encoding="utf-8") as file:
+        file.write(text)
+    for key, value in values.items():
+        print(f"{board}: {key} = {value}")
+    print(f"saved in {path}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--board")
+    parser.add_argument("--save", metavar="BOARD")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("role", nargs="?")
     arguments = parser.parse_args()
+    if arguments.save:
+        save(arguments.save)
+        return 0
     if arguments.board:
         roles = board_roles(board_config(load_station(), arguments.board))
         if arguments.role:
