@@ -1,9 +1,10 @@
 //
 //  espcp network robustness tests (issue #708): the bounded waits, SO_SNDTIMEO on new sockets and
-//  the poll teardown changes, checked from the managed side over the real WiFi path.  Output
+//  the poll teardown changes, checked from the managed side over the real WiFi or Ethernet path.  Output
 //  follows the test runner contract (tools/testrunner/README.md).
 //
-//  Assumes wifi.config.yaml was written to the board earlier, so the ESP32 holds the default access
+//  The build chooses the network with MEADOW_TEST_NETWORK (wifi or ethernet) and the server with
+//  MEADOW_TEST_SERVER.  WiFi assumes wifi.config.yaml was written to the board earlier, so the ESP32 holds the default access
 //  point, and needs a web server at LocalServer.
 //
 //  What this can and cannot show: a request the ESP32 never answers is the only way to reach the
@@ -18,13 +19,14 @@ using System.Net;
 using System.Net.Http;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using Meadow;
 using Meadow.Devices;
 using Meadow.Hardware;
 
-public class MeadowApp : App<F7CoreComputeV2>
+public class MeadowApp : App<TestBoard>
 {
     const string Version = "1";
 
@@ -32,7 +34,7 @@ public class MeadowApp : App<F7CoreComputeV2>
     //  The bench web server (a small page), and an address on the same network that nobody
     //  answers: SYNs are never acknowledged.
     //
-    const string LocalServer = "192.168.1.64";
+    static readonly string LocalServer = Setting("MEADOW_TEST_SERVER", "192.168.1.64");
     const int LocalServerPort = 8080;
     const string Blackhole = "10.255.255.1";
 
@@ -40,8 +42,10 @@ public class MeadowApp : App<F7CoreComputeV2>
     //  A machine on the bench network running idle_server.py, which keeps an idle connection open
     //  for as long as the client likes (the web server above closes one after 60 s).
     //
-    const string IdleServer = "192.168.1.64";
+    static readonly string IdleServer = LocalServer;
     const int IdleServerPort = 8081;
+
+    static readonly bool UseEthernet = Setting("MEADOW_TEST_NETWORK", "wifi") == "ethernet";
 
     int cases;
     int failures;
@@ -50,7 +54,9 @@ public class MeadowApp : App<F7CoreComputeV2>
     {
         Console.WriteLine($"TESTRUN BEGIN espcptests {Version}");
 
-        if (await Case("wifi.connected", WaitForWiFi))
+        Console.WriteLine($"TESTRUN INFO network={(UseEthernet ? "ethernet" : "wifi")} server={LocalServer}");
+
+        if (await Case(UseEthernet ? "ethernet.connected" : "wifi.connected", WaitForNetwork))
         {
             await Case("http.get_local", HttpGetLocal);
             await Case("http.repeat_local_x30", () => HttpRepeat(30));
@@ -63,7 +69,7 @@ public class MeadowApp : App<F7CoreComputeV2>
         }
         else
         {
-            Console.WriteLine("TESTRUN INFO WiFi is not connected, the network cases were not run");
+            Console.WriteLine("TESTRUN INFO the network is not connected, the network cases were not run");
         }
 
         Console.WriteLine($"TESTRUN END failures={failures} cases={cases}");
@@ -75,6 +81,18 @@ public class MeadowApp : App<F7CoreComputeV2>
         {
             await Task.Delay(60000);
         }
+    }
+
+    static string Setting(string key, string fallback)
+    {
+        foreach (var attribute in typeof(MeadowApp).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>())
+        {
+            if ((attribute.Key == key) && !string.IsNullOrEmpty(attribute.Value))
+            {
+                return attribute.Value;
+            }
+        }
+        return fallback;
     }
 
     //
@@ -100,32 +118,35 @@ public class MeadowApp : App<F7CoreComputeV2>
 
     //
     //  IsConnected follows the state events from the ESP32, which are not always raised (plan issues
-    //  #703 and #713), so the wireless interface having an IPv4 address also counts as connected.
+    //  #703 and #713), so the interface having an IPv4 address also counts as connected.
     //
-    async Task<string> WaitForWiFi()
+    async Task<string> WaitForNetwork()
     {
-        var wifi = Resolver.Device.NetworkAdapters.Primary<IWiFiNetworkAdapter>();
-        if (wifi == null)
+        INetworkAdapter adapter = UseEthernet
+            ? Resolver.Device.NetworkAdapters.Primary<IWiredNetworkAdapter>()
+            : Resolver.Device.NetworkAdapters.Primary<IWiFiNetworkAdapter>();
+        var type = UseEthernet ? NetworkInterfaceType.Ethernet : NetworkInterfaceType.Wireless80211;
+        if (adapter == null)
         {
-            throw new InvalidOperationException("no WiFi adapter");
+            throw new InvalidOperationException($"no {type} adapter (DefaultInterface in meadow.config.yaml chooses it)");
         }
         for (int i = 0; i < 90; i++)
         {
-            var address = WirelessAddress();
+            var address = InterfaceAddress(type);
             if (address != null)
             {
-                return $"ip={address} adapter_state={(wifi.IsConnected ? "connected" : "not-connected")}";
+                return $"ip={address} adapter_state={(adapter.IsConnected ? "connected" : "not-connected")}";
             }
             await Task.Delay(1000);
         }
-        throw new TimeoutException($"WiFi did not connect in 90 s (adapter connected={wifi.IsConnected})");
+        throw new TimeoutException($"{type} did not connect in 90 s (adapter connected={adapter.IsConnected})");
     }
 
-    static string WirelessAddress()
+    static string InterfaceAddress(NetworkInterfaceType type)
     {
         foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
         {
-            if (nic.NetworkInterfaceType != NetworkInterfaceType.Wireless80211)
+            if (nic.NetworkInterfaceType != type)
             {
                 continue;
             }

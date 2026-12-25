@@ -20,7 +20,7 @@ using System.Threading.Tasks;
 using Meadow;
 using Meadow.Devices;
 
-public class MeadowApp : App<F7CoreComputeV2>
+public class MeadowApp : App<TestBoard>
 {
     const string Version = "1";
 

@@ -165,6 +165,21 @@ class BenchCheck(unittest.TestCase):
         self.assertEqual(self.problems(True, []), ["the ST-Link virtual COM port is missing"])
 
 
+class ShippedApps(unittest.TestCase):
+    """The test apps in this repository support the boards and networks of the jobs shipped with the station."""
+
+    def test_the_shipped_jobs_are_compatible(self):
+        for name, board in (("smoke", CCM), ("soak-ethernet", CCM), ("soak-wifi", FEATHER)):
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "jobs", name + ".yaml"), encoding="utf-8") as file:
+                job = yaml.safe_load(file)
+            tests = run_job.select_tests(job, REPOSITORY, None)
+            self.assertEqual(run_job.compatibility_problems(tests, board, job["network"], "10.1.2.3"), [], name)
+
+    def test_an_app_for_one_board_is_refused(self):
+        tests = [{"name": "celltests", "source": os.path.join(REPOSITORY, "tests", "managed", "CellTests"), "needs_network": False}]
+        self.assertEqual(len(run_job.compatibility_problems(tests, FEATHER, "none", "")), 1)
+
+
 class Decisions(unittest.TestCase):
     def test_rules(self):
         failed = {"verdict": "fail", "kind": "timeout"}
