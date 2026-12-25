@@ -44,6 +44,9 @@ CCM = {"name": "ccm", "app_class": "F7CoreComputeV2", "meadow_serial": "BBB", "s
        "esp_prog_location": "", "syslog": "cdc2", "networks": ["ethernet", "wifi"]}
 
 
+CCM_UART = dict(CCM, syslog="uart1")
+
+
 class Ports(unittest.TestCase):
     def test_each_board_gets_its_own_ports(self):
         self.assertEqual(station_ports.assign_roles(FEATHER, PORTS),
@@ -142,6 +145,24 @@ class Evidence(unittest.TestCase):
             self.assertNotIn(secret, text)
         self.assertTrue(text.endswith("done"))
         station_common._secret_values = None
+
+
+class BenchCheck(unittest.TestCase):
+    def problems(self, installing, ports):
+        original = run_job.board_roles
+        run_job.board_roles = lambda board: station_ports.assign_roles(board, ports)
+        try:
+            return run_job.check_bench({"min_free_gb": 0}, CCM_UART, [], installing)
+        finally:
+            run_job.board_roles = original
+
+    def test_dfu_mode_is_accepted_only_for_an_install(self):
+        no_usb = [port for port in PORTS if port["serial"] != "BBB"]
+        self.assertEqual(self.problems(True, no_usb), [])
+        self.assertEqual(len(self.problems(False, no_usb)), 1)
+
+    def test_the_debug_probe_is_always_needed(self):
+        self.assertEqual(self.problems(True, []), ["the ST-Link virtual COM port is missing"])
 
 
 class Decisions(unittest.TestCase):

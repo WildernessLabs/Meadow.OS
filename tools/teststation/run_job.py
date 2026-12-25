@@ -107,20 +107,24 @@ def compatibility_problems(tests, board, network, server):
     return problems
 
 
-def check_bench(station, board, tests, need_board=True):
+def check_bench(station, board, tests, installing):
     """Everything that would make a run fail for reasons that have nothing to do with the software."""
     problems = []
     free_gb = shutil.disk_usage(STATION_ROOT).free / 1e9
     if free_gb < station.get("min_free_gb", 20):
         problems.append(f"only {free_gb:.0f} GB free")
-    if need_board:
-        roles = board_roles(board)
-        if "hcom" not in roles:
-            problems.append(f"no USB port for board {board['name']}")
-        if (board.get("syslog", "none") != "none") and (board["syslog"] == "uart1") and ("stlink" not in roles):
-            problems.append("the ST-Link virtual COM port is missing")
-        if board.get("esp_prog_location") and ("esp_console" not in roles):
-            problems.append("the ESP-Prog is not at its configured USB location")
+    roles = board_roles(board)
+    if "hcom" not in roles:
+        #   The OS is written over SWD, so an install also works on a board in DFU mode or with no
+        #   working OS.  The install checks that the USB port appears afterwards.
+        if installing:
+            log(f"{board['name']}: no USB port (DFU mode, or no working OS); the install will write the OS over SWD")
+        else:
+            problems.append(f"no USB port for board {board['name']}, and the job does not install an OS")
+    if (board.get("syslog", "none") == "uart1") and ("stlink" not in roles):
+        problems.append("the ST-Link virtual COM port is missing")
+    if board.get("esp_prog_location") and ("esp_console" not in roles):
+        problems.append("the ESP-Prog is not at its configured USB location")
     if any(test["needs_network"] for test in tests):
         fixtures = station.get("fixtures") or {}
         address = fixtures.get("address")
@@ -343,7 +347,7 @@ def main():
                                sort_keys=False)
             tests = select_tests(job, workspace(board, "Meadow.OS"), config_path)
             problems = compatibility_problems(tests, board, network, (station.get("fixtures") or {}).get("address"))
-            problems += check_bench(station, board, tests)
+            problems += check_bench(station, board, tests, job.get("install", True))
             if problems:
                 raise StationError("; ".join(problems))
             if arguments.dry_run:
