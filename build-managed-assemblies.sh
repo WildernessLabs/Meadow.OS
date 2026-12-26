@@ -196,6 +196,7 @@ System.Formats.Tar:unix
 System.IO.Compression:unix
 System.IO.Compression.Brotli:unix
 System.IO.Compression.ZipFile:
+System.IO.FileSystem.Watcher:linux
 System.IO.Pipes:unix
 System.Memory:
 System.Net.HttpListener:unix
