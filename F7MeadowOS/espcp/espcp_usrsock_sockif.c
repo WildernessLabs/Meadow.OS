@@ -2506,6 +2506,9 @@ static int espcp_usrsock_decode_socket_option_value(const espcp_get_sock_opt_res
  *                TCP_NODELAY is read from the ESP32, so this is also the
  *                result when the ESP32 firmware cannot read it.
  *
+ *  SO_ERROR succeeds with a value of ENOBUFS when the ESP32 has no worker, or
+ *  there is no memory, to read it.
+ *
  ****************************************************************************/
 int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *value, socklen_t *value_len)
 {
@@ -2625,6 +2628,19 @@ int espcp_usrsock_getsockopt(struct socket *psock, int level, int option, void *
     //
     if ((level == SOL_SOCKET) && (option == SO_ERROR))
     {
+        //
+        //  A request refused for lack of a worker (-ENOBUFS) or memory (-ENOMEM) is reported as the
+        //  error of the socket.  .NET turns a getsockopt() that fails here into "Unknown socket error"
+        //  whatever the errno, but reports a pending ENOBUFS as NoBufferSpaceAvailable, so the
+        //  application can back off and retry (issue #956).
+        //
+        if (((result == -ENOBUFS) || (result == -ENOMEM)) && (value_len != NULL) && (*value_len >= sizeof(int)))
+        {
+            int error = ENOBUFS;
+            memcpy(value, &error, sizeof(error));
+            *value_len = sizeof(error);
+            result = 0;
+        }
         espcp_conn(psock)->esp_state &= ~(ESPCP_SF_CONNECT_INPROGRESS | ESPCP_SF_WR_READY);
     }
 
