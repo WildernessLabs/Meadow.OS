@@ -13,6 +13,21 @@ the output contract described in `tools/testrunner/README.md`.
 | `SoakTests` | Soak and torture tests (issue #727), run from their own manifest `soak.yaml`: the faults that short tests miss, over many windows |
 | `RuntimeFault` | Runtime fault recording (issue #978): makes a fatal runtime error and the board records it and resets. Run by hand, not by the runner; see below |
 
+## Board, network and server
+
+Set these in the environment of the runner (or of `meadow app run`). They reach the build as MSBuild
+properties, so rebuild after changing one.
+
+| Variable | Default | Used by |
+|---|---|---|
+| `MEADOW_TEST_BOARD` | `F7CoreComputeV2` | all apps except CellTests: the device class, `F7FeatherV2` for a Feather V2 |
+| `MEADOW_TEST_NETWORK` | `wifi` | EspcpTests, SoakTests: `wifi` or `ethernet` (Feather boards have WiFi only) |
+| `MEADOW_TEST_SERVER` | 192.168.1.64 | EspcpTests: the web server and `idle_server.py` (SoakTests has `MEADOW_SOAK_SERVER`) |
+
+`MEADOW_TEST_NETWORK` only tells the app which adapter to wait for. The board chooses the network from
+`DefaultInterface` in `meadow.config.yaml`, so for `ethernet` the deployed file must say `Ethernet` too;
+`tools/teststation` generates a matching one.
+
 ## MiniTests
 
 The tests are compiled from `src/mono/mono/mini` in the runtime checkout that the OS build uses,
@@ -57,7 +72,7 @@ rounded the start of the stack down and left the size as it was. The collector r
 
 ## EspcpTests
 
-Needs the board on WiFi and a web server on the bench network. The manifest entry's `config` key names `EspcpTests/meadow.config.yaml`, which the runner uses as the
+Needs the board on WiFi or Ethernet and a web server on the bench network. The manifest entry's `config` key names `EspcpTests/meadow.config.yaml`, which the runner uses as the
 base for the deployed `meadow.config.yaml` (only its `MonoControl` section is replaced). It sets the
 WiFi/DHCP `Network` section and `CoProcessor: AutomaticallyStartNetwork: true`; without the latter
 Meadow.Core does not connect to the default access point.
@@ -66,15 +81,17 @@ Meadow.Core does not connect to the default access point.
   holds the default access point and Meadow.Core connects to it at start. The test does not
   provision WiFi. If the ESP32 has lost its network, deploy `wifi.config.yaml` once and reset the
   board (the OS sends the credentials to the ESP32 and deletes the file).
-- **Order:** `wifi.connected` runs first and the other cases are skipped if it fails, so a WiFi failure
+- **Ethernet:** with `MEADOW_TEST_NETWORK=ethernet` the first case is `ethernet.connected`. The traffic then
+  uses the NuttX network stack and not espcp, so the run checks the same managed calls but not the ESP32 path.
+- **Order:** `wifi.connected` runs first and the other cases are skipped if it fails, so a network failure
   never reaches the web server. The web server at `LocalServer` must be running for the HTTP and
   socket cases.
-- **Idle server:** run `python3 tests/managed/EspcpTests/idle_server.py` on a machine on the bench network and set `IdleServer` in `MeadowApp.cs` to its address (192.168.1.64 today).
-- **Constants:** `LocalServer` (192.168.1.64, a small web page on port 8080, `LocalServerPort`) and `Blackhole` (10.255.255.1, an
-  address nobody answers) are at the top of `MeadowApp.cs`.
+- **Idle server:** run `python3 tests/managed/EspcpTests/idle_server.py` on a machine on the bench network (`MEADOW_TEST_SERVER`, 192.168.1.64 by default).
+- **Addresses:** the web server serves a small page on port 8080 at `MEADOW_TEST_SERVER`. `Blackhole` (10.255.255.1, an
+  address nobody answers) is a constant at the top of `MeadowApp.cs`.
 - **Cases:** `wifi.connected`, `http.get_local`, `http.repeat_local_x30`, `tcp.connect_close_x40` (4 sockets at a time: the bench web server queues only five connections),
   `tcp.nodelay` (sets `NoDelay` on a connected socket and reads it back, then makes an HTTP request on it; covers the
-  TCP-level setsockopt and getsockopt paths. The read-back needs ESP32 firmware that supports `TCP_NODELAY` in getsockopt, #985),
+  TCP-level setsockopt and getsockopt paths. The read-back needs ESP32 firmware that supports `TCP_NODELAY` in getsockopt, #985. Over Ethernet it sets only true, because the NuttX stack has no Nagle algorithm and refuses false),
   `tcp.idle_receive_70s` (a receive left pending for 70 s, past the 60 s poll timeout, still completes; needs `idle_server.py` running, because the bench web server closes an idle connection after 60 s. The poll timeout itself does not fire here: the socket engine re-polls every fraction of a second),
   `tcp.connect_blackhole_bounded` (a connect that is never answered must end within 90 s),
   and the same HTTP and socket cases again afterwards to show the ESP32 still works.
@@ -155,7 +172,7 @@ The scenarios run one at a time, in the order of `Registry`, so that a failure b
 them. Between two scenarios the app forces a GC and waits 10 s, so that the ESP32 frees its
 sockets. The only combined load is inside `block`.
 
-- **Fixtures:** the board on WiFi (as for EspcpTests), a web server on port 8080 and
+- **Fixtures:** the board on WiFi or Ethernet (as for EspcpTests), a web server on port 8080 and
   `EspcpTests/idle_server.py` on port 8081, both at `MEADOW_SOAK_SERVER`. The web server queues 5
   connections, so the test holds at most 4 open to it.
 - **Settings:** environment variables of the runner, which reach the build as MSBuild properties
@@ -190,7 +207,7 @@ sockets. The only combined load is inside `block`.
   | `block` (S3) | a thread blocked in `Socket.Receive` on `idle_server.py`, a thread in a tight loop (6 s on, 4 s off), the S1 traffic and the S2 churn beside them, `GC.Collect` timed every 15 s | a collect takes over 2 s, the traffic fails as in S1, or the blocked thread is not released at the end |
   | `sockets` (S4) | a burst of 24 connects to `idle_server.py` (more than the ESP32's 15, so some fail and are counted, `unknown` counts "Unknown socket error"), all closed, then 4 connects to the web server and one GET; once in the first burst, a connect to 10.255.255.1:81 that is cancelled at 30 s | a connect gives "Unknown socket error", the recovery check fails, or the blackhole connect takes over 60 s |
   | `flash` (S5) | write, append, rename, read back with a CRC and delete files in `<data directory>/soak`, in 4 KB chunks: at most 256 KB written in a window, files at most 32 KB, the directory emptied at start and end | a read-back differs, or the directory is not gone |
-  | `i2c` (S6) | raw chip-ID reads on I2C bus 1: BME688 (0x76, register 0xD0, 0x61) and BMI270 (0x68, register 0x00, 0x24), every 100 ms | an exception or a wrong ID |
+  | `i2c` (S6) | raw chip-ID reads on I2C bus 1: BME688 (0x76, register 0xD0, 0x61) and BMI270 (0x68, register 0x00, 0x24), every 100 ms | an exception or a wrong ID. `SKIP` on a Feather |
   | `gpio` (S7) | 500 toggles of an output with an interrupt input that counts the edges | the counts differ. `SKIP` without the jumper |
   | `ap` (S8), `power` (S9) | not written: they need a switchable access point and a USB power switch, with a host-side driver. One `TESTRUN INFO disabled <id>` line, no CASE lines | |
 
@@ -205,6 +222,7 @@ sockets. The only combined load is inside `block`.
   (from `ConnectorProviderV3` in the `Meadow.ProjectLab` package; no Project Lab part uses them).
   The scenario drives the output high and low and reads the input twice, and skips if the input
   does not follow. Without a mikroBUS board on socket 1, nothing else is on those pins.
+  On a Feather V2 the jumper goes from D09 to D10.
 - **S6 limits:** only the two parts that answer chip-ID reads without a driver. SPI is not covered:
   the display is write-only.
 - **Not covered:** `fd_max` (the spec's idea of a file descriptor high-water mark) has no managed

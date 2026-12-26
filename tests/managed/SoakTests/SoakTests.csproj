@@ -11,13 +11,21 @@
     <RepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../..'))</RepositoryRoot>
     <MeadowCoreDir Condition="'$(MEADOW_CORE_DIR)' != ''">$(MEADOW_CORE_DIR)</MeadowCoreDir>
     <MeadowCoreDir Condition="'$(MeadowCoreDir)' == ''">$(RepositoryRoot)/../../meadow-3.0/Meadow.Core</MeadowCoreDir>
+    <!-- The device class of the board: MEADOW_TEST_BOARD, for example F7FeatherV2. -->
+    <MeadowTestBoard Condition="'$(MEADOW_TEST_BOARD)' != ''">$(MEADOW_TEST_BOARD)</MeadowTestBoard>
+    <MeadowTestBoard Condition="'$(MeadowTestBoard)' == ''">F7CoreComputeV2</MeadowTestBoard>
     <MeadowTestConfig Condition="'$(MEADOW_TEST_CONFIG)' != ''">$(MEADOW_TEST_CONFIG)</MeadowTestConfig>
     <MeadowTestConfig Condition="'$(MeadowTestConfig)' == ''">$(MSBuildThisFileDirectory)meadow.config.yaml</MeadowTestConfig>
   </PropertyGroup>
 
   <Target Name="CheckMeadowCore" BeforeTargets="BeforeBuild">
     <Error Condition="!Exists('$(MeadowCoreDir)/Source/implementations/f7/Meadow.F7/Meadow.F7.csproj')" Text="No Meadow.Core at $(MeadowCoreDir).  Set MEADOW_CORE_DIR to the meadow-3.0 Meadow.Core checkout." />
+    <Error Condition="'$(MEADOW_TEST_NETWORK)' == 'ethernet' And $(MeadowTestBoard.StartsWith('F7Feather'))" Text="Feather boards have no Ethernet: use MEADOW_TEST_NETWORK=wifi." />
   </Target>
+
+  <ItemGroup>
+    <Using Include="Meadow.Devices.$(MeadowTestBoard)" Alias="TestBoard" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="$(MeadowCoreDir)/Source/implementations/f7/Meadow.F7/Meadow.F7.csproj" />
@@ -29,6 +37,7 @@
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>MEADOW_SOAK_SCENARIOS</_Parameter1><_Parameter2>$(MEADOW_SOAK_SCENARIOS)</_Parameter2></AssemblyAttribute>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>MEADOW_SOAK_SERVER</_Parameter1><_Parameter2>$(MEADOW_SOAK_SERVER)</_Parameter2></AssemblyAttribute>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>MEADOW_SOAK_HTTPS_URL</_Parameter1><_Parameter2>$(MEADOW_SOAK_HTTPS_URL)</_Parameter2></AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>MEADOW_TEST_NETWORK</_Parameter1><_Parameter2>$(MEADOW_TEST_NETWORK)</_Parameter2></AssemblyAttribute>
   </ItemGroup>
 
   <ItemGroup>

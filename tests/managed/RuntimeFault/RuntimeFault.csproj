@@ -24,6 +24,9 @@
     <RepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../..'))</RepositoryRoot>
     <MeadowCoreDir Condition="'$(MEADOW_CORE_DIR)' != ''">$(MEADOW_CORE_DIR)</MeadowCoreDir>
     <MeadowCoreDir Condition="'$(MeadowCoreDir)' == ''">$(RepositoryRoot)/../../meadow-3.0/Meadow.Core</MeadowCoreDir>
+    <!-- The device class of the board: MEADOW_TEST_BOARD, for example F7FeatherV2. -->
+    <MeadowTestBoard Condition="'$(MEADOW_TEST_BOARD)' != ''">$(MEADOW_TEST_BOARD)</MeadowTestBoard>
+    <MeadowTestBoard Condition="'$(MeadowTestBoard)' == ''">F7CoreComputeV2</MeadowTestBoard>
     <FaultKind Condition="'$(FAULT_KIND)' != ''">$(FAULT_KIND)</FaultKind>
     <FaultKind Condition="'$(FaultKind)' == ''">0</FaultKind>
   </PropertyGroup>
@@ -43,6 +46,10 @@
       <FileWrites Include="$(FaultKindFile)" />
     </ItemGroup>
   </Target>
+
+  <ItemGroup>
+    <Using Include="Meadow.Devices.$(MeadowTestBoard)" Alias="TestBoard" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="$(MeadowCoreDir)/Source/implementations/f7/Meadow.F7/Meadow.F7.csproj" />

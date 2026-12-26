@@ -13,7 +13,7 @@ using Meadow.Devices;
 /// lock.  The collector must accept the new thread as stopped; if it does not, every managed thread
 /// stops for ever, this app prints nothing more and the test runner reports a timeout.
 /// </summary>
-public class MeadowApp : App<F7CoreComputeV2>
+public class MeadowApp : App<TestBoard>
 {
     private const int TestSeconds = 60;
     private const int ReportMilliseconds = 5000;
