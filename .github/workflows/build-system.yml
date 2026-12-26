@@ -8,7 +8,30 @@ on:
     branches: [ main ]
 
 jobs:
+  #
+  #   The Mono runtime is built from the head of the meadow-3.0 branch of
+  #   WildernessLabs/runtime.  Look the commit up once, so that the OS and the
+  #   managed assemblies are always built from the same one.
+  #
+  runtime:
+
+    runs-on: ubuntu-latest
+
+    outputs:
+      commit: ${{ steps.head.outputs.commit }}
+
+    steps:
+    - name: Find the head of the runtime branch
+      id: head
+      run: |
+        commit=$(git ls-remote https://github.com/WildernessLabs/runtime.git refs/heads/meadow-3.0 | cut -f1)
+        test -n "$commit"
+        echo "Runtime: $commit"
+        echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
   build:
+
+    needs: runtime
 
     runs-on: ubuntu-latest
 
@@ -35,17 +58,14 @@ jobs:
         git submodule update --init --depth 1 mbedtls mono/external/corefx
 
     #
-    #   The Mono runtime is built from the WildernessLabs/runtime commit
-    #   recorded in MONO_RUNTIME_COMMIT.  Fetch only that commit, into the
-    #   workspace so that the build container can see it; build-mono.sh
-    #   checks that the checkout matches the pin.
+    #   Fetch only the runtime commit found above, into the workspace so that
+    #   the build container can see it.  MEADOW_RUNTIME_NO_SYNC stops
+    #   build-mono.sh moving the checkout.
     #
-    - name: Fetch the pinned Mono runtime
+    - name: Fetch the Mono runtime
       run: |
-        repository=$(sed -n 's/^repository=//p' MONO_RUNTIME_COMMIT)
-        commit=$(sed -n 's/^commit=//p' MONO_RUNTIME_COMMIT)
         git init -q runtime-src
-        git -C runtime-src fetch -q --depth 1 "$repository" "$commit"
+        git -C runtime-src fetch -q --depth 1 https://github.com/WildernessLabs/runtime.git ${{ needs.runtime.outputs.commit }}
         git -C runtime-src checkout -q FETCH_HEAD
         git -C runtime-src log -1 --format='Runtime: %H %s'
 
@@ -53,7 +73,7 @@ jobs:
       run: docker build -t nuttx-build -f ./DockerFiles/Build/Dockerfile .
 
     - name: Build the OS and RT
-      run: docker run --rm -v $PWD:/project -w /project -e MEADOW_RUNTIME_DIR=/project/runtime-src --user "$(id -u):$(id -g)" nuttx-build ./build.sh --force --clean
+      run: docker run --rm -v $PWD:/project -w /project -e MEADOW_RUNTIME_DIR=/project/runtime-src -e MEADOW_RUNTIME_NO_SYNC=1 --user "$(id -u):$(id -g)" nuttx-build ./build.sh --force --clean
 
     #
     #   Artifacts match those published by the Azure pipeline (azure-pipelines.yml).
@@ -83,9 +103,11 @@ jobs:
 
   #
   #   The managed assemblies (meadow_assemblies) that Meadow apps are trimmed
-  #   against and deployed with, built from the same pinned runtime as the OS.
+  #   against and deployed with, built from the same runtime commit as the OS.
   #
   assemblies:
+
+    needs: runtime
 
     runs-on: ubuntu-latest
 
@@ -93,17 +115,15 @@ jobs:
     - name: Checkout source code
       uses: actions/checkout@v4
 
-    - name: Fetch the pinned Mono runtime
+    - name: Fetch the Mono runtime
       run: |
-        repository=$(sed -n 's/^repository=//p' MONO_RUNTIME_COMMIT)
-        commit=$(sed -n 's/^commit=//p' MONO_RUNTIME_COMMIT)
         git init -q runtime-src
-        git -C runtime-src fetch -q --depth 1 "$repository" "$commit"
+        git -C runtime-src fetch -q --depth 1 https://github.com/WildernessLabs/runtime.git ${{ needs.runtime.outputs.commit }}
         git -C runtime-src checkout -q FETCH_HEAD
         git -C runtime-src log -1 --format='Runtime: %H %s'
 
     - name: Build the managed assemblies
-      run: MEADOW_RUNTIME_DIR=$PWD/runtime-src ./build-managed-assemblies.sh --verbose
+      run: MEADOW_RUNTIME_DIR=$PWD/runtime-src MEADOW_RUNTIME_NO_SYNC=1 ./build-managed-assemblies.sh --verbose
 
     - name: Upload the managed assemblies
       uses: actions/upload-artifact@v4

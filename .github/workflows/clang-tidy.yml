@@ -26,16 +26,12 @@ jobs:
         filter: blob:none
 
     #
-    #   The build links the Mono runtime built from the WildernessLabs/runtime
-    #   commit recorded in MONO_RUNTIME_COMMIT, as in build-system.yml.
+    #   The build links the Mono runtime built from the head of the meadow-3.0
+    #   branch of WildernessLabs/runtime, as in build-system.yml.
     #
-    - name: Fetch the pinned Mono runtime
+    - name: Fetch the Mono runtime
       run: |
-        repository=$(sed -n 's/^repository=//p' MONO_RUNTIME_COMMIT)
-        commit=$(sed -n 's/^commit=//p' MONO_RUNTIME_COMMIT)
-        git init -q runtime-src
-        git -C runtime-src fetch -q --depth 1 "$repository" "$commit"
-        git -C runtime-src checkout -q FETCH_HEAD
+        git clone -q --depth 1 --branch meadow-3.0 https://github.com/WildernessLabs/runtime.git runtime-src
         git -C runtime-src log -1 --format='Runtime: %H %s'
 
     - name: Build Docker image for the OS build.
@@ -49,4 +45,4 @@ jobs:
     #   fails if clang-tidy reports any issue, or cannot parse a file.
     #
     - name: Run clang-tidy
-      run: docker run --rm -v $PWD:/project -w /project -e MEADOW_RUNTIME_DIR=/project/runtime-src --user "$(id -u):$(id -g)" nuttx-clang-tidy ./clang-tidy-ci.sh
+      run: docker run --rm -v $PWD:/project -w /project -e MEADOW_RUNTIME_DIR=/project/runtime-src -e MEADOW_RUNTIME_NO_SYNC=1 --user "$(id -u):$(id -g)" nuttx-clang-tidy ./clang-tidy-ci.sh

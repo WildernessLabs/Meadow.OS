@@ -73,7 +73,7 @@ Builds in a worktree need the runtime location (see `Documentation/Emulator.md` 
 section below):
 
 ```bash
-export MEADOW_RUNTIME_DIR=<OS>/runtime MEADOW_RUNTIME_ALLOW_UNPINNED=1
+export MEADOW_RUNTIME_DIR=<OS>/runtime MEADOW_RUNTIME_NO_SYNC=1
 ```
 
 ## Why not a plain subtree pull
@@ -495,4 +495,5 @@ Commit the apps merge and the nuttx merge as separate commits with the usual mes
 (`Subtree merge NuttX Apps 13.1`, `Subtree merge NuttX 13.1 into nuttx`), the latter including
 the `git-subtree-dir`, `git-subtree-mainline` and `git-subtree-split` lines. Adaptations of Meadow
 code can go in the merge commit (the tree does not build without them) or in follow-up commits.
-Record any runtime change separately (runtime repository, then bump `MONO_RUNTIME_COMMIT`).
+Make any runtime change separately, in the runtime repository. The build uses the head of its
+`meadow-3.0` branch, so merge the runtime change there first.

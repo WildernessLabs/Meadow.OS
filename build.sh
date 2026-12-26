@@ -552,6 +552,14 @@ if grep -q "^CONFIG_SYSTEM_MONO=y" $scriptdir/nuttx/.config; then
   if [ $? -ne 0 ]; then
     exit 1
   fi
+  #
+  #   Record the runtime commit in build-info.json (written by
+  #   generate_build_info, before the runtime commit is known).
+  #
+  RUNTIME_COMMIT=$(sed -n 's/^runtime_commit=//p' $scriptdir/monoruntime/${MONO_BUILD_TYPE:-release}/meadow-build-stamp)
+  sed -i.bak 's/^    "meadow": \(.*\]\)$/    "meadow": \1,\
+    "runtime": "'$RUNTIME_COMMIT'"/' $scriptdir/nuttx/build-info.json
+  rm -f $scriptdir/nuttx/build-info.json.bak
 fi
 
 printf "Building NuttX (kernel pass)...\n"
