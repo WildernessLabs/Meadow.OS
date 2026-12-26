@@ -125,6 +125,10 @@ rm -f "$OUTPUT_DIR.log"
 #   by its global.json and restores the packages the build needs.  Event pipe
 #   is disabled in the native runtime, so FeaturePerfTracing must be off.
 #
+#   Without DOTNET_INSTALL_DIR that script uses a matching SDK found on the PATH
+#   and installs nothing in .dotnet, where the steps below look for it.
+#
+export DOTNET_INSTALL_DIR=$RUNTIME_DIR/.dotnet
 printf "Building System.Private.CoreLib ($BUILD_CONFIG)..."
 run_step bash -c "cd \"$RUNTIME_DIR\" && ./build.sh -subset mono.corelib -arch arm -os linux -c $BUILD_CONFIG /p:FeaturePerfTracing=false /p:TargetsNuttX=true"
 printf " ${green}done${reset}\n"
