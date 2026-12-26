@@ -125,8 +125,12 @@ rm -f "$OUTPUT_DIR.log"
 #   by its global.json and restores the packages the build needs.  Event pipe
 #   is disabled in the native runtime, so FeaturePerfTracing must be off.
 #
+#   Without DOTNET_INSTALL_DIR that script uses a matching SDK found on the PATH
+#   and installs nothing in .dotnet, where the steps below look for it.
+#
+export DOTNET_INSTALL_DIR=$RUNTIME_DIR/.dotnet
 printf "Building System.Private.CoreLib ($BUILD_CONFIG)..."
-run_step bash -c "cd \"$RUNTIME_DIR\" && ./build.sh -subset mono.corelib -arch arm -os linux -c $BUILD_CONFIG /p:FeaturePerfTracing=false"
+run_step bash -c "cd \"$RUNTIME_DIR\" && ./build.sh -subset mono.corelib -arch arm -os linux -c $BUILD_CONFIG /p:FeaturePerfTracing=false /p:TargetsNuttX=true"
 printf " ${green}done${reset}\n"
 
 CORELIB_DIR=$RUNTIME_DIR/artifacts/bin/mono/linux.arm.$BUILD_CONFIG
@@ -173,6 +177,10 @@ cp "$DESCRIPTOR" "$OUTPUT_DIR/"
 #   assemblies for Linux.  The target framework suffix selects the Unix or
 #   Linux sources of each library.
 #
+#   The .NET 11 shared framework is compiled with runtime async, which Mono
+#   does not support (the methods throw PlatformNotSupportedException), so the
+#   other assemblies that use it are rebuilt here without it.
+#
 TFM=net$(echo "$FRAMEWORK_VERSION" | cut -d. -f1-2)
 LINUX_BUILDS="System.Security.Cryptography:unix
 System.Net.Security:linux
@@ -180,15 +188,37 @@ System.Net.Sockets:unix
 System.Net.Primitives:unix
 System.Net.NameResolution:unix
 System.Net.NetworkInformation:linux
-System.Net.Http:linux"
+System.Net.Http:unix
+System.ComponentModel.Annotations:
+System.Data.Common:
+System.Diagnostics.Process:linux
+System.Formats.Tar:unix
+System.IO.Compression:unix
+System.IO.Compression.Brotli:unix
+System.IO.Compression.ZipFile:
+System.IO.FileSystem.Watcher:linux
+System.IO.Pipes:unix
+System.Memory:
+System.Net.HttpListener:unix
+System.Net.Mail:unix
+System.Net.Ping:unix
+System.Net.Requests:unix
+System.Net.WebClient:
+System.Net.WebSockets:unix
+System.Net.WebSockets.Client:
+System.Private.DataContractSerialization:
+System.Private.Xml:
+System.Private.Xml.Linq:
+System.Threading.Tasks.Parallel:"
 
 for entry in $LINUX_BUILDS; do
   name=${entry%%:*}
   platform=${entry##*:}
+  target=$TFM${platform:+-$platform}
   project=$RUNTIME_DIR/src/libraries/$name/src/$name.csproj
-  built=$RUNTIME_DIR/artifacts/bin/$name/Release/$TFM-$platform/$name.dll
-  printf "Building %s (%s-%s)..." "$name" "$TFM" "$platform"
-  run_step "$DOTNET" build "$project" -c Release -f "$TFM-$platform" -p:TargetArchitecture=arm
+  built=$RUNTIME_DIR/artifacts/bin/$name/Release/$target/$name.dll
+  printf "Building %s (%s)..." "$name" "$target"
+  run_step "$DOTNET" build "$project" -c Release -f "$target" -p:TargetArchitecture=arm -p:UseRuntimeAsync=false
   if [ ! -f "$built" ]; then
     fail "The $name build produced no $built"
   fi
@@ -210,6 +240,15 @@ for unused in System.Net.Quic \
               System.Windows.Extensions; do
   rm -f "$OUTPUT_DIR/$unused.dll" "$OUTPUT_DIR/$unused.pdb"
 done
+
+#
+#   Runtime async methods call AsyncHelpers.  CoreLib defines that type and
+#   System.Runtime forwards it; nothing else may use it.
+#
+RUNTIME_ASYNC=$(cd "$OUTPUT_DIR" && grep -l -a AsyncHelpers *.dll | grep -v -x -e System.Private.CoreLib.dll -e System.Runtime.dll)
+if [ -n "$RUNTIME_ASYNC" ]; then
+  fail "Built with runtime async, which Mono does not support: $(echo $RUNTIME_ASYNC)"
+fi
 
 #
 #   Record what the package was built from.

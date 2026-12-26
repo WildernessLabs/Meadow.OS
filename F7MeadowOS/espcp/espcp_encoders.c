@@ -2501,6 +2501,7 @@ espcp_recv_from_response_t *espcp_extract_recv_from_response(uint8_t *buffer)
  *
  * Input Parameters:
  *  msg - POSIX message header to encode.
+ *  maximum_data_length - Most data bytes to encode; the rest of the iovec data is left out.
  *
  * Returned Value:
  *  Pointer to the encoded msghdr on success, NULL on allocation failure.
@@ -2509,7 +2510,7 @@ espcp_recv_from_response_t *espcp_extract_recv_from_response(uint8_t *buffer)
  *  None
  *
  ****************************************************************************/
-espcp_encoded_msghdr_t *espcp_encode_msghdr(const struct msghdr *msg)
+espcp_encoded_msghdr_t *espcp_encode_msghdr(const struct msghdr *msg, uint32_t maximum_data_length)
 {
     uint32_t iovec_count = (uint32_t) msg->msg_iovlen;
     uint32_t iov_data_length = 0;
@@ -2517,6 +2518,10 @@ espcp_encoded_msghdr_t *espcp_encode_msghdr(const struct msghdr *msg)
     for (uint32_t i = 0; i < iovec_count; i++)
     {
         iov_data_length += (uint32_t) msg->msg_iov[i].iov_len;
+    }
+    if (iov_data_length > maximum_data_length)
+    {
+        iov_data_length = maximum_data_length;
     }
 
     //
@@ -2551,17 +2556,23 @@ espcp_encoded_msghdr_t *espcp_encode_msghdr(const struct msghdr *msg)
 
     espcp_encode_uint32(iovec_count, p);
     p += 4;
+    uint32_t remaining = iov_data_length;
     for (uint32_t i = 0; i < iovec_count; i++)
     {
-        espcp_encode_uint32((uint32_t) msg->msg_iov[i].iov_len, p);
+        uint32_t length = ((uint32_t) msg->msg_iov[i].iov_len < remaining) ? (uint32_t) msg->msg_iov[i].iov_len : remaining;
+        espcp_encode_uint32(length, p);
         p += 4;
+        remaining -= length;
     }
+    remaining = iov_data_length;
     for (uint32_t i = 0; i < iovec_count; i++)
     {
-        if (msg->msg_iov[i].iov_len > 0)
+        uint32_t length = ((uint32_t) msg->msg_iov[i].iov_len < remaining) ? (uint32_t) msg->msg_iov[i].iov_len : remaining;
+        if (length > 0)
         {
-            memcpy((void *) p, msg->msg_iov[i].iov_base, msg->msg_iov[i].iov_len);
-            p += (uint32_t) msg->msg_iov[i].iov_len;
+            memcpy((void *) p, msg->msg_iov[i].iov_base, length);
+            p += length;
+            remaining -= length;
         }
     }
 

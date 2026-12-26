@@ -716,7 +716,7 @@ uint32_t espcp_send_to_request_buffer_size(espcp_send_to_request_t *send_to_requ
 void espcp_encode_recv_from_request(espcp_recv_from_request_t *recv_from_request, uint8_t *buffer);
 uint32_t espcp_recv_from_request_buffer_size(espcp_recv_from_request_t *recv_from_request);
 espcp_recv_from_response_t *espcp_extract_recv_from_response(uint8_t *buffer);
-espcp_encoded_msghdr_t *espcp_encode_msghdr(const struct msghdr *msg);
+espcp_encoded_msghdr_t *espcp_encode_msghdr(const struct msghdr *msg, uint32_t maximum_data_length);
 void espcp_free_encoded_msghdr(espcp_encoded_msghdr_t *hdr);
 uint32_t espcp_sendmsg_request_buffer_size(espcp_sendmsg_request_t *sendmsg_request);
 void espcp_encode_sendmsg_request(espcp_sendmsg_request_t *sendmsg_request, uint8_t *buffer);

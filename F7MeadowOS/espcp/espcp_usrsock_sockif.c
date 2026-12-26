@@ -1603,6 +1603,20 @@ int espcp_usrsock_ioctl(struct socket *psock, int cmd, unsigned long arg)
                     strcpy(lifr->lifr_name, "wlan0");
                 }
                 break;
+            case SIOCGIFINDEX:
+                //
+                //  The reverse of SIOCGIFNAME, used by if_nametoindex(), which passes a struct ifreq.
+                //  -ENOTTY sends the names of the other interfaces on to the NuttX network devices.
+                //
+                if (strncmp(((struct ifreq *) argp)->ifr_name, "wlan0", IFNAMSIZ) == 0)
+                {
+                    ((struct ifreq *) argp)->ifr_ifindex = 1;
+                }
+                else
+                {
+                    result = -ENOTTY;
+                }
+                break;
             case SIOCGIFBRDADDR: /* Get broadcast IP address */
             case SIOCGIFDSTADDR: /* Get P-to-P address */
                 //
@@ -3176,7 +3190,32 @@ ssize_t espcp_usrsock_sendmsg(struct socket *psock, const struct msghdr *msg, in
 
     espcp_usrsock_sync_nonblock(psock);
 
-    espcp_encoded_msghdr_t *encoded_hdr = espcp_encode_msghdr(msg);
+    //
+    //  The ESP32 rejects a payload larger than ESPCP_MAXIMUM_PAYLOAD_SIZE.  A stream socket sends
+    //  what fits and returns the shorter length, so the caller sends the rest; a datagram cannot
+    //  be split.  The overhead is the sendmsg request (12 bytes) and the fixed parts of the
+    //  encoded msghdr (16 bytes), see espcp_encode_msghdr().
+    //
+    size_t data_length = 0;
+    for (int i = 0; i < (int) msg->msg_iovlen; i++)
+    {
+        data_length += msg->msg_iov[i].iov_len;
+    }
+    size_t overhead = 12 + 16 + ((size_t) msg->msg_iovlen * 4);
+    overhead += (msg->msg_name != NULL) ? (size_t) msg->msg_namelen : 0;
+    overhead += (msg->msg_control != NULL) ? (size_t) msg->msg_controllen : 0;
+    if (overhead >= ESPCP_MAXIMUM_PAYLOAD_SIZE)
+    {
+        return (-EMSGSIZE);
+    }
+    size_t maximum_data_length = ESPCP_MAXIMUM_PAYLOAD_SIZE - overhead;
+    if ((data_length > maximum_data_length) && (psock->s_type != SOCK_STREAM))
+    {
+        MEADOW_TRACE_DEBUG("sendmsg - result EMSGSIZE\n");
+        return (-EMSGSIZE);
+    }
+
+    espcp_encoded_msghdr_t *encoded_hdr = espcp_encode_msghdr(msg, (uint32_t) maximum_data_length);
     if (encoded_hdr == NULL)
     {
         MEADOW_TRACE_DEBUG("sendmsg - result ENOMEM\n");
