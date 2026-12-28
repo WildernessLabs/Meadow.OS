@@ -3227,6 +3227,13 @@ void hcom_nx_config_refresh_mono_version(meadow_configuration_t *config)
     if (mono_signature != NULL)
     {
         hcom_nx_exec_ex_flash_read_absolute_block(0, (void *) mono_signature);
+        //
+        //  Release the strings from any previous refresh, this method is called
+        //  at startup and again each time the runtime is flashed.
+        //
+        kmm_free(config->mono_version.branch_name);
+        kmm_free(config->mono_version.short_string);
+        kmm_free(config->mono_version.long_string);
         memset(&config->mono_version, 0, sizeof(meadow_version_number_t));
         if (mono_signature->signature != 0xDDCCBBAA)
         {
