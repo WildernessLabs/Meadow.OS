@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 using Meadow;
 using Meadow.Devices;
 
-public class MeadowApp : App<F7CoreComputeV2>
+public class MeadowApp : App<TestBoard>
 {
     [DllImport("nuttx")]
     private static extern void meadow_mono_fault_test(int kind);

@@ -13,7 +13,7 @@ using Meadow.Hardware;
 
 static class Scenarios
 {
-    public static bool WifiUp;
+    public static bool NetworkUp;
 
     //
     //  The web server queues 5 connections, so at most 4 are held open to it.
@@ -67,17 +67,18 @@ static class Scenarios
         ("bmi270", 0x68, 0x00, 0x24),
     };
 
-    // MikroBus 1 PWM (PB8) and INT (PC2): no Project Lab v3 part uses them.
-    const string GpioPins = "PB8-PC2";
+    // Core Compute: MikroBus 1 PWM (PB8) and INT (PC2), which no Project Lab v3 part uses.  Feather: two
+    // neighbouring header pins with no other job in this app.
+    static (string Output, string Input) GpioPins => (Resolver.Device is F7FeatherV2) ? ("D09", "D10") : ("PB8", "PC2");
     const int GpioToggles = 500;
     const int GpioToggleMs = 5;
     const int GpioPauseMs = 5000;
 
-    static void RequireWifi()
+    static void RequireNetwork()
     {
-        if (!WifiUp)
+        if (!NetworkUp)
         {
-            throw new InvalidOperationException("WiFi is not connected");
+            throw new InvalidOperationException("the network is not connected");
         }
     }
 
@@ -111,7 +112,7 @@ static class Scenarios
 
     public static async Task<string> Http(Window w)
     {
-        RequireWifi();
+        RequireNetwork();
         int requests = 0, failures = 0, httpsRequests = 0, httpsFailures = 0;
         string lastError = "";
         var clock = Stopwatch.StartNew();
@@ -245,7 +246,7 @@ static class Scenarios
 
     public static async Task<string> Block(Window w)
     {
-        RequireWifi();
+        RequireNetwork();
         using (var socket = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp))
         using (var connected = new ManualResetEventSlim())
         using (var stop = new ManualResetEventSlim())
@@ -374,7 +375,7 @@ static class Scenarios
 
     public static async Task<string> Sockets(Window w)
     {
-        RequireWifi();
+        RequireNetwork();
         int bursts = 0, opened = 0, failed = 0, unknown = 0;
         var errors = new SortedDictionary<string, int>();
         string blackhole = "not run";
@@ -602,6 +603,10 @@ static class Scenarios
 
     public static async Task<string> I2c(Window w)
     {
+        if (Resolver.Device is not F7CoreComputeV2)
+        {
+            throw new SkipException("the sensors are on the Project Lab");
+        }
         i2cBus ??= Resolver.Device.CreateI2cBus(1, I2cBusSpeed.Standard);
         int reads = 0, errors = 0;
         string first = null;
@@ -640,9 +645,9 @@ static class Scenarios
 
     public static async Task<string> Gpio(Window w)
     {
-        var device = (F7CoreComputeV2) Resolver.Device;
-        using (var output = device.CreateDigitalOutputPort(device.Pins.PB8, false))
-        using (var input = device.CreateDigitalInterruptPort(device.Pins.PC2, InterruptMode.EdgeBoth, ResistorMode.InternalPullDown))
+        var device = Resolver.Device;
+        using (var output = device.CreateDigitalOutputPort(device.GetPin(GpioPins.Output), false))
+        using (var input = device.CreateDigitalInterruptPort(device.GetPin(GpioPins.Input), InterruptMode.EdgeBoth, ResistorMode.InternalPullDown))
         {
             for (int check = 0; check < 2; check++)
             {
@@ -653,7 +658,7 @@ static class Scenarios
                 await Task.Delay(10);
                 if (!high || input.State)
                 {
-                    throw new SkipException($"no jumper on {GpioPins}");
+                    throw new SkipException($"no jumper on {GpioPins.Output}-{GpioPins.Input}");
                 }
             }
 

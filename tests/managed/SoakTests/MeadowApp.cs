@@ -10,7 +10,7 @@ using Meadow;
 using Meadow.Devices;
 using Meadow.Hardware;
 
-public class MeadowApp : App<F7CoreComputeV2>
+public class MeadowApp : App<TestBoard>
 {
     const string Version = "1";
 
@@ -18,7 +18,7 @@ public class MeadowApp : App<F7CoreComputeV2>
     //  The CLI drops output printed before "app run" is listening (Meadow_Issues#902).
     //
     const int StartupDelayMs = 40000;
-    const int WifiWaitSeconds = 90;
+    const int NetworkWaitSeconds = 90;
     const int SettleSeconds = 10;
 
     //
@@ -54,7 +54,7 @@ public class MeadowApp : App<F7CoreComputeV2>
         Console.WriteLine($"TESTRUN BEGIN soak {Version}");
         SoakSettings.Load(Array.ConvertAll(Registry, s => s.Id));
         Console.WriteLine("TESTRUN INFO " + Metrics("start", 0));
-        Console.WriteLine($"TESTRUN INFO settings windows={SoakSettings.Windows} window_s={SoakSettings.WindowSeconds} scenarios={string.Join(",", SoakSettings.Scenarios)} server={SoakSettings.Server} https={SoakSettings.HttpsUrl}");
+        Console.WriteLine($"TESTRUN INFO settings windows={SoakSettings.Windows} window_s={SoakSettings.WindowSeconds} scenarios={string.Join(",", SoakSettings.Scenarios)} network={(SoakSettings.UseEthernet ? "ethernet" : "wifi")} server={SoakSettings.Server} https={SoakSettings.HttpsUrl}");
 
         foreach (var id in SoakSettings.Scenarios)
         {
@@ -80,7 +80,7 @@ public class MeadowApp : App<F7CoreComputeV2>
             }
         }
 
-        await Case("soak.wifi.connected", WaitForWiFi);
+        await Case(SoakSettings.UseEthernet ? "soak.ethernet.connected" : "soak.wifi.connected", WaitForNetwork);
 
         foreach (var scenario in selected)
         {
@@ -151,31 +151,34 @@ public class MeadowApp : App<F7CoreComputeV2>
         }
     }
 
-    async Task<string> WaitForWiFi()
+    async Task<string> WaitForNetwork()
     {
-        var wifi = Resolver.Device.NetworkAdapters.Primary<IWiFiNetworkAdapter>();
-        if (wifi == null)
+        INetworkAdapter adapter = SoakSettings.UseEthernet
+            ? Resolver.Device.NetworkAdapters.Primary<IWiredNetworkAdapter>()
+            : Resolver.Device.NetworkAdapters.Primary<IWiFiNetworkAdapter>();
+        var type = SoakSettings.UseEthernet ? NetworkInterfaceType.Ethernet : NetworkInterfaceType.Wireless80211;
+        if (adapter == null)
         {
-            throw new InvalidOperationException("no WiFi adapter");
+            throw new InvalidOperationException($"no {type} adapter (DefaultInterface in meadow.config.yaml chooses it)");
         }
-        for (int i = 0; i < WifiWaitSeconds; i++)
+        for (int i = 0; i < NetworkWaitSeconds; i++)
         {
-            var address = WirelessAddress();
+            var address = InterfaceAddress(type);
             if (address != null)
             {
-                Scenarios.WifiUp = true;
-                return $"ip={address} adapter_state={(wifi.IsConnected ? "connected" : "not-connected")}";
+                Scenarios.NetworkUp = true;
+                return $"ip={address} adapter_state={(adapter.IsConnected ? "connected" : "not-connected")}";
             }
             await Task.Delay(1000);
         }
-        throw new TimeoutException($"WiFi did not connect in {WifiWaitSeconds} s (adapter connected={wifi.IsConnected})");
+        throw new TimeoutException($"{type} did not connect in {NetworkWaitSeconds} s (adapter connected={adapter.IsConnected})");
     }
 
-    static string WirelessAddress()
+    static string InterfaceAddress(NetworkInterfaceType type)
     {
         foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
         {
-            if (nic.NetworkInterfaceType != NetworkInterfaceType.Wireless80211)
+            if (nic.NetworkInterfaceType != type)
             {
                 continue;
             }
@@ -255,7 +258,7 @@ sealed class Window
 
 //
 //  The app runs on the board, out of reach of the runner's environment, so the build bakes the
-//  MEADOW_SOAK_* variables into assembly metadata (SoakTests.csproj).
+//  MEADOW_SOAK_* variables and MEADOW_TEST_NETWORK into assembly metadata (SoakTests.csproj).
 //
 static class SoakSettings
 {
@@ -263,6 +266,7 @@ static class SoakSettings
     public static int WindowSeconds = 300;
     public static string[] Scenarios;
     public static string Server = "192.168.1.64";
+    public static bool UseEthernet;
     public static string HttpsUrl = "https://example.com/";
 
     public static void Load(string[] all)
@@ -270,6 +274,7 @@ static class SoakSettings
         Windows = Int("MEADOW_SOAK_WINDOWS", Windows);
         WindowSeconds = Int("MEADOW_SOAK_WINDOW_S", WindowSeconds);
         Server = Text("MEADOW_SOAK_SERVER", Server);
+        UseEthernet = Text("MEADOW_TEST_NETWORK", "wifi") == "ethernet";
         HttpsUrl = Text("MEADOW_SOAK_HTTPS_URL", HttpsUrl);
         var list = Text("MEADOW_SOAK_SCENARIOS", null);
         Scenarios = (list == null) ? all : list.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

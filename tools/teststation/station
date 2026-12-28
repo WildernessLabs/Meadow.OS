@@ -1,0 +1,42 @@
+#!/bin/bash
+#
+#   Entry point for the test station.  Loads the station environment (tool paths and tokens), then
+#   runs one of the scripts beside this file.  launchd starts jobs through it too, so an unattended
+#   job has the same environment as a manual one.
+#
+scriptdir="$( cd "$(dirname "$0")" ; pwd -P )"
+export STATION_ROOT="${STATION_ROOT:-$HOME/teststation}"
+
+if [ -f "$STATION_ROOT/env.sh" ]; then
+  . "$STATION_ROOT/env.sh"
+fi
+
+command="${1:-help}"
+[ $# -gt 0 ] && shift
+
+PYTHON="$STATION_ROOT/venv/bin/python"
+[ -x "$PYTHON" ] || PYTHON=python3
+
+case "$command" in
+  setup)    exec "$scriptdir/setup.sh" "$@" ;;
+  service)  exec "$scriptdir/service.sh" "$@" ;;
+  ports)    exec "$PYTHON" "$scriptdir/station_ports.py" "$@" ;;
+  install)  exec "$PYTHON" "$scriptdir/install_board.py" "$@" ;;
+  run)      exec "$PYTHON" "$scriptdir/run_job.py" "$@" ;;
+  collect)  exec "$PYTHON" "$scriptdir/collect.py" "$@" ;;
+  triage)   exec "$PYTHON" "$scriptdir/triage.py" "$@" ;;
+  fixtures) exec "$PYTHON" "$scriptdir/fixtures.py" "$@" ;;
+  *)
+    echo "Usage: station COMMAND [options]      (station COMMAND --help for each)"
+    echo ""
+    echo "  setup      install the software the station needs; --check only reports"
+    echo "  ports      show which port and debug probe belongs to which board"
+    echo "  install    write an OS and runtime to a board, and its WiFi credentials"
+    echo "  run        run a job file: install, test, monitor, collect, triage"
+    echo "  collect    collect logs and crash files from a board now"
+    echo "  triage     classify the failures in a run directory"
+    echo "  fixtures   run the web server and idle server the network tests use"
+    echo "  service    install or remove the launchd services"
+    [ "$command" = help ] || exit 2
+    ;;
+esac

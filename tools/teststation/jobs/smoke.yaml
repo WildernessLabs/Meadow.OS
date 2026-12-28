@@ -1,0 +1,12 @@
+#
+#   A quick check of a board and build, with no network: about 25 minutes.
+#
+board: ccm
+network: none
+build: ci:main
+install: true
+tests:
+    - name: minitests
+      modes: [jit, interp]
+    - name: gcthreadtests
+      modes: [jit]

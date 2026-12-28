@@ -1,0 +1,43 @@
+#
+#   Test station configuration.  setup.sh copies this to ~/teststation/station.yaml; edit that copy.
+#   It holds serial numbers and addresses, so it stays out of the repository.
+#
+#   "station ports --save ccm" fills in the serial numbers of a board: connect only that board and its probes.
+#
+repository: WildernessLabs/Meadow.OS
+min_free_gb: 20
+keep_builds: 5
+
+boards:
+    feather:
+        app_class: F7FeatherV2
+        meadow_serial: ""           # USB serial number of the Meadow
+        stlink_serial: ""           # serial number of this board's ST-Link (never leave empty with two)
+        esp_prog_location: ""       # USB location of the ESP-Prog, for example 0-1.1; it has no serial number
+        syslog: uart1               # uart1: ST-Link virtual COM port wired to COM1.  cdc2: a --dualcdc build.  none
+        networks: [wifi]
+    ccm:
+        app_class: F7CoreComputeV2
+        meadow_serial: ""
+        stlink_serial: ""
+        esp_prog_location: ""       # no ESP-Prog yet: the ESP32 console is not captured
+        syslog: uart1
+        networks: [ethernet, wifi]
+
+fixtures:
+    address: ""                     # this Mac's address on the bench network (use a DHCP reservation)
+    web_port: 8080
+    idle_port: 8081
+    country_code: GB
+
+triage:
+    ollama_url: http://127.0.0.1:11434      # may be another machine, such as the 16 GB Pi 5
+    model: qwen3.5:4b                       # empty: signatures only
+    model_may_rerun: true                   # let the model ask for one rerun of an unexplained failure
+    claude: never                           # never, unexplained or failures.  Sends log text to Anthropic
+    claude_model: sonnet
+    claude_budget_usd: 1.00
+
+#   A URL that accepts a plain POST, such as a self-hosted ntfy topic.  Only the job name, the board
+#   and the outcome are sent.  Empty: no notifications.
+notify_url: ""
