@@ -71,21 +71,21 @@ int hcom_nx_route_in_bound_cli_command(struct hcom_nx_cmd_data *cmdData)
         // Note: This is called from the original HCOM_MDOW_REQUEST_MONO_FLASH
         // command and from the HCOM_MDOW_REQUEST_MONO_UPDATE_FILE_END.
         case HCOM_MDOW_REQUEST_MONO_FLASH:
-        {
-            ret = hcom_nx_exec_ex_flash_mono_flash(cmdData);
-            //
-            //  Refresh the version even if the operation failed as the
-            //  original runtime may already have been erased.
-            //
-            hcom_nx_config_lock();
-            meadow_configuration_t *config = hcom_nx_config_get_pointer();
-            if (config != NULL)
             {
-                hcom_nx_config_refresh_mono_version(config);
+                ret = hcom_nx_exec_ex_flash_mono_flash(cmdData);
+                //
+                //  Refresh the version even if the operation failed as the
+                //  original runtime may already have been erased.
+                //
+                hcom_nx_config_lock();
+                meadow_configuration_t *config = hcom_nx_config_get_pointer();
+                if (config != NULL)
+                {
+                    hcom_nx_config_refresh_mono_version(config);
+                }
+                hcom_nx_config_unlock();
+                return ret;
             }
-            hcom_nx_config_unlock();
-            return ret;
-        }
 
         case HCOM_MDOW_REQUEST_BULK_FLASH_ERASE:
             ret = hcom_nx_exec_ex_flash_erase_ex_flash(cmdData);
