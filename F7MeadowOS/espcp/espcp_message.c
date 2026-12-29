@@ -362,6 +362,8 @@ static meadow_debug_mapping_t _wifi_functions[] = {
     {espcp_wi_fi_function_network_connection_retry_count_exceeded_event, "espcp_wi_fi_function_network_connection_retry_count_exceeded_event"},
     {espcp_wi_fi_function_network_connecting_event, "espcp_wi_fi_function_network_connecting_event"},
     {espcp_wi_fi_function_network_got_ip_event, "espcp_wi_fi_function_network_got_ip_event"},
+    {espcp_wi_fi_function_network_lost_ip_event, "espcp_wi_fi_function_network_lost_ip_event"},
+    {espcp_wi_fi_function_maximum_connections_reached_event, "espcp_wi_fi_function_maximum_connections_reached_event"},
 };
 
 /**
