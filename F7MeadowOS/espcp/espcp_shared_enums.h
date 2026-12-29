@@ -273,7 +273,8 @@ enum espcp_wi_fi_function {
     espcp_wi_fi_function_network_connection_retry_count_exceeded_event = 46,
     espcp_wi_fi_function_network_connecting_event = 47,
     espcp_wi_fi_function_network_got_ip_event = 48,
-    espcp_wi_fi_function_maximum_connections_reached_event = 49,
+    espcp_wi_fi_function_network_lost_ip_event = 49,
+    espcp_wi_fi_function_maximum_connections_reached_event = 50,
 };
 typedef enum espcp_wi_fi_function espcp_wi_fi_function_t;
 
